@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>Zero-jargon AI design skill for developers who build great software and say <em>"I don't know design."</em></strong><br>
-  Build new UIs, fix AI-generated slop, and audit Web &amp; Native Mobile apps — with plain-English explanations of <em>why</em> every choice works.
+  Build new UIs, fix AI-generated slop, and audit Web &amp; Native Mobile apps — with plain-English explanations of <em>why</em> every choice works.<br>
+  <a href="https://agnogad.github.io/i-dont-know-design/"><strong>Live landing page (built with idnd) →</strong></a>
 </p>
 
 <p align="center">

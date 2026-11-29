@@ -4,6 +4,11 @@
   "description": "Zero-jargon AI design skill for developers who don't know design — build, fix, and audit Web and Native Mobile UIs with a zero-dependency linter and anti-convergence starter worlds.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://agnogad.github.io/i-dont-know-design/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/agnogad/i-dont-know-design.git"
+  },
   "bin": {
     "i-dont-know-design": "./bin/install.js",
     "idnd": "./bin/install.js"
