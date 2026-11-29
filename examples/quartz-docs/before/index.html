@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quartz — Static Site &amp; Markdown Build CLI Documentation</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --bg-elevated: #12151e;
+      --bg-subtle: #171b26;
+      --bg-code: #0e1118;
+      --border: #232838;
+      --border-strong: #32394f;
+      --text: #edf0f7;
+      --text-muted: #9aa3b8;
+      --text-dim: #6f788f;
+      --accent: #8b7cff;
+      --accent-strong: #6d5efc;
+      --accent-soft: rgba(139, 124, 255, 0.14);
+      --accent-glow: rgba(109, 94, 252, 0.22);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.12);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.12);
+      --topbar-bg: rgba(11, 13, 18, 0.82);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --topbar-h: 60px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #635bff;
+      --accent-strong: #4f46e5;
+      --accent-soft: rgba(99, 91, 255, 0.1);
+      --accent-glow: rgba(99, 91, 255, 0.16);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.1);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --topbar-bg: rgba(255, 255, 255, 0.85);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      line-height: 1.65;
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code, pre, kbd {
+      font-family: var(--font-mono);
+    }
+
+    :not(pre) > code {
+      font-size: 0.86em;
+      padding: 0.16em 0.42em;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: var(--topbar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .version-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(139, 124, 255, 0.28);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      max-width: 300px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-trigger:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .search-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbd {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-right: 6px;
+    }
+
+    .topbar-links a {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .topbar-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Layout */
+    .docs-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 210px;
+      gap: 32px;
+      padding: 0 20px;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+      overflow-y: auto;
+      padding: 28px 12px 40px 0;
+      border-right: 1px solid var(--border);
+    }
+
+    .sidebar-group {
+      margin-bottom: 24px;
+    }
+
+    .sidebar-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin: 0 0 8px 10px;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .sidebar-nav a:hover {
+      color: var(--text);
+      background: var(--bg-subtle);
+      text-decoration: none;
+    }
+
+    .sidebar-nav a.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .content {
+      min-width: 0;
+      padding: 32px 0 96px;
+    }
+
+    section[id], h2[id], h3[id] {
+      scroll-margin-top: calc(var(--topbar-h) + 24px);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 32px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(600px circle at 90% -10%, var(--accent-glow), transparent 60%),
+        radial-gradient(400px circle at 10% 110%, var(--cyan-soft), transparent 60%),
+        var(--bg-elevated);
+      margin-bottom: 44px;
+      overflow: hidden;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0 0 12px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 660px;
+      margin: 0 0 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .feature-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .feature-pill {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .feature-pill-icon {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .feature-pill strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .feature-pill span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Section Headings */
+    .doc-section {
+      margin-bottom: 56px;
+    }
+
+    .doc-section h2 {
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .doc-section h3 {
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      margin: 28px 0 10px;
+    }
+
+    .section-lead {
+      color: var(--text-muted);
+      margin: 10px 0 20px;
+      font-size: 15px;
+    }
+
+    /* Tabs & Code Blocks */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0;
+      padding: 6px 10px 0;
+      background: #131722;
+      border-top-left-radius: var(--radius);
+      border-top-right-radius: var(--radius);
+      border: 1px solid var(--border);
+      border-bottom: none;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: #f8fafc;
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: var(--accent);
+    }
+
+    .code-card {
+      position: relative;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 14px 0 20px;
+    }
+
+    .tabs-bar + .code-card {
+      margin-top: 0;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .code-lang {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .copy-btn.copied {
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .tok-c { color: #64748b; font-style: italic; }
+    .tok-k { color: #c084fc; }
+    .tok-s { color: #86efac; }
+    .tok-f { color: #7dd3fc; }
+    .tok-n { color: #fbbf24; }
+    .tok-p { color: #94a3b8; }
+
+    /* Callouts */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      margin: 18px 0;
+      font-size: 14px;
+    }
+
+    .callout-info {
+      border-left: 3px solid var(--cyan);
+      background: linear-gradient(90deg, var(--cyan-soft), transparent 40%), var(--bg-elevated);
+    }
+
+    .callout-tip {
+      border-left: 3px solid var(--green);
+      background: linear-gradient(90deg, var(--green-soft), transparent 40%), var(--bg-elevated);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    /* Quickstart Steps */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-top: 20px;
+    }
+
+    .step-card {
+      position: relative;
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(139, 124, 255, 0.35);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-header h4 {
+      margin: 0;
+      font-size: 15.5px;
+    }
+
+    /* Tables & Filters */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(139, 124, 255, 0.4);
+    }
+
+    .inline-filter {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 13px;
+      min-width: 220px;
+    }
+
+    .inline-filter:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      background: var(--bg-elevated);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    th {
+      padding: 11px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(139, 124, 255, 0.04);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-type { background: var(--cyan-soft); color: var(--cyan); }
+    .badge-req { background: var(--rose-soft); color: var(--rose); }
+    .badge-opt { background: var(--bg-subtle); color: var(--text-dim); border: 1px solid var(--border); }
+    .badge-hook { background: var(--accent-soft); color: var(--accent); }
+
+    /* Plugin Lifecycle Diagram */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 22px 0 26px;
+    }
+
+    .phase-card {
+      position: relative;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .phase-card::after {
+      content: "→";
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-weight: 700;
+      font-size: 14px;
+      z-index: 2;
+      background: var(--bg);
+      width: 14px;
+      text-align: center;
+    }
+
+    .phase-card:last-child::after {
+      display: none;
+    }
+
+    .phase-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .phase-name {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .phase-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .hook-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .hook-card {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .hook-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .hook-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Right TOC */
+    .toc {
+      position: sticky;
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+      overflow-y: auto;
+      padding: 32px 0 40px 12px;
+    }
+
+    .toc-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin: 0 0 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 5px 0 5px 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+      transition: color 0.12s, border-color 0.12s;
+    }
+
+    .toc-list a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .toc-list a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Search Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 10vh 16px 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .search-modal {
+      width: 100%;
+      max-width: 600px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .search-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-input-row input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-results {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .search-item:hover,
+    .search-item.selected {
+      background: var(--accent-soft);
+    }
+
+    .search-item-title {
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    .search-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .search-item-cat {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .search-empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13.5px;
+    }
+
+    .search-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      background: var(--bg-subtle);
+    }
+
+    .flash-highlight {
+      animation: flashSection 1.6s ease;
+    }
+
+    @keyframes flashSection {
+      0% { background: var(--accent-soft); }
+      100% { background: transparent; }
+    }
+
+    .footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    /* Responsive */
+    @media (max-width: 1160px) {
+      .docs-shell {
+        grid-template-columns: 230px minmax(0, 1fr);
+      }
+      .toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .docs-shell {
+        grid-template-columns: 1fr;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .topbar-links {
+        display: none;
+      }
+      .sidebar {
+        position: fixed;
+        top: var(--topbar-h);
+        left: 0;
+        width: 270px;
+        background: var(--bg);
+        z-index: 50;
+        padding: 20px;
+        transform: translateX(-105%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .feature-strip,
+      .pipeline,
+      .hook-grid {
+        grid-template-columns: 1fr;
+      }
+      .phase-card::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a href="#overview" class="brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L20 7.5V16.5L12 22L4 16.5V7.5L12 2Z" stroke="#8b7cff" stroke-width="2" fill="rgba(139,124,255,0.16)"/>
+            <path d="M12 2V22M4 7.5L12 12.5L20 7.5" stroke="#38bdf8" stroke-width="1.5"/>
+          </svg>
+          <span>Quartz</span>
+          <span class="version-badge">v2.4.0</span>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <nav class="topbar-links" aria-label="Primary">
+          <a href="#installation">Install</a>
+          <a href="#quickstart">Quickstart</a>
+          <a href="#configuration">Config</a>
+          <a href="#plugins">Plugins</a>
+          <a href="#cli-reference">CLI</a>
+        </nav>
+
+        <button class="search-trigger" id="searchTrigger" type="button" aria-label="Search documentation">
+          <span class="search-trigger-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Search docs...</span>
+          </span>
+          <kbd class="kbd">⌘K</kbd>
+        </button>
+
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="docs-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-group">
+        <div class="sidebar-title">Getting Started</div>
+        <ul class="sidebar-nav">
+          <li><a href="#overview" class="active">Overview</a></li>
+          <li><a href="#installation">Installation</a></li>
+          <li><a href="#quickstart">Quickstart Guide</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-title">Core Concepts</div>
+        <ul class="sidebar-nav">
+          <li><a href="#configuration">Configuration Schema</a></li>
+          <li><a href="#plugins">Plugin Lifecycle</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-title">CLI Reference</div>
+        <ul class="sidebar-nav">
+          <li><a href="#cli-reference">Commands &amp; Flags</a></li>
+          <li><a href="#cli-build">quartz build</a></li>
+          <li><a href="#cli-dev">quartz dev</a></li>
+          <li><a href="#cli-check">quartz check</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Documentation Content -->
+    <main class="content">
+      <!-- Hero / Overview -->
+      <section class="hero" id="overview">
+        <div class="hero-eyebrow">
+          <span>Open-Source Static Site &amp; Markdown CLI</span>
+        </div>
+        <h1>Build fast, verifiable sites straight from Markdown.</h1>
+        <p>
+          Quartz compiles Markdown, frontmatter, and wikilinks into zero-runtime static HTML with an incremental dev server, strict link &amp; schema checking, and a composable 5-stage plugin pipeline.
+        </p>
+        <div class="hero-actions">
+          <a href="#quickstart" class="btn btn-primary">Get Started in 60s</a>
+          <a href="#cli-reference" class="btn btn-secondary">Explore CLI Reference</a>
+        </div>
+        <div class="feature-strip">
+          <div class="feature-pill">
+            <div class="feature-pill-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div>
+              <strong>Sub-second HMR</strong>
+              <span><code>quartz dev</code> rebuilds only changed AST nodes.</span>
+            </div>
+          </div>
+          <div class="feature-pill">
+            <div class="feature-pill-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+              <strong>Built-in Linting</strong>
+              <span><code>quartz check</code> catches broken links &amp; bad frontmatter.</span>
+            </div>
+          </div>
+          <div class="feature-pill">
+            <div class="feature-pill-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <div>
+              <strong>Typed Plugin Hooks</strong>
+              <span>Extend load, transform, and emit stages cleanly.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Installation -->
+      <section class="doc-section" id="installation">
+        <h2>Installation</h2>
+        <p class="section-lead">
+          Quartz requires <strong>Node.js 20+</strong> (or Bun 1.1+). Install it globally or as a project dev dependency.
+        </p>
+
+        <div class="tabs-bar" role="tablist" aria-label="Package manager">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-pm="npm">npm</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-pm="pnpm">pnpm</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-pm="yarn">yarn</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-pm="bun">bun</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-pm="brew">Homebrew</button>
+        </div>
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-lang" id="installLangLabel">bash — npm</span>
+            <button class="copy-btn" data-copy-target="installCmd" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre><code id="installCmd"># Install locally in your project (recommended)
+npm install -D @quartz-cli/core
+
+# Or run directly without installing
+npx @quartz-cli/core init my-docs</code></pre>
+        </div>
+
+        <h3>Verify installation</h3>
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" data-copy-target="verifyCmd" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre><code id="verifyCmd">quartz --version
+# quartz/2.4.0 linux-x64 node-v22.11.0</code></pre>
+        </div>
+      </section>
+
+      <!-- Quickstart -->
+      <section class="doc-section" id="quickstart">
+        <h2>Quickstart Guide</h2>
+        <p class="section-lead">
+          Scaffold a new Markdown site, preview it with live reload, validate links, and emit production assets in four steps.
+        </p>
+
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">1</span>
+              <h4>Create a project workspace</h4>
+            </div>
+            <p style="margin:0 0 10px; color:var(--text-muted); font-size:14px;">
+              Initialize a minimal directory with a starter <code>quartz.config.ts</code> and sample Markdown pages.
+            </p>
+            <div class="code-card" style="margin-bottom:0">
+              <div class="code-header">
+                <span class="code-lang">bash</span>
+                <button class="copy-btn" data-copy-target="qsStep1" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre><code id="qsStep1">mkdir my-docs &amp;&amp; cd my-docs
+npx quartz init --template docs</code></pre>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">2</span>
+              <h4>Author Markdown with typed frontmatter</h4>
+            </div>
+            <p style="margin:0 0 10px; color:var(--text-muted); font-size:14px;">
+              Place <code>.md</code> or <code>.mdx</code> files inside <code>content/</code>. Quartz resolves wikilinks (<code>[[other-page]]</code>) and relative links automatically.
+            </p>
+            <div class="code-card" style="margin-bottom:0">
+              <div class="code-header">
+                <span class="code-lang">markdown — content/index.md</span>
+                <button class="copy-btn" data-copy-target="qsStep2" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre><code id="qsStep2">---
+title: "Welcome to Quartz"
+description: "Fast Markdown publishing for engineering teams."
+order: 1
+---
+
+# Welcome to Quartz
+
+Read the [[guides/architecture|Architecture Guide]] or jump to `quartz.config.ts`.</code></pre>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">3</span>
+              <h4>Start the local dev server</h4>
+            </div>
+            <p style="margin:0 0 10px; color:var(--text-muted); font-size:14px;">
+              Launch incremental compilation with instant browser refresh on port <code>4173</code>.
+            </p>
+            <div class="code-card" style="margin-bottom:0">
+              <div class="code-header">
+                <span class="code-lang">bash</span>
+                <button class="copy-btn" data-copy-target="qsStep3" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre><code id="qsStep3">quartz dev --open
+<span class="tok-c">#   Quartz Dev Server v2.4.0</span>
+<span class="tok-c">#   ➜ Local:   http://localhost:4173/</span>
+<span class="tok-c">#   ➜ Indexed 14 pages in 38ms</span></code></pre>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">4</span>
+              <h4>Validate and build for production</h4>
+            </div>
+            <p style="margin:0 0 10px; color:var(--text-muted); font-size:14px;">
+              Run <code>quartz check</code> in CI to verify internal links and frontmatter, then emit static HTML to <code>dist/</code>.
+            </p>
+            <div class="code-card" style="margin-bottom:0">
+              <div class="code-header">
+                <span class="code-lang">bash</span>
+                <button class="copy-btn" data-copy-target="qsStep4" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre><code id="qsStep4">quartz check --strict &amp;&amp; quartz build
+<span class="tok-c"># ✔ 0 broken links, 14/14 schemas valid (42ms)</span>
+<span class="tok-c"># ✔ Built 14 pages + search index to dist/ in 118ms</span></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Configuration Schema -->
+      <section class="doc-section" id="configuration">
+        <h2>Configuration Schema</h2>
+        <p class="section-lead">
+          Quartz loads <code>quartz.config.ts</code> (or <code>.js</code> / <code>.json</code>) from your project root. All fields are validated at startup.
+        </p>
+
+        <div class="table-toolbar">
+          <div class="filter-pills" id="configCategoryPills">
+            <button class="pill-btn active" data-cat="all" type="button">All</button>
+            <button class="pill-btn" data-cat="site" type="button">Site</button>
+            <button class="pill-btn" data-cat="markdown" type="button">Markdown</button>
+            <button class="pill-btn" data-cat="build" type="button">Build</button>
+            <button class="pill-btn" data-cat="dev" type="button">Dev</button>
+            <button class="pill-btn" data-cat="plugins" type="button">Plugins</button>
+          </div>
+          <input type="search" class="inline-filter" id="configFilterInput" placeholder="Filter config keys..." aria-label="Filter configuration keys" />
+        </div>
+
+        <div class="table-wrap">
+          <table id="configTable">
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Type</th>
+                <th>Default</th>
+                <th>Status</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cat="site">
+                <td><code>site.title</code></td>
+                <td><span class="badge badge-type">string</span></td>
+                <td><code>"Quartz Site"</code></td>
+                <td><span class="badge badge-req">required</span></td>
+                <td>Global site title used in <code>&lt;title&gt;</code>, RSS feeds, and OpenGraph metadata.</td>
+              </tr>
+              <tr data-cat="site">
+                <td><code>site.baseUrl</code></td>
+                <td><span class="badge badge-type">string</span></td>
+                <td><code>"/"</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Canonical origin or subpath (e.g. <code>"https://docs.example.com"</code>) for sitemap &amp; asset URLs.</td>
+              </tr>
+              <tr data-cat="site">
+                <td><code>site.locale</code></td>
+                <td><span class="badge badge-type">string</span></td>
+                <td><code>"en-US"</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>BCP-47 language tag applied to <code>&lt;html lang&gt;</code> and date formatting.</td>
+              </tr>
+              <tr data-cat="build">
+                <td><code>contentDir</code></td>
+                <td><span class="badge badge-type">string</span></td>
+                <td><code>"content"</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Root directory scanned for Markdown, MDX, and static media files.</td>
+              </tr>
+              <tr data-cat="build">
+                <td><code>outDir</code></td>
+                <td><span class="badge badge-type">string</span></td>
+                <td><code>"dist"</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Output directory where compiled HTML, CSS, and search indexes are written.</td>
+              </tr>
+              <tr data-cat="markdown">
+                <td><code>markdown.gfm</code></td>
+                <td><span class="badge badge-type">boolean</span></td>
+                <td><code>true</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Enable GitHub Flavored Markdown (tables, task lists, strikethrough, autolinks).</td>
+              </tr>
+              <tr data-cat="markdown">
+                <td><code>markdown.wikilinks</code></td>
+                <td><span class="badge badge-type">boolean</span></td>
+                <td><code>true</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Resolve Obsidian-style <code>[[slug|label]]</code> links and validate targets during <code>quartz check</code>.</td>
+              </tr>
+              <tr data-cat="markdown">
+                <td><code>markdown.syntaxHighlight</code></td>
+                <td><span class="badge badge-type">string | false</span></td>
+                <td><code>"shiki"</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Code block highlighter engine (<code>"shiki"</code>, <code>"prism"</code>, or <code>false</code> to disable).</td>
+              </tr>
+              <tr data-cat="build">
+                <td><code>build.minify</code></td>
+                <td><span class="badge badge-type">boolean</span></td>
+                <td><code>true</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Minify emitted HTML, inline CSS, and client search index payloads.</td>
+              </tr>
+              <tr data-cat="build">
+                <td><code>build.cleanOutDir</code></td>
+                <td><span class="badge badge-type">boolean</span></td>
+                <td><code>true</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Empty <code>outDir</code> before writing new artifacts on production builds.</td>
+              </tr>
+              <tr data-cat="build">
+                <td><code>build.concurrency</code></td>
+                <td><span class="badge badge-type">number</span></td>
+                <td><code>os.cpus().length</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Maximum worker threads used for parallel Markdown AST compilation.</td>
+              </tr>
+              <tr data-cat="dev">
+                <td><code>dev.port</code></td>
+                <td><span class="badge badge-type">number</span></td>
+                <td><code>4173</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>HTTP port bound by <code>quartz dev</code>. Overridden by <code>--port</code>.</td>
+              </tr>
+              <tr data-cat="dev">
+                <td><code>dev.open</code></td>
+                <td><span class="badge badge-type">boolean</span></td>
+                <td><code>false</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Automatically open the local preview URL in your default browser on startup.</td>
+              </tr>
+              <tr data-cat="plugins">
+                <td><code>plugins</code></td>
+                <td><span class="badge badge-type">QuartzPlugin[]</span></td>
+                <td><code>[]</code></td>
+                <td><span class="badge badge-opt">optional</span></td>
+                <td>Ordered array of Quartz plugins executed across the 5-stage build lifecycle.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Example <code>quartz.config.ts</code></h3>
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-lang">typescript — quartz.config.ts</span>
+            <button class="copy-btn" data-copy-target="configExample" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre><code id="configExample"><span class="tok-k">import</span> { defineConfig } <span class="tok-k">from</span> <span class="tok-s">"@quartz-cli/core"</span>;
+<span class="tok-k">import</span> { sitemapPlugin } <span class="tok-k">from</span> <span class="tok-s">"@quartz-cli/plugin-sitemap"</span>;
+
+<span class="tok-k">export default</span> <span class="tok-f">defineConfig</span>({
+  site: {
+    title: <span class="tok-s">"Acme Engineering Docs"</span>,
+    baseUrl: <span class="tok-s">"https://docs.acme.dev"</span>,
+    locale: <span class="tok-s">"en-US"</span>,
+  },
+  contentDir: <span class="tok-s">"content"</span>,
+  outDir: <span class="tok-s">"dist"</span>,
+  markdown: {
+    gfm: <span class="tok-n">true</span>,
+    wikilinks: <span class="tok-n">true</span>,
+    syntaxHighlight: <span class="tok-s">"shiki"</span>,
+  },
+  build: {
+    minify: <span class="tok-n">true</span>,
+    concurrency: <span class="tok-n">4</span>,
+  },
+  plugins: [<span class="tok-f">sitemapPlugin</span>({ changefreq: <span class="tok-s">"weekly"</span> })],
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- Plugin Lifecycle -->
+      <section class="doc-section" id="plugins">
+        <h2>Plugin Lifecycle Overview</h2>
+        <p class="section-lead">
+          Every Quartz build—whether <code>dev</code>, <code>build</code>, or <code>check</code>—flows through five deterministic lifecycle stages. Plugins subscribe only to the hooks they need.
+        </p>
+
+        <div class="pipeline" aria-label="Quartz plugin lifecycle stages">
+          <div class="phase-card">
+            <span class="phase-step">01</span>
+            <span class="phase-name">configResolved</span>
+            <span class="phase-desc">Runs once after <code>quartz.config.ts</code> is validated. Register virtual routes or shared state.</span>
+          </div>
+          <div class="phase-card">
+            <span class="phase-step">02</span>
+            <span class="phase-name">load</span>
+            <span class="phase-desc">Discovers source files in <code>contentDir</code> or injects synthetic Markdown documents.</span>
+          </div>
+          <div class="phase-card">
+            <span class="phase-step">03</span>
+            <span class="phase-name">transform</span>
+            <span class="phase-desc">Mutates parsed frontmatter, MDAST/HAST trees, headings, and internal link graphs.</span>
+          </div>
+          <div class="phase-card">
+            <span class="phase-step">04</span>
+            <span class="phase-name">emit</span>
+            <span class="phase-desc">Generates HTML pages and extra artifacts (<code>sitemap.xml</code>, <code>rss.xml</code>, search JSON).</span>
+          </div>
+          <div class="phase-card">
+            <span class="phase-step">05</span>
+            <span class="phase-name">buildEnd</span>
+            <span class="phase-desc">Fires after all files flush to disk. Ideal for telemetry, search indexing, or cleanup.</span>
+          </div>
+        </div>
+
+        <div class="hook-grid">
+          <div class="hook-card">
+            <div class="hook-card-head">
+              <code>transform(doc, ctx)</code>
+              <span class="badge badge-hook">Per-page</span>
+            </div>
+            <p>Receives the parsed <code>MarkdownDocument</code> (frontmatter, raw text, AST, outgoing links) and returns a modified document or <code>void</code>. Runs in parallel across worker threads.</p>
+          </div>
+          <div class="hook-card">
+            <div class="hook-card-head">
+              <code>emit(bundle, ctx)</code>
+              <span class="badge badge-hook">Full graph</span>
+            </div>
+            <p>Runs once all pages are transformed. Access the complete <code>linkGraph</code> and call <code>ctx.emitFile(path, contents)</code> to write additional static assets.</p>
+          </div>
+        </div>
+
+        <h3>Writing a custom plugin</h3>
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-lang">typescript — plugins/reading-time.ts</span>
+            <button class="copy-btn" data-copy-target="pluginExample" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre><code id="pluginExample"><span class="tok-k">import</span> { definePlugin } <span class="tok-k">from</span> <span class="tok-s">"@quartz-cli/core"</span>;
+
+<span class="tok-k">export const</span> readingTimePlugin = () =&gt;
+  <span class="tok-f">definePlugin</span>({
+    name: <span class="tok-s">"quartz:reading-time"</span>,
+
+    <span class="tok-f">transform</span>(doc) {
+      <span class="tok-k">const</span> words = doc.raw.<span class="tok-f">trim</span>().<span class="tok-f">split</span>(/\s+/).length;
+      doc.frontmatter.readingMinutes = Math.<span class="tok-f">max</span>(<span class="tok-n">1</span>, Math.<span class="tok-f">ceil</span>(words / <span class="tok-n">220</span>));
+    },
+
+    <span class="tok-k">async</span> <span class="tok-f">emit</span>(bundle, ctx) {
+      <span class="tok-k">const</span> stats = bundle.pages.<span class="tok-f">map</span>((p) =&gt; ({
+        slug: p.slug,
+        minutes: p.frontmatter.readingMinutes,
+      }));
+      <span class="tok-k">await</span> ctx.<span class="tok-f">emitFile</span>(<span class="tok-s">"reading-stats.json"</span>, JSON.<span class="tok-f">stringify</span>(stats, <span class="tok-k">null</span>, <span class="tok-n">2</span>));
+    },
+  });</code></pre>
+        </div>
+
+        <div class="callout callout-info">
+          <div>
+            <div class="callout-title">Hot Reloading in <code>quartz dev</code></div>
+            When a single Markdown file changes, Quartz re-runs <code>load</code> and <code>transform</code> only for that file and its backlink neighbors, then selectively triggers <code>emit</code> for affected routes.
+          </div>
+        </div>
+      </section>
+
+      <!-- CLI Flags Reference -->
+      <section class="doc-section" id="cli-reference">
+        <h2>CLI Flags Reference</h2>
+        <p class="section-lead">
+          All commands accept global flags (<code>--config</code>, <code>--cwd</code>, <code>--verbose</code>, <code>--quiet</code>) before or after the subcommand.
+        </p>
+
+        <div class="table-toolbar">
+          <div class="filter-pills" id="cliCommandPills">
+            <button class="pill-btn active" data-cmd="all" type="button">All Commands</button>
+            <button class="pill-btn" data-cmd="build" type="button">quartz build</button>
+            <button class="pill-btn" data-cmd="dev" type="button">quartz dev</button>
+            <button class="pill-btn" data-cmd="check" type="button">quartz check</button>
+            <button class="pill-btn" data-cmd="global" type="button">Global</button>
+          </div>
+          <input type="search" class="inline-filter" id="cliFilterInput" placeholder="Filter flags (e.g. --port)..." aria-label="Filter CLI flags" />
+        </div>
+
+        <div class="table-wrap">
+          <table id="cliTable">
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>Flag / Alias</th>
+                <th>Default</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cmd="build" id="cli-build">
+                <td><code>build</code></td>
+                <td><code>-o, --out &lt;dir&gt;</code></td>
+                <td><code>"dist"</code></td>
+                <td>Override the output directory defined in <code>quartz.config.ts</code>.</td>
+              </tr>
+              <tr data-cmd="build">
+                <td><code>build</code></td>
+                <td><code>--no-minify</code></td>
+                <td><code>false</code></td>
+                <td>Disable HTML/CSS minification for easier inspection of emitted output.</td>
+              </tr>
+              <tr data-cmd="build">
+                <td><code>build</code></td>
+                <td><code>--sourcemap</code></td>
+                <td><code>false</code></td>
+                <td>Emit inline sourcemaps for bundled client scripts and stylesheets.</td>
+              </tr>
+              <tr data-cmd="build">
+                <td><code>build</code></td>
+                <td><code>--base &lt;url&gt;</code></td>
+                <td><code>"/"</code></td>
+                <td>Override <code>site.baseUrl</code> for preview or subpath deployments.</td>
+              </tr>
+              <tr data-cmd="dev" id="cli-dev">
+                <td><code>dev</code></td>
+                <td><code>-p, --port &lt;num&gt;</code></td>
+                <td><code>4173</code></td>
+                <td>Port for the local HTTP &amp; WebSocket HMR server.</td>
+              </tr>
+              <tr data-cmd="dev">
+                <td><code>dev</code></td>
+                <td><code>--host [addr]</code></td>
+                <td><code>"localhost"</code></td>
+                <td>Bind to a specific network interface (pass <code>--host</code> with no value for <code>0.0.0.0</code>).</td>
+              </tr>
+              <tr data-cmd="dev">
+                <td><code>dev</code></td>
+                <td><code>--open</code></td>
+                <td><code>false</code></td>
+                <td>Open the local dev URL in the system browser once ready.</td>
+              </tr>
+              <tr data-cmd="dev">
+                <td><code>dev</code></td>
+                <td><code>--drafts</code></td>
+                <td><code>false</code></td>
+                <td>Include pages marked with <code>draft: true</code> in frontmatter during local preview.</td>
+              </tr>
+              <tr data-cmd="check" id="cli-check">
+                <td><code>check</code></td>
+                <td><code>--strict</code></td>
+                <td><code>false</code></td>
+                <td>Treat warnings (e.g. missing <code>description</code> frontmatter or orphan pages) as non-zero exit errors.</td>
+              </tr>
+              <tr data-cmd="check">
+                <td><code>check</code></td>
+                <td><code>--external</code></td>
+                <td><code>false</code></td>
+                <td>Perform HTTP HEAD requests to verify external URLs in Markdown documents.</td>
+              </tr>
+              <tr data-cmd="check">
+                <td><code>check</code></td>
+                <td><code>--format &lt;fmt&gt;</code></td>
+                <td><code>"pretty"</code></td>
+                <td>Report output format: <code>"pretty"</code>, <code>"json"</code>, or <code>"sarif"</code> for GitHub Code Scanning.</td>
+              </tr>
+              <tr data-cmd="global">
+                <td><code>global</code></td>
+                <td><code>-c, --config &lt;path&gt;</code></td>
+                <td><code>"quartz.config.ts"</code></td>
+                <td>Path to a custom Quartz configuration file.</td>
+              </tr>
+              <tr data-cmd="global">
+                <td><code>global</code></td>
+                <td><code>--cwd &lt;dir&gt;</code></td>
+                <td><code>process.cwd()</code></td>
+                <td>Execute Quartz as if invoked from the specified working directory.</td>
+              </tr>
+              <tr data-cmd="global">
+                <td><code>global</code></td>
+                <td><code>-v, --verbose</code></td>
+                <td><code>false</code></td>
+                <td>Print per-plugin timing breakdowns and AST cache hit/miss diagnostics.</td>
+              </tr>
+              <tr data-cmd="global">
+                <td><code>global</code></td>
+                <td><code>-q, --quiet</code></td>
+                <td><code>false</code></td>
+                <td>Suppress informational logs; only print errors and final exit status.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-tip">
+          <div>
+            <div class="callout-title">CI Pipeline Tip</div>
+            Combine <code>quartz check --strict --format sarif &gt; results.sarif</code> with <code>quartz build</code> in GitHub Actions to catch broken wikilinks before deploying.
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Quartz CLI Documentation — Open Source (MIT License)</span>
+        <span>Press <kbd class="kbd">⌘K</kbd> or <kbd class="kbd">/</kbd> anytime to search</span>
+      </footer>
+    </main>
+
+    <!-- Right On-This-Page TOC -->
+    <aside class="toc" aria-label="On this page">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#overview" class="active">Overview</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#quickstart">Quickstart Guide</a></li>
+        <li><a href="#configuration">Configuration Schema</a></li>
+        <li><a href="#plugins">Plugin Lifecycle</a></li>
+        <li><a href="#cli-reference">CLI Flags Reference</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <!-- Quick Docs Search Modal -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalInput">
+    <div class="search-modal">
+      <div class="search-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchModalInput" placeholder="Search commands, flags, config keys, hooks..." autocomplete="off" />
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer">
+        <span>Use <kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> to navigate, <kbd class="kbd">Enter</kbd> to jump</span>
+        <span id="searchCount">0 results</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // 1. Theme toggle
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const sunIcon = document.getElementById("themeIconSun");
+      const moonIcon = document.getElementById("themeIconMoon");
+
+      function applyTheme(theme) {
+        htmlEl.setAttribute("data-theme", theme);
+        localStorage.setItem("quartz-docs-theme", theme);
+        sunIcon.style.display = theme === "dark" ? "block" : "none";
+        moonIcon.style.display = theme === "light" ? "block" : "none";
+      }
+
+      const savedTheme = localStorage.getItem("quartz-docs-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        applyTheme(savedTheme);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        applyTheme("light");
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      // 2. Mobile sidebar toggle
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const sidebar = document.getElementById("sidebar");
+      mobileMenuBtn.addEventListener("click", () => {
+        const isOpen = sidebar.classList.toggle("open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+      sidebar.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          sidebar.classList.remove("open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      // 3. Package manager install tabs
+      const pmSnippets = {
+        npm: {
+          label: "bash — npm",
+          code: `# Install locally in your project (recommended)\nnpm install -D @quartz-cli/core\n\n# Or run directly without installing\nnpx @quartz-cli/core init my-docs`
+        },
+        pnpm: {
+          label: "bash — pnpm",
+          code: `# Install locally in your project\npnpm add -D @quartz-cli/core\n\n# Or scaffold directly\npnpm dlx @quartz-cli/core init my-docs`
+        },
+        yarn: {
+          label: "bash — yarn",
+          code: `# Install locally in your project\nyarn add -D @quartz-cli/core\n\n# Or run via yarn dlx\nyarn dlx @quartz-cli/core init my-docs`
+        },
+        bun: {
+          label: "bash — bun",
+          code: `# Install locally with Bun\nbun add -d @quartz-cli/core\n\n# Or run directly with bunx\nbunx @quartz-cli/core init my-docs`
+        },
+        brew: {
+          label: "bash — Homebrew",
+          code: `# Install standalone binary via Homebrew\nbrew install quartz-cli/tap/quartz\n\n# Initialize a new site\nquartz init my-docs`
+        }
+      };
+
+      const installCmdEl = document.getElementById("installCmd");
+      const installLangLabel = document.getElementById("installLangLabel");
+      document.querySelectorAll("[data-pm]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-pm]").forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          const pm = btn.getAttribute("data-pm");
+          installCmdEl.textContent = pmSnippets[pm].code;
+          installLangLabel.textContent = pmSnippets[pm].label;
+        });
+      });
+
+      // 4. Copy buttons
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetId = btn.getAttribute("data-copy-target");
+          const codeEl = document.getElementById(targetId);
+          if (!codeEl) return;
+          const text = codeEl.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          const span = btn.querySelector("span");
+          const prev = span.textContent;
+          btn.classList.add("copied");
+          span.textContent = "Copied!";
+          setTimeout(() => {
+            btn.classList.remove("copied");
+            span.textContent = prev;
+          }, 1600);
+        });
+      });
+
+      // 5. Table filtering (Config & CLI)
+      function setupTableFilter(pillsId, inputId, tableId, attrName) {
+        const pills = document.querySelectorAll(`#${pillsId} .pill-btn`);
+        const input = document.getElementById(inputId);
+        const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+        let activeCat = "all";
+
+        function filterRows() {
+          const q = input.value.trim().toLowerCase();
+          rows.forEach((row) => {
+            const catMatch = activeCat === "all" || row.getAttribute(attrName) === activeCat;
+            const textMatch = !q || row.textContent.toLowerCase().includes(q);
+            row.style.display = catMatch && textMatch ? "" : "none";
+          });
+        }
+
+        pills.forEach((pill) => {
+          pill.addEventListener("click", () => {
+            pills.forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+            activeCat = pill.getAttribute(attrName);
+            filterRows();
+          });
+        });
+
+        input.addEventListener("input", filterRows);
+      }
+
+      setupTableFilter("configCategoryPills", "configFilterInput", "configTable", "data-cat");
+      setupTableFilter("cliCommandPills", "cliFilterInput", "cliTable", "data-cmd");
+
+      // 6. Scroll-spy for sidebar & right TOC
+      const sections = ["overview", "installation", "quickstart", "configuration", "plugins", "cli-reference"];
+      const navLinks = document.querySelectorAll(".sidebar-nav a, .toc-list a");
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              navLinks.forEach((a) => {
+                a.classList.toggle("active", a.getAttribute("href") === `#${id}`);
+              });
+            }
+          });
+        },
+        { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
+      );
+
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+
+      // 7. Quick Docs Search Modal
+      const searchIndex = [
+        { title: "Overview", sub: "Static site & Markdown build CLI introduction", cat: "Guide", href: "#overview" },
+        { title: "Installation", sub: "Install via npm, pnpm, yarn, bun, or Homebrew", cat: "Guide", href: "#installation" },
+        { title: "Quickstart Guide", sub: "Init, author Markdown, dev server, check & build", cat: "Guide", href: "#quickstart" },
+        { title: "Configuration Schema", sub: "quartz.config.ts options and defaults", cat: "Config", href: "#configuration" },
+        { title: "site.title / site.baseUrl / site.locale", sub: "Site metadata and canonical URL configuration", cat: "Config", href: "#configuration" },
+        { title: "markdown.gfm / markdown.wikilinks", sub: "GFM tables, task lists, and [[wikilink]] resolution", cat: "Config", href: "#configuration" },
+        { title: "markdown.syntaxHighlight", sub: "Shiki or Prism code block highlighting", cat: "Config", href: "#configuration" },
+        { title: "build.minify / build.cleanOutDir / build.concurrency", sub: "Production output optimization and worker threads", cat: "Config", href: "#configuration" },
+        { title: "Plugin Lifecycle Overview", sub: "configResolved → load → transform → emit → buildEnd", cat: "Plugins", href: "#plugins" },
+        { title: "definePlugin / transform / emit", sub: "Custom plugin hook signatures and ctx.emitFile", cat: "Plugins", href: "#plugins" },
+        { title: "quartz build", sub: "Compile Markdown and emit production static assets (-o, --no-minify, --sourcemap)", cat: "CLI", href: "#cli-build" },
+        { title: "quartz dev", sub: "Incremental HMR dev server (-p, --port, --host, --open, --drafts)", cat: "CLI", href: "#cli-dev" },
+        { title: "quartz check", sub: "Validate internal links & frontmatter (--strict, --external, --format)", cat: "CLI", href: "#cli-check" },
+        { title: "Global CLI Flags", sub: "--config, --cwd, --verbose, --quiet, --version", cat: "CLI", href: "#cli-reference" }
+      ];
+
+      const searchModal = document.getElementById("searchModal");
+      const searchTrigger = document.getElementById("searchTrigger");
+      const searchInput = document.getElementById("searchModalInput");
+      const searchResults = document.getElementById("searchResults");
+      const searchCount = document.getElementById("searchCount");
+      let selectedIdx = 0;
+      let currentMatches = searchIndex;
+
+      function renderSearchResults(query) {
+        const q = query.trim().toLowerCase();
+        currentMatches = q
+          ? searchIndex.filter(
+              (item) =>
+                item.title.toLowerCase().includes(q) ||
+                item.sub.toLowerCase().includes(q) ||
+                item.cat.toLowerCase().includes(q)
+            )
+          : searchIndex;
+
+        selectedIdx = 0;
+        searchCount.textContent = `${currentMatches.length} result${currentMatches.length === 1 ? "" : "s"}`;
+
+        if (!currentMatches.length) {
+          searchResults.innerHTML = `<div class="search-empty">No documentation entries match "<strong>${query.replace(/</g, "&lt;")}</strong>"</div>`;
+          return;
+        }
+
+        searchResults.innerHTML = currentMatches
+          .map(
+            (item, idx) => `
+            <button class="search-item ${idx === 0 ? "selected" : ""}" data-href="${item.href}" data-idx="${idx}" type="button">
+              <div>
+                <div class="search-item-title">${item.title}</div>
+                <div class="search-item-sub">${item.sub}</div>
+              </div>
+              <span class="search-item-cat">${item.cat}</span>
+            </button>`
+          )
+          .join("");
+
+        searchResults.querySelectorAll(".search-item").forEach((btn) => {
+          btn.addEventListener("click", () => jumpToResult(btn.getAttribute("data-href")));
+        });
+      }
+
+      function jumpToResult(href) {
+        closeSearch();
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          target.classList.remove("flash-highlight");
+          void target.offsetWidth;
+          target.classList.add("flash-highlight");
+        }
+      }
+
+      function openSearch() {
+        searchModal.classList.add("open");
+        searchInput.value = "";
+        renderSearchResults("");
+        setTimeout(() => searchInput.focus(), 10);
+      }
+
+      function closeSearch() {
+        searchModal.classList.remove("open");
+      }
+
+      searchTrigger.addEventListener("click", openSearch);
+      searchModal.addEventListener("click", (e) => {
+        if (e.target === searchModal) closeSearch();
+      });
+
+      searchInput.addEventListener("input", () => renderSearchResults(searchInput.value));
+
+      searchInput.addEventListener("keydown", (e) => {
+        const items = searchResults.querySelectorAll(".search-item");
+        if (!items.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          selectedIdx = (selectedIdx + 1) % items.length;
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          selectedIdx = (selectedIdx - 1 + items.length) % items.length;
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          jumpToResult(items[selectedIdx].getAttribute("data-href"));
+          return;
+        }
+        items.forEach((el, i) => el.classList.toggle("selected", i === selectedIdx));
+        items[selectedIdx].scrollIntoView({ block: "nearest" });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          searchModal.classList.contains("open") ? closeSearch() : openSearch();
+        } else if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          openSearch();
+        } else if (e.key === "Escape" && searchModal.classList.contains("open")) {
+          closeSearch();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

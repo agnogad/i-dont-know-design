@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signal 2026 — Systems Engineering &amp; Compiler Conference in Rotterdam</title>
+  <meta name="description" content="Signal 2026 is a two-day systems engineering and compiler conference at Schiecentrale in Rotterdam on October 14–15, 2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Broadside starter world tokens (OKLCH) */
+      --color-paper: oklch(95.5% 0.015 95);
+      --color-surface: oklch(90.5% 0.022 92);
+      --color-ink: oklch(16% 0.012 260);
+      --color-ink-muted: oklch(44% 0.015 255);
+      --color-accent: oklch(46% 0.21 268);
+      --color-accent-hover: oklch(40% 0.21 268);
+      --color-accent-ink: oklch(98% 0.008 95);
+      --color-rule: oklch(16% 0.012 260 / 0.18);
+      --color-rule-strong: oklch(16% 0.012 260 / 0.36);
+
+      /* Typography */
+      --font-display: "Syne", "Archivo", system-ui, sans-serif;
+      --font-body: "DM Sans", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+      /* Spacing & Radii */
+      --radius-sm: 4px;
+      --measure: 68ch;
+      --container-max: 1280px;
+      --gutter: clamp(1.25rem, 3vw, 2.5rem);
+      --band-pad: clamp(3.5rem, 7vw, 6rem);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-paper: oklch(14% 0.012 260);
+        --color-surface: oklch(19% 0.015 260);
+        --color-ink: oklch(94% 0.012 95);
+        --color-ink-muted: oklch(70% 0.014 95);
+        --color-accent: oklch(68% 0.19 268);
+        --color-accent-hover: oklch(74% 0.18 268);
+        --color-accent-ink: oklch(14% 0.015 260);
+        --color-rule: oklch(94% 0.012 95 / 0.16);
+        --color-rule-strong: oklch(94% 0.012 95 / 0.34);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.55;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      accent-color: var(--color-accent);
+      caret-color: var(--color-accent);
+      scrollbar-color: var(--color-rule-strong) var(--color-paper);
+    }
+
+    ::selection {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+
+    h1, h2, h3, p, ul, ol, dl, dd {
+      margin: 0;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 100;
+      padding: 0.75rem 1.25rem;
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus-visible {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--color-rule);
+      background-color: var(--color-paper);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+      padding-block: 1rem;
+    }
+
+    .wordmark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1.5rem;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--color-ink-muted);
+      padding-block: 0.5rem;
+      transition: color 140ms var(--ease-out);
+    }
+
+    .site-nav a:hover {
+      color: var(--color-ink);
+    }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 1.25rem;
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .header-cta:hover {
+      background-color: var(--color-accent-hover);
+    }
+
+    .header-cta:active {
+      transform: scale(0.98);
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: clamp(2.5rem, 6vw, 4.75rem) clamp(2.5rem, 5vw, 4rem);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: end;
+    }
+
+    .hero-title {
+      font-weight: 800;
+      font-size: clamp(2.75rem, 6.2vw, 5.25rem);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      max-width: 13ch;
+    }
+
+    .hero-lead {
+      margin-top: 1.5rem;
+      font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+      line-height: 1.45;
+      color: var(--color-ink-muted);
+      max-width: 38ch;
+    }
+
+    .hero-actions {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.875rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 1.625rem;
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 1.5rem;
+      background-color: transparent;
+      color: var(--color-ink);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--color-surface);
+      border-color: var(--color-ink);
+    }
+
+    /* Broadside dispatch spec block */
+    .dispatch-panel {
+      border-top: 3px solid var(--color-ink);
+      border-bottom: 1px solid var(--color-rule-strong);
+      background-color: var(--color-surface);
+      padding: 1.5rem;
+    }
+
+    .dispatch-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .dispatch-row {
+      display: grid;
+      grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+      gap: 0.75rem 1.25rem;
+      padding-block: 0.875rem;
+      border-bottom: 1px solid var(--color-rule);
+      align-items: baseline;
+    }
+
+    .dispatch-row:first-child {
+      padding-top: 0;
+    }
+
+    .dispatch-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .dispatch-row dt {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      font-weight: 500;
+    }
+
+    .dispatch-row dd {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    /* Bands */
+    .band {
+      padding-block: var(--band-pad);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .band-surface {
+      background-color: var(--color-surface);
+    }
+
+    .band-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.25rem 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .band-title {
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+    }
+
+    .band-subtitle {
+      font-size: 1.0625rem;
+      color: var(--color-ink-muted);
+      max-width: 48ch;
+      margin-top: 0.625rem;
+    }
+
+    /* Schedule Switcher & Timetable */
+    .schedule-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.75rem;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+
+    .control-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 0 1rem;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-sm);
+      background-color: transparent;
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      background-color: var(--color-paper);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      border-color: var(--color-ink);
+    }
+
+    .schedule-status {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      margin-inline-start: auto;
+    }
+
+    .timetable {
+      border-top: 2px solid var(--color-ink);
+    }
+
+    .slot {
+      display: grid;
+      grid-template-columns: minmax(0, 8.5rem) minmax(0, 13rem) minmax(0, 1fr);
+      gap: 0.625rem 1.75rem;
+      padding-block: 1.25rem;
+      border-bottom: 1px solid var(--color-rule);
+      align-items: baseline;
+    }
+
+    .slot.is-hidden {
+      display: none;
+    }
+
+    .slot-break {
+      background-color: oklch(50% 0.01 95 / 0.06);
+      padding-inline: 0.75rem;
+    }
+
+    .slot-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .slot-meta {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      font-weight: 500;
+    }
+
+    .slot-track-badge {
+      display: inline-block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-accent);
+    }
+
+    .slot-title {
+      font-family: var(--font-body);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .slot-speaker {
+      margin-top: 0.25rem;
+      font-size: 0.9375rem;
+      color: var(--color-ink-muted);
+    }
+
+    /* Speakers Roster */
+    .speaker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 2px solid var(--color-ink);
+    }
+
+    .speaker-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2.75rem) minmax(0, 1fr);
+      gap: 1rem;
+      padding: 1.5rem 1.25rem 1.5rem 0;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .speaker-row:nth-child(even) {
+      padding-left: 1.5rem;
+      padding-right: 0;
+      border-left: 1px solid var(--color-rule);
+    }
+
+    .speaker-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      padding-top: 0.2rem;
+    }
+
+    .speaker-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .speaker-role {
+      margin-top: 0.25rem;
+      font-size: 0.9375rem;
+      color: var(--color-ink-muted);
+    }
+
+    .speaker-talk {
+      margin-top: 0.625rem;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    /* Venue & Travel */
+    .venue-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+
+    .venue-block {
+      border-top: 2px solid var(--color-ink);
+      padding-top: 1.5rem;
+    }
+
+    .venue-heading {
+      font-size: 1.375rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .venue-facts {
+      display: grid;
+      gap: 0.875rem;
+    }
+
+    .venue-fact {
+      display: grid;
+      grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+      gap: 0.5rem 1rem;
+      padding-bottom: 0.875rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .venue-fact dt {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      font-weight: 500;
+    }
+
+    .venue-fact dd {
+      font-size: 0.9375rem;
+    }
+
+    .venue-notes {
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.75rem;
+      max-width: var(--measure);
+    }
+
+    /* Tickets */
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .tier {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.75rem;
+      background-color: var(--color-surface);
+      border-top: 2px solid var(--color-ink);
+      border-radius: var(--radius-sm);
+    }
+
+    .tier-featured {
+      border-top: 4px solid var(--color-accent);
+    }
+
+    .tier-name {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+    }
+
+    .tier-price {
+      margin-top: 0.75rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 2.5rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tier-tax {
+      margin-top: 0.375rem;
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .tier-desc {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--color-rule);
+      font-size: 0.9375rem;
+      color: var(--color-ink);
+    }
+
+    .tier-perks {
+      margin-top: 1rem;
+      padding-left: 1.125rem;
+      display: grid;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      color: var(--color-ink-muted);
+    }
+
+    .tier-action {
+      margin-top: 2rem;
+    }
+
+    .tier-action button {
+      width: 100%;
+    }
+
+    /* Code of Conduct */
+    .conduct-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+
+    .conduct-prose {
+      display: grid;
+      gap: 1rem;
+      max-width: var(--measure);
+      font-size: 1.0625rem;
+    }
+
+    .conduct-details {
+      border-top: 1px solid var(--color-rule-strong);
+      border-bottom: 1px solid var(--color-rule-strong);
+      padding-block: 1rem;
+    }
+
+    .conduct-details summary {
+      font-weight: 600;
+      cursor: pointer;
+      padding-block: 0.25rem;
+    }
+
+    .conduct-details-body {
+      margin-top: 0.875rem;
+      display: grid;
+      gap: 0.75rem;
+      font-size: 0.9375rem;
+      color: var(--color-ink-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 2.5rem;
+      background-color: var(--color-paper);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem 2rem;
+      font-size: 0.9375rem;
+      color: var(--color-ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--color-ink);
+      text-decoration: underline;
+    }
+
+    /* Native Ticket Dialog */
+    dialog.ticket-dialog {
+      max-width: 30rem;
+      width: calc(100% - 2rem);
+      padding: 1.75rem;
+      border: 1px solid var(--color-rule-strong);
+      border-top: 4px solid var(--color-accent);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+    }
+
+    dialog.ticket-dialog::backdrop {
+      background-color: oklch(10% 0.01 260 / 0.6);
+    }
+
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .dialog-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .dialog-close {
+      min-width: 44px;
+      min-height: 44px;
+      background: transparent;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-sm);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dialog-field {
+      margin-top: 1rem;
+      display: grid;
+      gap: 0.375rem;
+    }
+
+    .dialog-field label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .dialog-field select {
+      min-height: 44px;
+      padding: 0 0.75rem;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--color-ink);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .dialog-total {
+      margin-top: 1.25rem;
+      padding-block: 1rem;
+      border-top: 1px solid var(--color-rule);
+      border-bottom: 1px solid var(--color-rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .dialog-note {
+      margin-top: 1rem;
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .dialog-actions {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .copy-feedback {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .venue-grid,
+      .conduct-grid,
+      .ticket-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .speaker-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .speaker-row,
+      .speaker-row:nth-child(even) {
+        padding: 1.25rem 0;
+        border-left: none;
+      }
+
+      .slot {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+      }
+
+      .schedule-status {
+        margin-inline-start: 0;
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#top">Signal 2026</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#schedule">Schedule</a>
+        <a href="#speakers">Speakers</a>
+        <a href="#venue">Venue</a>
+        <a href="#tickets">Tickets</a>
+        <a href="#conduct">Conduct</a>
+      </nav>
+      <a class="header-cta" href="#tickets">Get tickets</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="hero-heading">
+      <div class="wrap hero-grid">
+        <div>
+          <h1 class="hero-title" id="hero-heading">Systems &amp; compilers in Rotterdam</h1>
+          <p class="hero-lead">Two days of talks on runtimes, codegen, linkers, and verification.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#tickets">Get tickets</a>
+            <a class="btn-secondary" href="#schedule">Browse schedule</a>
+          </div>
+        </div>
+
+        <aside class="dispatch-panel" aria-label="Conference details">
+          <dl class="dispatch-list">
+            <div class="dispatch-row">
+              <dt>Dates</dt>
+              <dd class="tabular">October 14–15, 2026</dd>
+            </div>
+            <div class="dispatch-row">
+              <dt>Venue</dt>
+              <dd>Schiecentrale, Rotterdam</dd>
+            </div>
+            <div class="dispatch-row">
+              <dt>Program</dt>
+              <dd class="tabular">2 tracks, 16 talks, keynotes</dd>
+            </div>
+            <div class="dispatch-row">
+              <dt>Doors</dt>
+              <dd class="tabular">08:30 CEST both days</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="schedule" aria-labelledby="schedule-heading">
+      <div class="wrap">
+        <div class="band-header">
+          <div>
+            <h2 class="band-title" id="schedule-heading">Two-day schedule</h2>
+            <p class="band-subtitle">Keynotes meet in Turbine Hall; parallel sessions split between Systems &amp; Runtime (Hall A) and Compilers &amp; Tooling (Hall B).</p>
+          </div>
+        </div>
+
+        <div class="schedule-controls">
+          <div class="control-group" role="group" aria-label="Select conference day">
+            <button type="button" class="seg-btn" data-day-btn="day1" aria-pressed="true">Day 1 — Oct 14</button>
+            <button type="button" class="seg-btn" data-day-btn="day2" aria-pressed="false">Day 2 — Oct 15</button>
+          </div>
+
+          <div class="control-group" role="group" aria-label="Filter by track">
+            <button type="button" class="seg-btn" data-track-btn="all" aria-pressed="true">All tracks</button>
+            <button type="button" class="seg-btn" data-track-btn="systems" aria-pressed="false">Systems &amp; Runtime</button>
+            <button type="button" class="seg-btn" data-track-btn="compilers" aria-pressed="false">Compilers &amp; Tooling</button>
+          </div>
+
+          <p class="schedule-status" id="schedule-status" aria-live="polite">Showing Day 1, all tracks</p>
+        </div>
+
+        <div class="timetable" id="timetable">
+          <!-- Day 1 -->
+          <div class="slot" data-day="day1" data-track="all">
+            <div class="slot-time">09:15–10:00</div>
+            <div class="slot-meta"><span class="slot-track-badge">Keynote</span><br>Turbine Hall</div>
+            <div>
+              <div class="slot-title">Why Fast Linkers Still Matter</div>
+              <div class="slot-speaker">Bram Vermeer — Principal Tooling Engineer, Delft</div>
+            </div>
+          </div>
+
+          <div class="slot" data-day="day1" data-track="systems">
+            <div class="slot-time">10:15–11:00</div>
+            <div class="slot-meta"><span class="slot-track-badge">Systems &amp; Runtime</span><br>Hall A</div>
+            <div>
+              <div class="slot-title">Zero-Copy Packet Rings Under io_uring</div>
+              <div class="slot-speaker">Nadia Kowalski — Kernel Networking Lead</div>
+            </div>
+          </div>
+
+          <div class="slot" data-day="day1" data-track="compilers">
+            <div class="slot-time">10:15–11:00</div>
+            <div class="slot-meta"><span class="slot-track-badge">Compilers &amp; Tooling</span><br>Hall B</div>
+            <div>
+              <div class="slot-title">Linear-Scan Register Allocation Without Regrets</div>
+              <div class="slot-speaker">Tomasz Zielinski — Compiler Backend Engineer</div>
+            </div>
+          </div>
+
+          <div class="slot slot-break" data-day="day1" data-track="all">
+            <div class="slot-time">11:00–11:30</div>
+            <div class="slot-meta">Break<br>Turbine Lobby</div>
+            <div>
+              <div class="slot-title">Morning coffee &amp; hallway track</div>
+            </div>
+          </div>
+
+          <div class="slot" data-day="day1" data-track="systems">
+            <div class="slot-time">11:30–12:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Systems &amp; Runtime</span><br>Hall A</div>
+            <div>
+              <div class="slot-title">Deterministic Simulation for Distributed Consensus</div>
+              <div class="slot-speaker">Sanne de Vries — Storage Systems Architect</div>
+            </div>
+          </div>
+
+          <div class="slot" data-day="day1" data-track="compilers">
+            <div class="slot-time">11:30–12:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Compilers &amp; Tooling</span><br>Hall B</div>
+            <div>
+              <div class="slot-title">Incremental Query Engines for IDE Typecheckers</div>
+              <div class="slot-speaker">Kenji Takahashi — Language Server Maintainer</div>
+            </div>
+          </div>
+
+          <div class="slot slot-break" data-day="day1" data-track="all">
+            <div class="slot-time">12:15–13:30</div>
+            <div class="slot-meta">Lunch<br>Atrium</div>
+            <div>
+              <div class="slot-title">Hot lunch served on-site</div>
+            </div>
+          </div>
+
+          <div class="slot" data-day="day1" data-track="systems">
+            <div class="slot-time">13:30–14:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Systems &amp; Runtime</span><br>Hall A</div>
+            <div>
+              <div class="slot-title">Debugging Tail Latency With eBPF Schedulers</div>
+              <div class="slot-speaker">Hannah Lindholm — Production Performance Engineer</div>
+            </div>
+          </div>
+
+          <div class="slot" data-day="day1" data-track="compilers">
+            <div class="slot-time">13:30–14:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Compilers &amp; Tooling</span><br>Hall B</div>
+            <div>
+              <div class="slot-title">E-Graphs in Production: Cost Models That Converge</div>
+              <div class="slot-speaker">David Okafor — Optimizing Compiler Researcher</div>
+            </div>
+          </div>
+
+          <div class="slot" data-day="day1" data-track="systems">
+            <div class="slot-time">14:30–15:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Systems &amp; Runtime</span><br>Hall A</div>
+            <div>
+              <div class="slot-title">Page Cache Eviction Policies for NVMe Arrays</div>
+              <div class="slot-speaker">Marek Novak — Database Storage Engineer</div>
+            </div>
+          </div>
+
+          <div class="slot" data-day="day1" data-track="compilers">
+            <div class="slot-time">14:30–15:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Compilers &amp; Tooling</span><br>Hall B</div>
+            <div>
+              <div class="slot-title">Formalizing WebAssembly SIMD Lowering</div>
+              <div class="slot-speaker">Claire Moreau — Verification &amp; Codegen Engineer</div>
+            </div>
+          </div>
+
+          <div class="slot slot-break" data-day="day1" data-track="all">
+            <div class="slot-time">17:00–19:00</div>
+            <div class="slot-meta">Social<br>Waterfront Deck</div>
+            <div>
+              <div class="slot-title">Evening reception at Schiecentrale</div>
+            </div>
+          </div>
+
+          <!-- Day 2 -->
+          <div class="slot is-hidden" data-day="day2" data-track="all">
+            <div class="slot-time">09:15–10:00</div>
+            <div class="slot-meta"><span class="slot-track-badge">Keynote</span><br>Turbine Hall</div>
+            <div>
+              <div class="slot-title">Memory Safety Without Stopping the World</div>
+              <div class="slot-speaker">Claire Moreau — Verification &amp; Codegen Engineer</div>
+            </div>
+          </div>
+
+          <div class="slot is-hidden" data-day="day2" data-track="systems">
+            <div class="slot-time">10:15–11:00</div>
+            <div class="slot-meta"><span class="slot-track-badge">Systems &amp; Runtime</span><br>Hall A</div>
+            <div>
+              <div class="slot-title">Building a Lock-Free Slab Allocator From Scratch</div>
+              <div class="slot-speaker">Jonas Richter — Runtime Systems Lead</div>
+            </div>
+          </div>
+
+          <div class="slot is-hidden" data-day="day2" data-track="compilers">
+            <div class="slot-time">10:15–11:00</div>
+            <div class="slot-meta"><span class="slot-track-badge">Compilers &amp; Tooling</span><br>Hall B</div>
+            <div>
+              <div class="slot-title">DWARF Unwind Tables Without the Bloat</div>
+              <div class="slot-speaker">Pieter van Dijk — Debugger &amp; Profiler Engineer</div>
+            </div>
+          </div>
+
+          <div class="slot slot-break is-hidden" data-day="day2" data-track="all">
+            <div class="slot-time">11:00–11:30</div>
+            <div class="slot-meta">Break<br>Turbine Lobby</div>
+            <div>
+              <div class="slot-title">Morning coffee &amp; speaker office hours</div>
+            </div>
+          </div>
+
+          <div class="slot is-hidden" data-day="day2" data-track="systems">
+            <div class="slot-time">11:30–12:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Systems &amp; Runtime</span><br>Hall A</div>
+            <div>
+              <div class="slot-title">Snapshotting MicroVMs in Under Five Milliseconds</div>
+              <div class="slot-speaker">Elena Popescu — Virtualization Engineer</div>
+            </div>
+          </div>
+
+          <div class="slot is-hidden" data-day="day2" data-track="compilers">
+            <div class="slot-time">11:30–12:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Compilers &amp; Tooling</span><br>Hall B</div>
+            <div>
+              <div class="slot-title">Error Recovery in Hand-Written Recursive Descent</div>
+              <div class="slot-speaker">Rachel Kim — Frontend Compiler Lead</div>
+            </div>
+          </div>
+
+          <div class="slot slot-break is-hidden" data-day="day2" data-track="all">
+            <div class="slot-time">12:15–13:30</div>
+            <div class="slot-meta">Lunch<br>Atrium</div>
+            <div>
+              <div class="slot-title">Hot lunch served on-site</div>
+            </div>
+          </div>
+
+          <div class="slot is-hidden" data-day="day2" data-track="systems">
+            <div class="slot-time">13:30–14:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Systems &amp; Runtime</span><br>Hall A</div>
+            <div>
+              <div class="slot-title">Predictable Checkpointing for Append-Only Logs</div>
+              <div class="slot-speaker">Sanne de Vries — Storage Systems Architect</div>
+            </div>
+          </div>
+
+          <div class="slot is-hidden" data-day="day2" data-track="compilers">
+            <div class="slot-time">13:30–14:15</div>
+            <div class="slot-meta"><span class="slot-track-badge">Compilers &amp; Tooling</span><br>Hall B</div>
+            <div>
+              <div class="slot-title">Cross-Compiling C and Rust Toolchains Reproducibly</div>
+              <div class="slot-speaker">Bram Vermeer — Principal Tooling Engineer</div>
+            </div>
+          </div>
+
+          <div class="slot is-hidden" data-day="day2" data-track="all">
+            <div class="slot-time">16:00–16:45</div>
+            <div class="slot-meta"><span class="slot-track-badge">Closing Keynote</span><br>Turbine Hall</div>
+            <div>
+              <div class="slot-title">Twenty Years of Compiler Bugs We Still Make</div>
+              <div class="slot-speaker">Kenji Takahashi — Language Server Maintainer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="speakers" aria-labelledby="speakers-heading">
+      <div class="wrap">
+        <div class="band-header">
+          <div>
+            <h2 class="band-title" id="speakers-heading">Speakers</h2>
+            <p class="band-subtitle">Engineers and researchers building linkers, kernels, databases, and verification passes.</p>
+          </div>
+        </div>
+
+        <div class="speaker-grid">
+          <article class="speaker-row">
+            <div class="speaker-num">01</div>
+            <div>
+              <h3 class="speaker-name">Bram Vermeer</h3>
+              <p class="speaker-role">Principal Tooling Engineer, Delft</p>
+              <p class="speaker-talk">Why Fast Linkers Still Matter</p>
+            </div>
+          </article>
+
+          <article class="speaker-row">
+            <div class="speaker-num">02</div>
+            <div>
+              <h3 class="speaker-name">Nadia Kowalski</h3>
+              <p class="speaker-role">Kernel Networking Lead, Warsaw</p>
+              <p class="speaker-talk">Zero-Copy Packet Rings Under io_uring</p>
+            </div>
+          </article>
+
+          <article class="speaker-row">
+            <div class="speaker-num">03</div>
+            <div>
+              <h3 class="speaker-name">Tomasz Zielinski</h3>
+              <p class="speaker-role">Compiler Backend Engineer, Krakow</p>
+              <p class="speaker-talk">Linear-Scan Register Allocation Without Regrets</p>
+            </div>
+          </article>
+
+          <article class="speaker-row">
+            <div class="speaker-num">04</div>
+            <div>
+              <h3 class="speaker-name">Sanne de Vries</h3>
+              <p class="speaker-role">Storage Systems Architect, Utrecht</p>
+              <p class="speaker-talk">Deterministic Simulation for Distributed Consensus</p>
+            </div>
+          </article>
+
+          <article class="speaker-row">
+            <div class="speaker-num">05</div>
+            <div>
+              <h3 class="speaker-name">Kenji Takahashi</h3>
+              <p class="speaker-role">Language Server Maintainer, Tokyo</p>
+              <p class="speaker-talk">Incremental Query Engines for IDE Typecheckers</p>
+            </div>
+          </article>
+
+          <article class="speaker-row">
+            <div class="speaker-num">06</div>
+            <div>
+              <h3 class="speaker-name">Hannah Lindholm</h3>
+              <p class="speaker-role">Production Performance Engineer, Stockholm</p>
+              <p class="speaker-talk">Debugging Tail Latency With eBPF Schedulers</p>
+            </div>
+          </article>
+
+          <article class="speaker-row">
+            <div class="speaker-num">07</div>
+            <div>
+              <h3 class="speaker-name">David Okafor</h3>
+              <p class="speaker-role">Optimizing Compiler Researcher, London</p>
+              <p class="speaker-talk">E-Graphs in Production: Cost Models That Converge</p>
+            </div>
+          </article>
+
+          <article class="speaker-row">
+            <div class="speaker-num">08</div>
+            <div>
+              <h3 class="speaker-name">Claire Moreau</h3>
+              <p class="speaker-role">Verification &amp; Codegen Engineer, Lyon</p>
+              <p class="speaker-talk">Memory Safety Without Stopping the World</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="venue" aria-labelledby="venue-heading">
+      <div class="wrap">
+        <div class="band-header">
+          <div>
+            <h2 class="band-title" id="venue-heading">Venue &amp; travel</h2>
+            <p class="band-subtitle">Hosted inside the historic power station at Schiecentrale on Rotterdam’s Lloydkwartier waterfront.</p>
+          </div>
+        </div>
+
+        <div class="venue-grid">
+          <div class="venue-block">
+            <h3 class="venue-heading">Schiecentrale</h3>
+            <dl class="venue-facts">
+              <div class="venue-fact">
+                <dt>Address</dt>
+                <dd>Lloydstraat 300, 3024 EA Rotterdam</dd>
+              </div>
+              <div class="venue-fact">
+                <dt>From Centraal</dt>
+                <dd>Tram 8 to Lloydstraat (12 minutes) or Metro to Coolhaven plus an 8-minute walk</dd>
+              </div>
+              <div class="venue-fact">
+                <dt>Bike parking</dt>
+                <dd>Covered racks at the main courtyard entrance</dd>
+              </div>
+              <div class="venue-fact">
+                <dt>Hours</dt>
+                <dd class="tabular">Doors 08:30, sessions 09:15–17:00 CEST</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="venue-block">
+            <h3 class="venue-heading">Accessibility &amp; facilities</h3>
+            <ul class="venue-notes">
+              <li>Step-free street entrance and wide elevator access to Turbine Hall, Hall A, and Hall B.</li>
+              <li>Live human captioning projected in every talk room, plus hearing loops in Turbine Hall.</li>
+              <li>Dedicated quiet room on Level 2 with low lighting and no hallway audio.</li>
+              <li>All-gender restrooms on every floor and nursing room access via the registration desk.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="tickets" aria-labelledby="tickets-heading">
+      <div class="wrap">
+        <div class="band-header">
+          <div>
+            <h2 class="band-title" id="tickets-heading">Tickets</h2>
+            <p class="band-subtitle">Every pass includes both conference days, hot lunch, espresso bar, evening reception, and talk recordings.</p>
+          </div>
+        </div>
+
+        <div class="ticket-grid">
+          <article class="tier">
+            <div>
+              <h3 class="tier-name">Student</h3>
+              <p class="tier-price tabular">€140</p>
+              <p class="tier-tax">Incl. 21% Dutch VAT</p>
+              <p class="tier-desc">For full-time undergraduate, master’s, and PhD students with a valid university ID.</p>
+              <ul class="tier-perks">
+                <li>Full two-day access to both tracks</li>
+                <li>Lunch, coffee, and evening reception</li>
+                <li>Early access to talk recordings</li>
+              </ul>
+            </div>
+            <div class="tier-action">
+              <button type="button" class="btn-secondary" data-tier="Student" data-price="140">Select Student</button>
+            </div>
+          </article>
+
+          <article class="tier tier-featured">
+            <div>
+              <h3 class="tier-name">Company</h3>
+              <p class="tier-price tabular">€690</p>
+              <p class="tier-tax">Excl. 21% Dutch VAT (VAT invoice included)</p>
+              <p class="tier-desc">For employer-sponsored engineers and teams expensing their conference pass.</p>
+              <ul class="tier-perks">
+                <li>Full two-day access to both tracks</li>
+                <li>Company VAT invoice on checkout</li>
+                <li>Transferable to a colleague anytime</li>
+              </ul>
+            </div>
+            <div class="tier-action">
+              <button type="button" class="btn-primary" data-tier="Company" data-price="690">Select Company</button>
+            </div>
+          </article>
+
+          <article class="tier">
+            <div>
+              <h3 class="tier-name">Individual</h3>
+              <p class="tier-price tabular">€390</p>
+              <p class="tier-tax">Incl. 21% Dutch VAT</p>
+              <p class="tier-desc">For self-funded engineers, independent consultants, and open-source maintainers.</p>
+              <ul class="tier-perks">
+                <li>Full two-day access to both tracks</li>
+                <li>Lunch, coffee, and evening reception</li>
+                <li>Transferable to another person anytime</li>
+              </ul>
+            </div>
+            <div class="tier-action">
+              <button type="button" class="btn-secondary" data-tier="Individual" data-price="390">Select Individual</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface" id="conduct" aria-labelledby="conduct-heading">
+      <div class="wrap conduct-grid">
+        <div>
+          <h2 class="band-title" id="conduct-heading">Code of conduct</h2>
+          <p class="band-subtitle">Signal 2026 is built for focused technical exchange in a respectful room.</p>
+        </div>
+
+        <div class="conduct-prose">
+          <p>We are committed to a harassment-free conference experience for everyone, regardless of gender, age, sexual orientation, disability, appearance, race, religion, or technical background.</p>
+          <p>This standard applies across all lecture halls, hallway conversations, the evening reception, and official online channels. Speakers, sponsors, volunteers, and attendees are held to the same expectations.</p>
+
+          <details class="conduct-details">
+            <summary>How to report an issue &amp; enforcement steps</summary>
+            <div class="conduct-details-body">
+              <p>On-site: speak directly to any organizer at the Turbine Hall registration desk, or call the duty phone number printed on your badge.</p>
+              <p>By email: write to <a href="mailto:conduct@signal-conf.example">conduct@signal-conf.example</a>, monitored throughout both conference days by two trained response leads.</p>
+              <p>Enforcement: anyone asked to stop harassing behavior is expected to comply immediately. Organizers may issue a warning or expel a violator from the venue without refund.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Signal 2026 — October 14–15, 2026, Rotterdam</p>
+      <div class="footer-links">
+        <a href="#schedule">Schedule</a>
+        <a href="#speakers">Speakers</a>
+        <a href="#venue">Venue</a>
+        <a href="#tickets">Tickets</a>
+        <a href="mailto:hello@signal-conf.example">hello@signal-conf.example</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="ticket-dialog" id="ticket-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="dialog-title">Pass summary</h2>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close pass summary">Close</button>
+    </div>
+
+    <p id="dialog-tier-line"></p>
+
+    <div class="dialog-field">
+      <label for="ticket-qty">Quantity</label>
+      <select id="ticket-qty">
+        <option value="1">1 pass</option>
+        <option value="2">2 passes</option>
+        <option value="3">3 passes</option>
+        <option value="4">4 passes</option>
+        <option value="5">5 passes</option>
+      </select>
+    </div>
+
+    <div class="dialog-total">
+      <span>Estimated total</span>
+      <span class="tabular" id="dialog-total">€690</span>
+    </div>
+
+    <p class="dialog-note">Online card checkout opens in May 2026. Copy this summary to request an early seat hold or company VAT invoice from tickets@signal-conf.example.</p>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="copy-summary">Copy summary</button>
+      <span class="copy-feedback" id="copy-feedback" aria-live="polite"></span>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      var activeDay = "day1";
+      var activeTrack = "all";
+
+      var dayButtons = document.querySelectorAll("[data-day-btn]");
+      var trackButtons = document.querySelectorAll("[data-track-btn]");
+      var slots = document.querySelectorAll(".slot");
+      var statusEl = document.getElementById("schedule-status");
+
+      var dayLabels = { day1: "Day 1", day2: "Day 2" };
+      var trackLabels = {
+        all: "all tracks",
+        systems: "Systems & Runtime",
+        compilers: "Compilers & Tooling"
+      };
+
+      function renderSchedule() {
+        for (var i = 0; i < dayButtons.length; i++) {
+          var dBtn = dayButtons[i];
+          dBtn.setAttribute("aria-pressed", String(dBtn.dataset.dayBtn === activeDay));
+        }
+
+        for (var j = 0; j < trackButtons.length; j++) {
+          var tBtn = trackButtons[j];
+          tBtn.setAttribute("aria-pressed", String(tBtn.dataset.trackBtn === activeTrack));
+        }
+
+        for (var k = 0; k < slots.length; k++) {
+          var slot = slots[k];
+          var dayMatch = slot.dataset.day === activeDay;
+          var trackMatch = activeTrack === "all" || slot.dataset.track === "all" || slot.dataset.track === activeTrack;
+          slot.classList.toggle("is-hidden", !(dayMatch && trackMatch));
+        }
+
+        if (statusEl) {
+          statusEl.textContent = "Showing " + dayLabels[activeDay] + ", " + trackLabels[activeTrack];
+        }
+      }
+
+      for (var i = 0; i < dayButtons.length; i++) {
+        dayButtons[i].addEventListener("click", function () {
+          activeDay = this.dataset.dayBtn;
+          renderSchedule();
+        });
+      }
+
+      for (var j = 0; j < trackButtons.length; j++) {
+        trackButtons[j].addEventListener("click", function () {
+          activeTrack = this.dataset.trackBtn;
+          renderSchedule();
+        });
+      }
+
+      /* Ticket dialog */
+      var dialog = document.getElementById("ticket-dialog");
+      var closeBtn = document.getElementById("dialog-close");
+      var qtySelect = document.getElementById("ticket-qty");
+      var tierLine = document.getElementById("dialog-tier-line");
+      var totalEl = document.getElementById("dialog-total");
+      var copyBtn = document.getElementById("copy-summary");
+      var feedbackEl = document.getElementById("copy-feedback");
+      var tierButtons = document.querySelectorAll("[data-tier]");
+
+      var selectedTier = "Company";
+      var unitPrice = 690;
+
+      function updateDialog() {
+        var qty = Number(qtySelect.value) || 1;
+        var total = unitPrice * qty;
+        tierLine.textContent = selectedTier + " pass — €" + unitPrice + " each";
+        totalEl.textContent = "€" + total;
+        feedbackEl.textContent = "";
+      }
+
+      for (var t = 0; t < tierButtons.length; t++) {
+        tierButtons[t].addEventListener("click", function () {
+          selectedTier = this.dataset.tier;
+          unitPrice = Number(this.dataset.price);
+          qtySelect.value = "1";
+          updateDialog();
+          if (typeof dialog.showModal === "function") {
+            dialog.showModal();
+          }
+        });
+      }
+
+      qtySelect.addEventListener("change", updateDialog);
+
+      closeBtn.addEventListener("click", function () {
+        dialog.close();
+      });
+
+      copyBtn.addEventListener("click", function () {
+        var qty = Number(qtySelect.value) || 1;
+        var text = "Signal 2026 (Rotterdam, Oct 14–15) — " + qty + "x " + selectedTier + " pass (€" + (unitPrice * qty) + ")";
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(function () {
+            feedbackEl.textContent = "Copied to clipboard.";
+          }, function () {
+            feedbackEl.textContent = "Copy unavailable in this browser.";
+          });
+        } else {
+          feedbackEl.textContent = "Copy unavailable in this browser.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

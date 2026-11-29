@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Railtime — Live Commuter &amp; Transit Utility</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 11.5px;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .station-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .station-picker label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .station-picker select {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+      padding-right: 4px;
+    }
+
+    .station-picker select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .refresh-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .refresh-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Mobile nav tabs */
+    .mobile-tabs {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      gap: 6px;
+      position: sticky;
+      top: 61px;
+      z-index: 25;
+      overflow-x: auto;
+    }
+
+    .mobile-tab {
+      flex: 1;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mobile-tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .count-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Departures Toolbar */
+    .toolbar {
+      padding: 12px 18px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .filter-pill.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* Departure Rows */
+    .departures-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dep-row {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr) 82px 116px;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .dep-row:last-child {
+      border-bottom: none;
+    }
+
+    .dep-row:hover {
+      background: #f8fafc;
+    }
+
+    .dep-row.highlighted {
+      background: #eff6ff;
+    }
+
+    .dep-time-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dep-eta {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .dep-eta.now {
+      color: var(--emerald);
+    }
+
+    .dep-eta.delayed {
+      color: var(--amber);
+    }
+
+    .dep-sched {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .dep-sched s {
+      margin-right: 4px;
+    }
+
+    .dep-main {
+      min-width: 0;
+    }
+
+    .dep-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+      flex-wrap: wrap;
+    }
+
+    .line-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .dep-dest {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dep-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .platform-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      text-align: center;
+    }
+
+    .platform-box.changed {
+      background: var(--amber-soft);
+      border-color: #fcd34d;
+    }
+
+    .platform-label {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .platform-num {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .status-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-on-time {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .status-boarding {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .status-delayed {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .status-cancelled {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .crowding-text {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+    }
+
+    /* Digital Fare-Pass Card */
+    .fare-pass-wrap {
+      padding: 16px 18px 18px;
+    }
+
+    .fare-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .fare-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
+      top: -60px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .fare-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .fare-type {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #bfdbfe;
+      font-weight: 700;
+    }
+
+    .fare-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .fare-active-pill {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .fare-balance-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .fare-balance-label {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 2px;
+    }
+
+    .fare-balance {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .fare-valid {
+      text-align: right;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .fare-valid strong {
+      display: block;
+      color: #ffffff;
+      font-size: 12.5px;
+    }
+
+    .fare-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-fare {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-fare:active {
+      transform: scale(0.98);
+    }
+
+    .btn-fare-primary {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .btn-fare-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .fare-last-tap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Saved Routes */
+    .routes-list {
+      padding: 12px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .route-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-muted);
+      transition: border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .route-item:hover {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .route-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .route-info {
+      min-width: 0;
+    }
+
+    .route-path {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .route-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .route-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .route-eta {
+      text-align: right;
+    }
+
+    .route-eta strong {
+      display: block;
+      font-size: 14px;
+      color: var(--emerald);
+    }
+
+    .route-eta span {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .add-route-btn {
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .add-route-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Platform Alerts */
+    .alerts-list {
+      padding: 12px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert-item {
+      border-radius: 11px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .alert-item.urgent {
+      background: var(--red-soft);
+      border-color: #fecaca;
+    }
+
+    .alert-item.advisory {
+      background: var(--amber-soft);
+      border-color: #fde68a;
+    }
+
+    .alert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .alert-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .alert-item.urgent .alert-tag {
+      background: #fee2e2;
+      color: var(--red);
+    }
+
+    .alert-item.advisory .alert-tag {
+      background: #fef3c7;
+      color: var(--amber);
+    }
+
+    .alert-item.info .alert-tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .alert-time {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .alert-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .alert-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      animation: popIn 0.15s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--surface-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--ink-secondary);
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      place-items: center;
+      margin: 12px 0;
+    }
+
+    .stops-timeline {
+      margin-top: 12px;
+      border-left: 2px solid var(--border-strong);
+      margin-left: 8px;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stop-node {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .stop-node::before {
+      content: "";
+      position: absolute;
+      left: -21px;
+      top: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 920px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      .brand-text span {
+        display: none;
+      }
+
+      .live-pill .clock-label {
+        display: none;
+      }
+
+      .mobile-tabs {
+        display: flex;
+      }
+
+      .panel-section.mobile-hidden {
+        display: none;
+      }
+
+      .dep-row {
+        grid-template-columns: 74px minmax(0, 1fr) auto;
+        grid-template-areas:
+          "time main platform"
+          "time status status";
+        gap: 6px 10px;
+        padding: 13px 14px;
+      }
+
+      .dep-time-col { grid-area: time; }
+      .dep-main { grid-area: main; }
+      .platform-box { grid-area: platform; }
+      .status-col {
+        grid-area: status;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .card-header,
+      .toolbar,
+      .fare-pass-wrap,
+      .routes-list,
+      .alerts-list {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">RT</div>
+        <div class="brand-text">
+          <h1>Railtime</h1>
+          <span>Live Commuter &amp; Transit Utility</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="station-picker">
+          <label for="stationSelect">Station</label>
+          <select id="stationSelect" aria-label="Select Station"></select>
+        </div>
+        <div class="live-pill tabular">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="clock-label">Live</span>
+          <strong id="liveClock">--:--:--</strong>
+        </div>
+        <button class="refresh-btn" id="refreshBtn" type="button" title="Refresh live feed">
+          &#x21bb; Refresh
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" aria-label="Sections">
+    <button class="mobile-tab active" data-tab="departures" type="button">Departures</button>
+    <button class="mobile-tab" data-tab="routes" type="button">Saved Routes</button>
+    <button class="mobile-tab" data-tab="alerts" type="button">Alerts</button>
+    <button class="mobile-tab" data-tab="pass" type="button">Fare Pass</button>
+  </nav>
+
+  <main class="container">
+    <!-- Left / Primary Column: Live Departures -->
+    <section class="card panel-section" data-section="departures">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 class="card-title" id="boardTitle">Live Departures</h2>
+          <span class="count-badge tabular" id="depCount">0</span>
+        </div>
+        <span class="card-subtitle tabular" id="lastUpdated">Updated just now</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">&#x1F50D;</span>
+          <input id="searchInput" type="search" placeholder="Search destination, line, or train #..." autocomplete="off" />
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filter departures">
+          <button class="filter-pill active" data-filter="all" type="button">All</button>
+          <button class="filter-pill" data-filter="boarding" type="button">Boarding</button>
+          <button class="filter-pill" data-filter="on-time" type="button">On Time</button>
+          <button class="filter-pill" data-filter="delayed" type="button">Delayed</button>
+        </div>
+      </div>
+
+      <div class="departures-list" id="departuresList"></div>
+    </section>
+
+    <!-- Right / Secondary Column -->
+    <div class="side-column">
+      <!-- Digital Fare-Pass Status -->
+      <section class="card panel-section" data-section="pass">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Digital Fare Pass</h2>
+          </div>
+          <span class="card-subtitle">NFC &amp; QR Ready</span>
+        </div>
+        <div class="fare-pass-wrap">
+          <div class="fare-card">
+            <div class="fare-top">
+              <div>
+                <div class="fare-type">Metro + Commuter Rail</div>
+                <div class="fare-name">Monthly Unlimited + Wallet</div>
+              </div>
+              <span class="fare-active-pill">&#x25CF; Active</span>
+            </div>
+            <div class="fare-balance-row">
+              <div>
+                <div class="fare-balance-label">Stored Value</div>
+                <div class="fare-balance tabular" id="fareBalance">$42.50</div>
+              </div>
+              <div class="fare-valid">
+                Pass Valid Thru
+                <strong class="tabular">Dec 31, 2026</strong>
+              </div>
+            </div>
+            <div class="fare-actions">
+              <button class="btn-fare btn-fare-primary" id="showQrBtn" type="button">Show Gate QR</button>
+              <button class="btn-fare btn-fare-secondary" id="topUpBtn" type="button">+ Top Up $20</button>
+            </div>
+          </div>
+          <div class="fare-last-tap">
+            <span>Last tap: Central Station Gate 4</span>
+            <span class="tabular" id="lastTapTime">Today, 08:14 AM</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Saved Commuter Routes -->
+      <section class="card panel-section" data-section="routes">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Saved Commuter Routes</h2>
+            <span class="count-badge tabular" id="routesCount">0</span>
+          </div>
+          <span class="card-subtitle">Tap to filter board</span>
+        </div>
+        <div class="routes-list" id="routesList"></div>
+      </section>
+
+      <!-- Platform Alerts -->
+      <section class="card panel-section" data-section="alerts">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Platform &amp; Service Alerts</h2>
+            <span class="count-badge tabular" id="alertsCount">0</span>
+          </div>
+          <span class="card-subtitle" id="alertsStationLabel">All Lines</span>
+        </div>
+        <div class="alerts-list" id="alertsList"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Reusable Modal (Train Details / QR Pass / Add Route) -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Details</h3>
+        <button class="modal-close" id="modalClose" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STATIONS = [
+        { id: "central", name: "Central Station" },
+        { id: "union", name: "Union Terminal" },
+        { id: "northgate", name: "Northgate Hub" },
+        { id: "harbor", name: "Harborview" }
+      ];
+
+      const LINE_COLORS = {
+        "EXP": "#2563eb",
+        "BLU": "#0284c7",
+        "GRN": "#059669",
+        "AMB": "#d97706",
+        "AIR": "#4f46e5"
+      };
+
+      const BASE_DEPARTURES = {
+        central: [
+          { id: "c1", train: "EXP 402", line: "EXP", lineName: "Northbound Express", dest: "Union Terminal", via: "Midtown · Tech Park", minsAway: 2, delay: 0, platform: "4", origPlatform: "4", status: "boarding", crowding: "Moderate", stops: ["Central Station", "Midtown", "Tech Park", "Union Terminal"] },
+          { id: "c2", train: "AIR 118", line: "AIR", lineName: "Airport Link", dest: "Intl Airport T1-T3", via: "Express Non-Stop", minsAway: 6, delay: 0, platform: "7", origPlatform: "2", status: "on-time", crowding: "Light", stops: ["Central Station", "Airport North", "Intl Airport T1-T3"] },
+          { id: "c3", train: "GRN 209", line: "GRN", lineName: "Green Valley", dest: "Oakridge", via: "Civic Center · Westside", minsAway: 11, delay: 5, platform: "1", origPlatform: "1", status: "delayed", crowding: "Busy", stops: ["Central Station", "Civic Center", "Westside", "Oakridge"] },
+          { id: "c4", train: "BLU 314", line: "BLU", lineName: "Coastal Blue", dest: "Harborview", via: "Pier 12 · Waterfront", minsAway: 15, delay: 0, platform: "6", origPlatform: "6", status: "on-time", crowding: "Light", stops: ["Central Station", "Pier 12", "Waterfront", "Harborview"] },
+          { id: "c5", train: "AMB 512", line: "AMB", lineName: "Regional East", dest: "Northgate Hub", via: "Riverside · Elmwood", minsAway: 22, delay: 0, platform: "3", origPlatform: "3", status: "on-time", crowding: "Moderate", stops: ["Central Station", "Riverside", "Elmwood", "Northgate Hub"] },
+          { id: "c6", train: "EXP 406", line: "EXP", lineName: "Northbound Express", dest: "Union Terminal", via: "Midtown · Tech Park", minsAway: 29, delay: 7, platform: "4", origPlatform: "4", status: "delayed", crowding: "Light", stops: ["Central Station", "Midtown", "Tech Park", "Union Terminal"] }
+        ],
+        union: [
+          { id: "u1", train: "EXP 405", line: "EXP", lineName: "Southbound Express", dest: "Central Station", via: "Tech Park · Midtown", minsAway: 3, delay: 0, platform: "2", origPlatform: "2", status: "boarding", crowding: "Busy", stops: ["Union Terminal", "Tech Park", "Midtown", "Central Station"] },
+          { id: "u2", train: "AMB 519", line: "AMB", lineName: "Regional East", dest: "Northgate Hub", via: "Crossroads", minsAway: 9, delay: 0, platform: "5", origPlatform: "5", status: "on-time", crowding: "Light", stops: ["Union Terminal", "Crossroads", "Northgate Hub"] },
+          { id: "u3", train: "AIR 122", line: "AIR", lineName: "Airport Link", dest: "Intl Airport T1-T3", via: "Central Station", minsAway: 18, delay: 4, platform: "8", origPlatform: "8", status: "delayed", crowding: "Moderate", stops: ["Union Terminal", "Central Station", "Intl Airport T1-T3"] }
+        ],
+        northgate: [
+          { id: "n1", train: "AMB 510", line: "AMB", lineName: "Regional West", dest: "Central Station", via: "Elmwood · Riverside", minsAway: 4, delay: 0, platform: "1", origPlatform: "1", status: "boarding", crowding: "Light", stops: ["Northgate Hub", "Elmwood", "Riverside", "Central Station"] },
+          { id: "n2", train: "GRN 215", line: "GRN", lineName: "Green Valley", dest: "Oakridge", via: "Parkside", minsAway: 14, delay: 0, platform: "3", origPlatform: "3", status: "on-time", crowding: "Moderate", stops: ["Northgate Hub", "Parkside", "Oakridge"] }
+        ],
+        harbor: [
+          { id: "h1", train: "BLU 319", line: "BLU", lineName: "Coastal Blue", dest: "Central Station", via: "Waterfront · Pier 12", minsAway: 5, delay: 0, platform: "2", origPlatform: "2", status: "on-time", crowding: "Light", stops: ["Harborview", "Waterfront", "Pier 12", "Central Station"] },
+          { id: "h2", train: "EXP 410", line: "EXP", lineName: "Harbor Express", dest: "Union Terminal", via: "Central Station", minsAway: 17, delay: 6, platform: "4", origPlatform: "1", status: "delayed", crowding: "Busy", stops: ["Harborview", "Central Station", "Union Terminal"] }
+        ]
+      };
+
+      const ALERTS_BY_STATION = {
+        central: [
+          { id: "a1", severity: "urgent", tag: "Platform Change", title: "AIR 118 moved to Platform 7", desc: "Airport Link departure to Intl Airport T1-T3 relocated from Platform 2 to Platform 7 due to signal testing.", time: "3m ago" },
+          { id: "a2", severity: "advisory", tag: "Delay Advisory", title: "Green Valley Line +5 min", desc: "Minor signal congestion near Westside affecting southbound GRN trains.", time: "11m ago" },
+          { id: "a3", severity: "info", tag: "Station Notice", title: "North Concourse Elevator", desc: "Elevator B to Platforms 3-4 is under scheduled inspection; use West Ramp.", time: "38m ago" }
+        ],
+        union: [
+          { id: "a4", severity: "advisory", tag: "Delay Advisory", title: "Airport Link +4 min", desc: "Inbound trainset arriving slightly behind schedule at Platform 8.", time: "6m ago" }
+        ],
+        northgate: [
+          { id: "a5", severity: "info", tag: "Normal Service", title: "All Northgate platforms clear", desc: "Regional and Green Valley lines operating on normal headways.", time: "14m ago" }
+        ],
+        harbor: [
+          { id: "a6", severity: "urgent", tag: "Platform Change", title: "EXP 410 moved to Platform 4", desc: "Harbor Express to Union Terminal reassigned from Platform 1 to Platform 4.", time: "5m ago" }
+        ]
+      };
+
+      const DEFAULT_ROUTES = [
+        { id: "r1", from: "Central Station", to: "Union Terminal", line: "EXP", duration: "18 min", stationId: "central", filterDest: "Union Terminal" },
+        { id: "r2", from: "Central Station", to: "Intl Airport T1-T3", line: "AIR", duration: "24 min", stationId: "central", filterDest: "Intl Airport" },
+        { id: "r3", from: "Harborview", to: "Central Station", line: "BLU", duration: "15 min", stationId: "harbor", filterDest: "Central Station" }
+      ];
+
+      // State
+      let state = {
+        stationId: "central",
+        filter: "all",
+        search: "",
+        activeRouteId: null,
+        activeMobileTab: "departures",
+        balance: Number(localStorage.getItem("railtime_balance") || "42.50"),
+        routes: JSON.parse(localStorage.getItem("railtime_routes") || "null") || DEFAULT_ROUTES,
+        secondsElapsed: 0
+      };
+
+      // DOM refs
+      const stationSelect = document.getElementById("stationSelect");
+      const liveClock = document.getElementById("liveClock");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const boardTitle = document.getElementById("boardTitle");
+      const depCount = document.getElementById("depCount");
+      const lastUpdated = document.getElementById("lastUpdated");
+      const searchInput = document.getElementById("searchInput");
+      const departuresList = document.getElementById("departuresList");
+      const fareBalance = document.getElementById("fareBalance");
+      const showQrBtn = document.getElementById("showQrBtn");
+      const topUpBtn = document.getElementById("topUpBtn");
+      const routesList = document.getElementById("routesList");
+      const routesCount = document.getElementById("routesCount");
+      const alertsList = document.getElementById("alertsList");
+      const alertsCount = document.getElementById("alertsCount");
+      const alertsStationLabel = document.getElementById("alertsStationLabel");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+      const modalClose = document.getElementById("modalClose");
+
+      // Init station dropdown
+      STATIONS.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.name;
+        stationSelect.appendChild(opt);
+      });
+      stationSelect.value = state.stationId;
+
+      function formatClock(date) {
+        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      function formatTimeOffset(mins) {
+        const d = new Date(Date.now() + mins * 60000);
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function updateClock() {
+        liveClock.textContent = formatClock(new Date());
+      }
+
+      function getCurrentDepartures() {
+        const raw = BASE_DEPARTURES[state.stationId] || [];
+        const minsTick = Math.floor(state.secondsElapsed / 60);
+        return raw.map((d) => {
+          const liveMins = Math.max(0, d.minsAway + d.delay - minsTick);
+          const schedTime = formatTimeOffset(d.minsAway);
+          const estTime = formatTimeOffset(d.minsAway + d.delay);
+          return {
+            ...d,
+            liveMins,
+            schedTime,
+            estTime,
+            effectiveStatus: liveMins <= 2 && d.status !== "delayed" ? "boarding" : d.status
+          };
+        });
+      }
+
+      function renderDepartures() {
+        const station = STATIONS.find((s) => s.id === state.stationId);
+        boardTitle.textContent = `${station ? station.name : ""} Departures`;
+
+        const q = state.search.trim().toLowerCase();
+        const deps = getCurrentDepartures().filter((d) => {
+          if (state.filter !== "all" && d.effectiveStatus !== state.filter) return false;
+          if (!q) return true;
+          return (
+            d.dest.toLowerCase().includes(q) ||
+            d.train.toLowerCase().includes(q) ||
+            d.lineName.toLowerCase().includes(q) ||
+            d.via.toLowerCase().includes(q)
+          );
+        });
+
+        depCount.textContent = deps.length;
+        departuresList.innerHTML = "";
+
+        if (deps.length === 0) {
+          departuresList.innerHTML = `<div class="empty-state">No matching departures right now. Try clearing your filter or search.</div>`;
+          return;
+        }
+
+        deps.forEach((d) => {
+          const row = document.createElement("div");
+          row.className = "dep-row" + (state.activeRouteId && q && d.dest.toLowerCase().includes(q) ? " highlighted" : "");
+          row.tabIndex = 0;
+
+          const etaText = d.liveMins === 0 ? "Now" : `${d.liveMins} min`;
+          const etaClass = d.liveMins <= 2 ? "now" : d.effectiveStatus === "delayed" ? "delayed" : "";
+          const schedHtml = d.delay > 0
+            ? `<span class="dep-sched tabular"><s>${d.schedTime}</s>${d.estTime}</span>`
+            : `<span class="dep-sched tabular">${d.schedTime}</span>`;
+
+          const statusMap = {
+            "on-time": { cls: "status-on-time", label: "On Time" },
+            "boarding": { cls: "status-boarding", label: "Boarding" },
+            "delayed": { cls: "status-delayed", label: `Delayed +${d.delay}m` }
+          };
+          const st = statusMap[d.effectiveStatus] || statusMap["on-time"];
+          const platChanged = d.platform !== d.origPlatform;
+
+          row.innerHTML = `
+            <div class="dep-time-col">
+              <span class="dep-eta tabular ${etaClass}">${etaText}</span>
+              ${schedHtml}
+            </div>
+            <div class="dep-main">
+              <div class="dep-top">
+                <span class="line-badge" style="background:${LINE_COLORS[d.line] || "#334155"}">${d.train}</span>
+                <span class="dep-dest">${d.dest}</span>
+              </div>
+              <div class="dep-meta">${d.lineName} &middot; ${d.via}</div>
+            </div>
+            <div class="platform-box ${platChanged ? "changed" : ""}" title="${platChanged ? "Platform changed from " + d.origPlatform : "Platform " + d.platform}">
+              <span class="platform-label">${platChanged ? "Chg Plt" : "Plat"}</span>
+              <span class="platform-num tabular">${d.platform}</span>
+            </div>
+            <div class="status-col">
+              <span class="status-badge ${st.cls}">${st.label}</span>
+              <span class="crowding-text">${d.crowding} load</span>
+            </div>
+          `;
+
+          row.addEventListener("click", () => openDepartureModal(d));
+          row.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openDepartureModal(d);
+            }
+          });
+          departuresList.appendChild(row);
+        });
+      }
+
+      function renderFarePass() {
+        fareBalance.textContent = `$${state.balance.toFixed(2)}`;
+      }
+
+      function saveRoutes() {
+        localStorage.setItem("railtime_routes", JSON.stringify(state.routes));
+      }
+
+      function renderRoutes() {
+        routesCount.textContent = state.routes.length;
+        routesList.innerHTML = "";
+
+        state.routes.forEach((r) => {
+          const item = document.createElement("div");
+          item.className = "route-item" + (state.activeRouteId === r.id ? " active" : "");
+
+          // Find next matching train for ETA
+          const stationDeps = BASE_DEPARTURES[r.stationId] || [];
+          const match = stationDeps.find((d) => d.dest.toLowerCase().includes(r.filterDest.toLowerCase()));
+          const nextEta = match ? `${match.minsAway + match.delay} min` : "24 min";
+
+          item.innerHTML = `
+            <div class="route-info">
+              <div class="route-path">
+                <span class="line-badge" style="background:${LINE_COLORS[r.line] || "#334155"}">${r.line}</span>
+                <span>${r.from} &rarr; ${r.to}</span>
+              </div>
+              <div class="route-meta">Typical trip ${r.duration}</div>
+            </div>
+            <div class="route-right">
+              <div class="route-eta tabular">
+                <strong>${nextEta}</strong>
+                <span>Next train</span>
+              </div>
+              <button class="icon-btn" type="button" title="Remove route" aria-label="Remove route">&times;</button>
+            </div>
+          `;
+
+          item.addEventListener("click", (e) => {
+            if (e.target.closest(".icon-btn")) {
+              e.stopPropagation();
+              state.routes = state.routes.filter((x) => x.id !== r.id);
+              if (state.activeRouteId === r.id) {
+                state.activeRouteId = null;
+                state.search = "";
+                searchInput.value = "";
+              }
+              saveRoutes();
+              renderRoutes();
+              renderDepartures();
+              return;
+            }
+
+            if (state.activeRouteId === r.id) {
+              state.activeRouteId = null;
+              state.search = "";
+              searchInput.value = "";
+            } else {
+              state.activeRouteId = r.id;
+              state.stationId = r.stationId;
+              stationSelect.value = r.stationId;
+              state.search = r.filterDest;
+              searchInput.value = r.filterDest;
+            }
+            renderAll();
+            if (window.innerWidth <= 640) {
+              switchMobileTab("departures");
+            }
+          });
+
+          routesList.appendChild(item);
+        });
+
+        const addBtn = document.createElement("button");
+        addBtn.className = "add-route-btn";
+        addBtn.type = "button";
+        addBtn.textContent = "+ Save New Commute Route";
+        addBtn.addEventListener("click", openAddRouteModal);
+        routesList.appendChild(addBtn);
+      }
+
+      function renderAlerts() {
+        const alerts = ALERTS_BY_STATION[state.stationId] || [];
+        const station = STATIONS.find((s) => s.id === state.stationId);
+        alertsCount.textContent = alerts.length;
+        alertsStationLabel.textContent = station ? station.name : "All Lines";
+        alertsList.innerHTML = "";
+
+        alerts.forEach((a) => {
+          const el = document.createElement("div");
+          el.className = `alert-item ${a.severity}`;
+          el.innerHTML = `
+            <div class="alert-top">
+              <span class="alert-tag">${a.tag}</span>
+              <span class="alert-time tabular">${a.time}</span>
+            </div>
+            <div class="alert-title">${a.title}</div>
+            <div class="alert-desc">${a.desc}</div>
+          `;
+          alertsList.appendChild(el);
+        });
+      }
+
+      function openModal(title, htmlContent) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = htmlContent;
+        modalBackdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("open");
+      }
+
+      function openDepartureModal(d) {
+        const stopsHtml = d.stops.map((stop, idx) => `
+          <div class="stop-node">
+            <span>${stop}</span>
+            <span class="tabular" style="color:var(--ink-muted)">${formatTimeOffset(d.minsAway + d.delay + idx * 6)}</span>
+          </div>
+        `).join("");
+
+        openModal(`${d.train} to ${d.dest}`, `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+            <span class="line-badge" style="background:${LINE_COLORS[d.line] || "#334155"}">${d.lineName}</span>
+            <span class="tabular" style="font-weight:700;font-size:14px;">Platform ${d.platform}${d.platform !== d.origPlatform ? ` (was ${d.origPlatform})` : ""}</span>
+          </div>
+          <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:12px;">
+            Estimated departure in <strong>${d.liveMins === 0 ? "Now" : d.liveMins + " min"}</strong> (${d.estTime}). Passenger load: <strong>${d.crowding}</strong>.
+          </p>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);">Upcoming Stops</div>
+          <div class="stops-timeline">${stopsHtml}</div>
+        `);
+      }
+
+      function openQrModal() {
+        // Simple deterministic SVG QR pattern for visual pass display
+        const cells = [];
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const corner = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
+            const pattern = corner || ((r * 7 + c * 11) % 3 === 0);
+            if (pattern) {
+              cells.push(`<rect x="${c * 16 + 8}" y="${r * 16 + 8}" width="13" height="13" rx="2" fill="#0f172a"/>`);
+            }
+          }
+        }
+        openModal("Digital Gate Pass", `
+          <p style="font-size:13px;color:var(--ink-secondary);text-align:center;">
+            Hold QR code or phone NFC near any Railtime turnstile reader.
+          </p>
+          <div class="qr-box">
+            <svg width="160" height="160" viewBox="0 0 160 160" aria-label="Digital Fare Pass QR Code">${cells.join("")}</svg>
+          </div>
+          <div style="text-align:center;font-size:12px;color:var(--ink-muted);" class="tabular">
+            Card ID: RT-8841-2094 &middot; Balance: <strong>$${state.balance.toFixed(2)}</strong>
+          </div>
+        `);
+      }
+
+      function openAddRouteModal() {
+        const stationOpts = STATIONS.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+        openModal("Save Commuter Route", `
+          <form class="form-grid" id="addRouteForm">
+            <div class="form-field">
+              <label for="routeStation">Origin Station</label>
+              <select id="routeStation">${stationOpts}</select>
+            </div>
+            <div class="form-field">
+              <label for="routeDest">Destination</label>
+              <input id="routeDest" type="text" placeholder="e.g. Union Terminal" required />
+            </div>
+            <div class="form-field">
+              <label for="routeLine">Preferred Line</label>
+              <select id="routeLine">
+                <option value="EXP">EXP - Express</option>
+                <option value="AIR">AIR - Airport Link</option>
+                <option value="BLU">BLU - Coastal Blue</option>
+                <option value="GRN">GRN - Green Valley</option>
+                <option value="AMB">AMB - Regional</option>
+              </select>
+            </div>
+            <button class="btn-primary-full" type="submit">Save Route</button>
+          </form>
+        `);
+
+        document.getElementById("addRouteForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const stationId = document.getElementById("routeStation").value;
+          const dest = document.getElementById("routeDest").value.trim();
+          const line = document.getElementById("routeLine").value;
+          if (!dest) return;
+          const originName = STATIONS.find((s) => s.id === stationId)?.name || "Central Station";
+          state.routes.push({
+            id: "r" + Date.now(),
+            from: originName,
+            to: dest,
+            line,
+            duration: "20 min",
+            stationId,
+            filterDest: dest
+          });
+          saveRoutes();
+          renderRoutes();
+          closeModal();
+        });
+      }
+
+      function switchMobileTab(tab) {
+        state.activeMobileTab = tab;
+        document.querySelectorAll(".mobile-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tab);
+        });
+        document.querySelectorAll(".panel-section").forEach((sec) => {
+          sec.classList.toggle("mobile-hidden", sec.dataset.section !== tab);
+        });
+      }
+
+      function renderAll() {
+        renderDepartures();
+        renderFarePass();
+        renderRoutes();
+        renderAlerts();
+      }
+
+      // Event listeners
+      stationSelect.addEventListener("change", (e) => {
+        state.stationId = e.target.value;
+        state.activeRouteId = null;
+        renderAll();
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        state.search = e.target.value;
+        state.activeRouteId = null;
+        renderDepartures();
+        renderRoutes();
+      });
+
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.filter = btn.dataset.filter;
+          renderDepartures();
+        });
+      });
+
+      refreshBtn.addEventListener("click", () => {
+        lastUpdated.textContent = "Updated " + formatClock(new Date());
+        renderAll();
+      });
+
+      showQrBtn.addEventListener("click", openQrModal);
+
+      topUpBtn.addEventListener("click", () => {
+        state.balance += 20;
+        localStorage.setItem("railtime_balance", state.balance.toFixed(2));
+        renderFarePass();
+      });
+
+      document.querySelectorAll(".mobile-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchMobileTab(btn.dataset.tab));
+      });
+
+      modalClose.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+
+      // Initial render + live tick
+      updateClock();
+      renderAll();
+      switchMobileTab("departures");
+
+      setInterval(() => {
+        updateClock();
+        state.secondsElapsed += 1;
+        if (state.secondsElapsed % 15 === 0) {
+          renderDepartures();
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

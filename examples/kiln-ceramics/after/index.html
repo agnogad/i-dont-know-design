@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiln &amp; Clay — Kyoto Stoneware Ceramics</title>
+  <meta name="description" content="Kiln &amp; Clay is an independent stoneware ceramics studio in Kyoto presenting a six-piece seasonal collection fired to 1240°C.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Sunlit Market starter world tokens (OKLCH) */
+      --color-paper: oklch(96% 0.012 88);
+      --color-surface: oklch(92.5% 0.016 86);
+      --color-surface-raised: oklch(97.8% 0.009 88);
+      --color-ink: oklch(22% 0.020 145);
+      --color-ink-secondary: oklch(34% 0.018 138);
+      --color-ink-muted: oklch(44% 0.018 125);
+      --color-accent: oklch(42% 0.12 152);
+      --color-accent-hover: oklch(36% 0.12 152);
+      --color-accent-ink: oklch(97% 0.008 90);
+      --color-rule: oklch(22% 0.020 145 / 0.12);
+      --color-rule-strong: oklch(22% 0.020 145 / 0.28);
+      --color-error: oklch(46% 0.16 28);
+      --color-error-surface: oklch(94% 0.03 28);
+
+      /* Honest ceramic glaze mineral plate tokens */
+      --glaze-kohiki: oklch(91% 0.018 82);
+      --glaze-kohiki-speck: oklch(52% 0.030 62);
+      --glaze-oribe: oklch(43% 0.115 154);
+      --glaze-oribe-pool: oklch(31% 0.095 158);
+      --glaze-tenmoku: oklch(24% 0.028 45);
+      --glaze-tenmoku-rim: oklch(48% 0.075 56);
+      --glaze-shino: oklch(86% 0.032 68);
+      --glaze-shino-blush: oklch(68% 0.095 44);
+      --glaze-shigaraki: oklch(64% 0.068 64);
+      --glaze-shigaraki-ash: oklch(76% 0.055 112);
+      --glaze-nuka: oklch(78% 0.024 92);
+      --glaze-nuka-char: oklch(32% 0.016 78);
+
+      /* Typography */
+      --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+      --font-body: "Instrument Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+      /* Spacing & Radii */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --space-20: 80px;
+      --space-24: 96px;
+
+      --radius-base: 12px;
+      --radius-inner: 6px;
+      --radius-pill: 999px;
+
+      --container-max: 1280px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-paper: oklch(17% 0.012 140);
+        --color-surface: oklch(21% 0.014 140);
+        --color-surface-raised: oklch(24% 0.014 140);
+        --color-ink: oklch(93% 0.010 88);
+        --color-ink-secondary: oklch(81% 0.012 88);
+        --color-ink-muted: oklch(70% 0.014 95);
+        --color-accent: oklch(62% 0.12 152);
+        --color-accent-hover: oklch(68% 0.12 152);
+        --color-accent-ink: oklch(16% 0.015 145);
+        --color-rule: oklch(93% 0.010 88 / 0.12);
+        --color-rule-strong: oklch(93% 0.010 88 / 0.28);
+        --color-error: oklch(72% 0.15 28);
+        --color-error-surface: oklch(26% 0.04 28);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      scrollbar-color: var(--color-rule-strong) transparent;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.6;
+      font-synthesis: none;
+      caret-color: var(--color-accent);
+      accent-color: var(--color-accent);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+
+    h1, h2, h3, p, ul, ol, dl, dd, figure {
+      margin: 0;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: -64px;
+      z-index: 100;
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      border-radius: var(--radius-inner);
+      font-weight: 600;
+      text-decoration: none;
+      transition: top 140ms var(--ease-out);
+    }
+
+    .skip-link:focus {
+      top: var(--space-4);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--space-6);
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--color-rule);
+      background-color: var(--color-paper);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-6);
+      min-height: 68px;
+      flex-wrap: wrap;
+      padding-block: var(--space-3);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      text-decoration: none;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-place {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-inner);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--color-ink-secondary);
+      text-decoration: none;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 48px;
+      padding: var(--space-3) var(--space-6);
+      border: 1px solid transparent;
+      border-radius: var(--radius-base);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: var(--space-3) var(--space-5);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-base);
+      background-color: transparent;
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--color-surface);
+      border-color: var(--color-ink-muted);
+    }
+
+    /* Showcase Hero (fits 1280x800 cleanly) */
+    .hero {
+      padding-block: clamp(32px, 5vw, 56px) clamp(40px, 6vw, 72px);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+    }
+
+    .hero-meta {
+      font-size: 0.9375rem;
+      color: var(--color-ink-muted);
+      margin-bottom: var(--space-3);
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 4.4vw, 3.625rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      margin-bottom: var(--space-5);
+    }
+
+    .hero-lead {
+      font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+      color: var(--color-ink-secondary);
+      max-width: 52ch;
+      margin-bottom: var(--space-6);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-8);
+    }
+
+    .firing-ledger {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .ledger-term {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      margin-bottom: var(--space-1);
+    }
+
+    .ledger-value {
+      font-family: var(--font-mono);
+      font-size: 1.0625rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink);
+    }
+
+    /* Glaze Study Specimen Board (Hero visual: honest material plates, zero fake SVG clip-art) */
+    .glaze-board {
+      background-color: var(--color-surface);
+      border-radius: var(--radius-base);
+      padding: var(--space-5);
+    }
+
+    .glaze-board-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      font-size: 0.875rem;
+      color: var(--color-ink-secondary);
+    }
+
+    .glaze-board-code {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink-muted);
+    }
+
+    .glaze-plates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .glaze-plate-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+      padding: var(--space-3);
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--color-rule);
+      text-decoration: none;
+      transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .glaze-plate-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-rule-strong);
+    }
+
+    .plate-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.88;
+    }
+
+    .plate-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* Honest ceramic surface textures */
+    .surface-kohiki {
+      background-color: var(--glaze-kohiki);
+      background-image:
+        radial-gradient(circle at 22% 28%, var(--glaze-kohiki-speck) 0 1px, transparent 1.4px),
+        radial-gradient(circle at 74% 62%, var(--glaze-kohiki-speck) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 45% 80%, var(--glaze-kohiki-speck) 0 0.8px, transparent 1.2px);
+      color: oklch(20% 0.02 65);
+    }
+
+    .surface-oribe {
+      background-color: var(--glaze-oribe);
+      background-image: linear-gradient(155deg, var(--glaze-oribe) 0%, var(--glaze-oribe-pool) 100%);
+      color: oklch(97% 0.008 90);
+    }
+
+    .surface-tenmoku {
+      background-color: var(--glaze-tenmoku);
+      background-image: linear-gradient(160deg, var(--glaze-tenmoku-rim) 0%, var(--glaze-tenmoku) 42%);
+      color: oklch(95% 0.010 80);
+    }
+
+    .surface-shino {
+      background-color: var(--glaze-shino);
+      background-image: radial-gradient(circle at 82% 22%, var(--glaze-shino-blush) 0%, transparent 58%);
+      color: oklch(20% 0.02 50);
+    }
+
+    .surface-shigaraki {
+      background-color: var(--glaze-shigaraki);
+      background-image: linear-gradient(170deg, var(--glaze-shigaraki-ash) 0%, var(--glaze-shigaraki) 65%);
+      color: oklch(18% 0.02 60);
+    }
+
+    .surface-nuka {
+      background-color: var(--glaze-nuka);
+      background-image:
+        radial-gradient(circle at 30% 35%, var(--glaze-nuka-char) 0 0.9px, transparent 1.3px),
+        radial-gradient(circle at 68% 72%, var(--glaze-nuka-char) 0 1.1px, transparent 1.5px),
+        linear-gradient(180deg, var(--glaze-nuka) 0%, oklch(70% 0.024 90) 100%);
+      color: oklch(18% 0.018 85);
+    }
+
+    .glaze-board-caption {
+      margin-top: var(--space-4);
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    /* Sections */
+    .section {
+      padding-block: clamp(56px, 7vw, 96px);
+    }
+
+    .section-well {
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-rule);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-6);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-8);
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 3vw, 2.375rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-2);
+    }
+
+    .section-intro {
+      color: var(--color-ink-secondary);
+      max-width: 58ch;
+    }
+
+    /* Collection filter controls */
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: var(--space-2) var(--space-4);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-pill);
+      background-color: transparent;
+      color: var(--color-ink-secondary);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      border-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    /* Six-piece collection grid (single-level items, no nested cards) */
+    .pieces-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+
+    .piece-item {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--color-surface-raised);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-base);
+      padding: var(--space-5);
+      transition: border-color 160ms var(--ease-out);
+    }
+
+    .piece-item:hover {
+      border-color: var(--color-rule-strong);
+    }
+
+    .piece-item[hidden] {
+      display: none;
+    }
+
+    .piece-swatch {
+      height: 136px;
+      border-radius: var(--radius-inner);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: var(--space-5);
+    }
+
+    .piece-swatch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .piece-glaze-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .piece-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+
+    .piece-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .piece-status {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .piece-note {
+      color: var(--color-ink-secondary);
+      font-size: 0.9375rem;
+      margin-bottom: var(--space-5);
+      flex-grow: 1;
+    }
+
+    .piece-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .spec-label {
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .spec-value {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink);
+    }
+
+    .piece-inquire-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: var(--space-3);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .piece-inquire-link:hover {
+      color: var(--color-accent-hover);
+    }
+
+    /* Glaze & Clay Chemistry Notes (editorial two-column layout) */
+    .glaze-notes-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: start;
+    }
+
+    .glaze-list {
+      list-style: none;
+      padding: 0;
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .glaze-list-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: var(--space-4);
+      padding-block: var(--space-5);
+      border-bottom: 1px solid var(--color-rule);
+      align-items: start;
+    }
+
+    .glaze-chip {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--color-rule-strong);
+      margin-top: 2px;
+    }
+
+    .glaze-row-title {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      margin-bottom: var(--space-1);
+    }
+
+    .glaze-row-meta {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+      margin-bottom: var(--space-2);
+    }
+
+    .glaze-row-desc {
+      font-size: 0.9375rem;
+      color: var(--color-ink-secondary);
+    }
+
+    /* Kiln Schedule Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--color-rule-strong);
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 640px;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+      padding: var(--space-4) var(--space-3);
+      border-bottom: 1px solid var(--color-rule);
+      vertical-align: top;
+    }
+
+    .schedule-table th {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    .schedule-table td {
+      font-size: 0.9375rem;
+      color: var(--color-ink);
+    }
+
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Studio Inquiry Form */
+    .inquiry-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: start;
+    }
+
+    .studio-details {
+      display: grid;
+      gap: var(--space-5);
+      margin-top: var(--space-6);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .detail-label {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      margin-bottom: var(--space-1);
+    }
+
+    .detail-value {
+      font-size: 1rem;
+      color: var(--color-ink);
+    }
+
+    .inquiry-form {
+      display: grid;
+      gap: var(--space-5);
+      background-color: var(--color-surface-raised);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-base);
+      padding: var(--space-6);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .field {
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .field-label {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-inner);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.5;
+      transition: border-color 140ms var(--ease-out);
+    }
+
+    .field-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .field-input:hover,
+    .field-select:hover,
+    .field-textarea:hover {
+      border-color: var(--color-ink-muted);
+    }
+
+    .field-input[aria-invalid="true"],
+    .field-textarea[aria-invalid="true"] {
+      border-color: var(--color-error);
+    }
+
+    .field-error {
+      font-size: 0.875rem;
+      color: var(--color-error);
+      min-height: 1.25em;
+    }
+
+    .form-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .form-honesty {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      max-width: 38ch;
+    }
+
+    .form-output {
+      padding: var(--space-5);
+      border-radius: var(--radius-inner);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .form-output[hidden] {
+      display: none;
+    }
+
+    .form-output pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--color-ink);
+    }
+
+    .output-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--color-rule);
+      padding-block: var(--space-8);
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .glaze-notes-layout,
+      .inquiry-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .pieces-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        padding-inline: var(--space-4);
+      }
+
+      .pieces-grid,
+      .form-row,
+      .firing-ledger {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .glaze-plates-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .inquiry-form {
+        padding: var(--space-4);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to collection</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="top">
+        <span class="brand-name">Kiln &amp; Clay</span>
+        <span class="brand-place">Sakyo Ward, Kyoto</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-link" href="#collection">Collection</a>
+        <a class="nav-link" href="#glaze-notes">Glaze Notes</a>
+        <a class="nav-link" href="#kiln-schedule">Kiln Schedule</a>
+        <a class="nav-link" href="#studio-inquiry">Studio Inquiry</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero: Showcase leads with the six-piece firing & glaze plates -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-meta">Autumn Reduction Firing · Batch 14 · Kyoto Stoneware</p>
+          <h1 class="hero-title" id="hero-heading">Six stoneware forms fired to 1240°C</h1>
+          <p class="hero-lead">
+            Thrown from iron-bearing Shigaraki and Kyoto mountain clays, glazed with wood ash, feldspar, and copper oxide, and held at peak reduction for thirty-eight hours.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#collection">Explore the six pieces</a>
+            <a class="btn-secondary" href="#kiln-schedule">View kiln schedule</a>
+          </div>
+          <dl class="firing-ledger">
+            <div>
+              <dt class="ledger-term">Peak temperature</dt>
+              <dd class="ledger-value">1240°C (Cone 7)</dd>
+            </div>
+            <div>
+              <dt class="ledger-term">Firing atmosphere</dt>
+              <dd class="ledger-value">Gas reduction</dd>
+            </div>
+            <div>
+              <dt class="ledger-term">Collection size</dt>
+              <dd class="ledger-value">6 numbered forms</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="glaze-board" aria-label="Batch 14 glaze test plates">
+          <div class="glaze-board-head">
+            <span>Batch 14 glaze test plates</span>
+            <span class="glaze-board-code">1240°C · 48h cool</span>
+          </div>
+          <div class="glaze-plates-grid">
+            <a class="glaze-plate-tile surface-kohiki" href="#piece-01">
+              <span class="plate-num">01</span>
+              <span class="plate-name">Kohiki White Slip</span>
+            </a>
+            <a class="glaze-plate-tile surface-oribe" href="#piece-02">
+              <span class="plate-num">02</span>
+              <span class="plate-name">Oribe Copper</span>
+            </a>
+            <a class="glaze-plate-tile surface-tenmoku" href="#piece-03">
+              <span class="plate-num">03</span>
+              <span class="plate-name">Iron Tenmoku</span>
+            </a>
+            <a class="glaze-plate-tile surface-shino" href="#piece-04">
+              <span class="plate-num">04</span>
+              <span class="plate-name">Shino Feldspar</span>
+            </a>
+            <a class="glaze-plate-tile surface-shigaraki" href="#piece-05">
+              <span class="plate-num">05</span>
+              <span class="plate-name">Shigaraki Ash</span>
+            </a>
+            <a class="glaze-plate-tile surface-nuka" href="#piece-06">
+              <span class="plate-num">06</span>
+              <span class="plate-name">Smoked Nuka</span>
+            </a>
+          </div>
+          <p class="glaze-board-caption">
+            Fired glaze test tiles from Batch 14. Select any plate to jump to the corresponding vessel and millimeter dimensions.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Six-Piece Seasonal Collection -->
+    <section class="section" id="collection" aria-labelledby="collection-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="collection-heading">Seasonal Firing Collection</h2>
+            <p class="section-intro">
+              Each vessel is wheel-thrown or slab-built in small runs, stamped with its batch mark, and measured in millimeters after shrinkage.
+            </p>
+          </div>
+          <div class="filter-group" role="group" aria-label="Filter collection by form">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All 6 pieces</button>
+            <button type="button" class="filter-btn" data-filter="tea" aria-pressed="false">Tea ware</button>
+            <button type="button" class="filter-btn" data-filter="table" aria-pressed="false">Table &amp; hearth</button>
+          </div>
+        </div>
+
+        <div class="pieces-grid">
+          <article class="piece-item" id="piece-01" data-category="tea">
+            <div class="piece-swatch surface-kohiki">
+              <div class="piece-swatch-top">
+                <span>Piece 01</span>
+                <span>1240°C</span>
+              </div>
+              <span class="piece-glaze-label">Kohiki White Slip</span>
+            </div>
+            <div class="piece-head">
+              <h3 class="piece-title">Matcha Chawan</h3>
+              <span class="piece-status">4 available</span>
+            </div>
+            <p class="piece-note">
+              Coarse iron clay dipped in white kaolin slip and a thin clear ash coat; warm toasted pinholes appear where iron migrates through at 1240°C.
+            </p>
+            <dl class="piece-specs">
+              <div>
+                <dt class="spec-label">Dimensions</dt>
+                <dd class="spec-value">122 × 122 × 84 mm</dd>
+              </div>
+              <div>
+                <dt class="spec-label">Foot ring / Weight</dt>
+                <dd class="spec-value">54 mm · 310 g</dd>
+              </div>
+            </dl>
+            <a class="piece-inquire-link" href="#studio-inquiry" data-piece="Matcha Chawan (01 — Kohiki)">Inquire about Matcha Chawan</a>
+          </article>
+
+          <article class="piece-item" id="piece-02" data-category="table">
+            <div class="piece-swatch surface-oribe">
+              <div class="piece-swatch-top">
+                <span>Piece 02</span>
+                <span>1240°C</span>
+              </div>
+              <span class="piece-glaze-label">Oribe Copper Green</span>
+            </div>
+            <div class="piece-head">
+              <h3 class="piece-title">Tokkuri &amp; Guinomi</h3>
+              <span class="piece-status">3 sets</span>
+            </div>
+            <p class="piece-note">
+              Copper carbonate suspended in wood-ash glaze pools deep botanical green along the shoulder while breaking warm ochre on the thrown ribs.
+            </p>
+            <dl class="piece-specs">
+              <div>
+                <dt class="spec-label">Flask dimensions</dt>
+                <dd class="spec-value">86 × 86 × 148 mm</dd>
+              </div>
+              <div>
+                <dt class="spec-label">Cup dimensions</dt>
+                <dd class="spec-value">58 × 58 × 46 mm</dd>
+              </div>
+            </dl>
+            <a class="piece-inquire-link" href="#studio-inquiry" data-piece="Tokkuri &amp; Guinomi (02 — Oribe)">Inquire about Tokkuri &amp; Guinomi</a>
+          </article>
+
+          <article class="piece-item" id="piece-03" data-category="table">
+            <div class="piece-swatch surface-tenmoku">
+              <div class="piece-swatch-top">
+                <span>Piece 03</span>
+                <span>1240°C</span>
+              </div>
+              <span class="piece-glaze-label">Iron Tenmoku</span>
+            </div>
+            <div class="piece-head">
+              <h3 class="piece-title">Donabe Hearth Pot</h3>
+              <span class="piece-status">2 available</span>
+            </div>
+            <p class="piece-note">
+              Flame-tolerant petalite stoneware finished in 8% red-iron tenmoku; glossy obsidian interior with hare’s-fur amber streaks along the rim.
+            </p>
+            <dl class="piece-specs">
+              <div>
+                <dt class="spec-label">Dimensions (with lid)</dt>
+                <dd class="spec-value">235 × 235 × 126 mm</dd>
+              </div>
+              <div>
+                <dt class="spec-label">Capacity / Weight</dt>
+                <dd class="spec-value">1,650 ml · 1,420 g</dd>
+              </div>
+            </dl>
+            <a class="piece-inquire-link" href="#studio-inquiry" data-piece="Donabe Hearth Pot (03 — Tenmoku)">Inquire about Donabe Hearth Pot</a>
+          </article>
+
+          <article class="piece-item" id="piece-04" data-category="tea">
+            <div class="piece-swatch surface-shino">
+              <div class="piece-swatch-top">
+                <span>Piece 04</span>
+                <span>1240°C</span>
+              </div>
+              <span class="piece-glaze-label">Shino Feldspar</span>
+            </div>
+            <div class="piece-head">
+              <h3 class="piece-title">Yunomi Pair</h3>
+              <span class="piece-status">5 pairs</span>
+            </div>
+            <p class="piece-note">
+              Thick, crawling nepheline-syenite feldspar glaze applied over raw clay; thin edges catch a warm persimmon blush during early reduction.
+            </p>
+            <dl class="piece-specs">
+              <div>
+                <dt class="spec-label">Each cup</dt>
+                <dd class="spec-value">78 × 78 × 92 mm</dd>
+              </div>
+              <div>
+                <dt class="spec-label">Capacity / Pair</dt>
+                <dd class="spec-value">210 ml · 440 g</dd>
+              </div>
+            </dl>
+            <a class="piece-inquire-link" href="#studio-inquiry" data-piece="Yunomi Pair (04 — Shino)">Inquire about Yunomi Pair</a>
+          </article>
+
+          <article class="piece-item" id="piece-05" data-category="tea">
+            <div class="piece-swatch surface-shigaraki">
+              <div class="piece-swatch-top">
+                <span>Piece 05</span>
+                <span>1240°C</span>
+              </div>
+              <span class="piece-glaze-label">Shigaraki Natural Ash</span>
+            </div>
+            <div class="piece-head">
+              <h3 class="piece-title">Katakuchi Pourer</h3>
+              <span class="piece-status">4 available</span>
+            </div>
+            <p class="piece-note">
+              Pulled spout for clean sencha decanting. Unwashed red pine ash melts into pale olive droplets over gritty feldspar-flecked stoneware.
+            </p>
+            <dl class="piece-specs">
+              <div>
+                <dt class="spec-label">Dimensions (with spout)</dt>
+                <dd class="spec-value">118 × 104 × 76 mm</dd>
+              </div>
+              <div>
+                <dt class="spec-label">Capacity / Weight</dt>
+                <dd class="spec-value">280 ml · 265 g</dd>
+              </div>
+            </dl>
+            <a class="piece-inquire-link" href="#studio-inquiry" data-piece="Katakuchi Pourer (05 — Shigaraki Ash)">Inquire about Katakuchi Pourer</a>
+          </article>
+
+          <article class="piece-item" id="piece-06" data-category="table">
+            <div class="piece-swatch surface-nuka">
+              <div class="piece-swatch-top">
+                <span>Piece 06</span>
+                <span>1240°C</span>
+              </div>
+              <span class="piece-glaze-label">Smoked Rice-Husk Nuka</span>
+            </div>
+            <div class="piece-head">
+              <h3 class="piece-title">Rectangular Platter</h3>
+              <span class="piece-status">3 available</span>
+            </div>
+            <p class="piece-note">
+              Slab-formed sharing plate glazed with silica-rich rice-husk ash; dries to a quiet satin mist with fine carbon-trapped flecking.
+            </p>
+            <dl class="piece-specs">
+              <div>
+                <dt class="spec-label">Dimensions</dt>
+                <dd class="spec-value">290 × 185 × 24 mm</dd>
+              </div>
+              <div>
+                <dt class="spec-label">Wall / Weight</dt>
+                <dd class="spec-value">7 mm · 780 g</dd>
+              </div>
+            </dl>
+            <a class="piece-inquire-link" href="#studio-inquiry" data-piece="Rectangular Platter (06 — Smoked Nuka)">Inquire about Rectangular Platter</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Glaze & Firing Notes -->
+    <section class="section section-well" id="glaze-notes" aria-labelledby="glaze-notes-heading">
+      <div class="container glaze-notes-layout">
+        <div>
+          <h2 class="section-title" id="glaze-notes-heading">Glaze &amp; Firing Notes</h2>
+          <p class="section-intro">
+            All six glazes are mixed in-house from local minerals and sifted hardwood ashes, formulated to mature together at 1240°C in a single reduction cycle.
+          </p>
+          <p class="section-intro" style="margin-top: var(--space-4);">
+            Because reduction pulls oxygen from iron and copper oxides between 980°C and 1240°C, no two vessels carry identical pooling or rim blush.
+          </p>
+        </div>
+
+        <ul class="glaze-list">
+          <li class="glaze-list-row">
+            <span class="glaze-chip surface-kohiki" aria-hidden="true"></span>
+            <div>
+              <h3 class="glaze-row-title">Kohiki White Slip</h3>
+              <p class="glaze-row-meta">Kaolin slip + 15% ball clay · Clear oak-ash overglaze · 1240°C</p>
+              <p class="glaze-row-desc">Brushed onto leather-hard iron clay; resists tea staining while showing warm clay beneath the rim.</p>
+            </div>
+          </li>
+          <li class="glaze-list-row">
+            <span class="glaze-chip surface-oribe" aria-hidden="true"></span>
+            <div>
+              <h3 class="glaze-row-title">Oribe Copper Green</h3>
+              <p class="glaze-row-meta">4.5% copper carbonate + limestone + pine ash · 1240°C</p>
+              <p class="glaze-row-desc">Fluid glassy melt that pools deep green in carved grooves and stays food-safe after full vitrification.</p>
+            </div>
+          </li>
+          <li class="glaze-list-row">
+            <span class="glaze-chip surface-tenmoku" aria-hidden="true"></span>
+            <div>
+              <h3 class="glaze-row-title">Iron Tenmoku</h3>
+              <p class="glaze-row-meta">8% red iron oxide + feldspar + silica · 1240°C</p>
+              <p class="glaze-row-desc">High-iron glaze that breaks rust-amber on sharp edges and cools to a dense mirror black in thick pools.</p>
+            </div>
+          </li>
+          <li class="glaze-list-row">
+            <span class="glaze-chip surface-shino" aria-hidden="true"></span>
+            <div>
+              <h3 class="glaze-row-title">Shino Feldspar</h3>
+              <p class="glaze-row-meta">Nepheline syenite + soda ash + kaolin · 1240°C</p>
+              <p class="glaze-row-desc">Applied 2 mm thick; traps carbon specks and develops subtle orange-peel dimpling.</p>
+            </div>
+          </li>
+          <li class="glaze-list-row">
+            <span class="glaze-chip surface-shigaraki" aria-hidden="true"></span>
+            <div>
+              <h3 class="glaze-row-title">Shigaraki Natural Ash</h3>
+              <p class="glaze-row-meta">Unwashed red pine ash + feldspar grit · 1240°C</p>
+              <p class="glaze-row-desc">Leaves exposed stoneware shoulders textured with quartz granules and natural olive ash runs.</p>
+            </div>
+          </li>
+          <li class="glaze-list-row">
+            <span class="glaze-chip surface-nuka" aria-hidden="true"></span>
+            <div>
+              <h3 class="glaze-row-title">Smoked Rice-Husk Nuka</h3>
+              <p class="glaze-row-meta">Calcined rice-husk silica + wood ash · 1240°C</p>
+              <p class="glaze-row-desc">Matte, velvety opalescent surface suited for flat platters and dry table service.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Kiln Schedule -->
+    <section class="section" id="kiln-schedule" aria-labelledby="schedule-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="schedule-heading">Kiln Schedule</h2>
+            <p class="section-intro">
+              Upcoming firings and studio unboxings at our Sakyo Ward workshop. Peak hold temperature is 1240°C unless noted.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th scope="col">Cycle</th>
+                <th scope="col">Firing window</th>
+                <th scope="col">Peak temp</th>
+                <th scope="col">Primary glazes</th>
+                <th scope="col">Studio viewing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-cell">Batch 14</td>
+                <td>14–16 Oct</td>
+                <td class="mono-cell">1240°C</td>
+                <td>Kohiki, Oribe, Tenmoku, Shino, Ash, Nuka</td>
+                <td>Open now (6 forms)</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">Batch 15</td>
+                <td>11–13 Nov</td>
+                <td class="mono-cell">1240°C</td>
+                <td>Winter Donabe, Iron Tenmoku, Smoked Nuka</td>
+                <td>Unloading 16 Nov, 10:00</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">Batch 16</td>
+                <td>09–11 Dec</td>
+                <td class="mono-cell">1240°C</td>
+                <td>New Year Chawan, Shino Feldspar, Oribe</td>
+                <td>Unloading 14 Dec, 10:00</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">Bisque 17</td>
+                <td>19–20 Jan</td>
+                <td class="mono-cell">920°C</td>
+                <td>Raw stoneware bisque (no glaze)</td>
+                <td>Workshop closed to visitors</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Inquiry Form -->
+    <section class="section section-well" id="studio-inquiry" aria-labelledby="inquiry-heading">
+      <div class="container inquiry-layout">
+        <div>
+          <h2 class="section-title" id="inquiry-heading">Studio Inquiry</h2>
+          <p class="section-intro">
+            Request piece availability, custom restaurant tableware dimensions in millimeters, or an appointment to handle Batch 14 in person.
+          </p>
+
+          <dl class="studio-details">
+            <div>
+              <dt class="detail-label">Workshop</dt>
+              <dd class="detail-value">24 Tanaka Higashiharuna-cho, Sakyo-ku, Kyoto 606-8242</dd>
+            </div>
+            <div>
+              <dt class="detail-label">Open hours</dt>
+              <dd class="detail-value">Thursday – Sunday, 11:00 – 17:30 JST</dd>
+            </div>
+            <div>
+              <dt class="detail-label">Direct email</dt>
+              <dd class="detail-value">studio@kilnandclay.jp</dd>
+            </div>
+          </dl>
+        </div>
+
+        <form class="inquiry-form" id="inquiry-form" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label" for="visitor-name">Your name</label>
+              <input class="field-input" id="visitor-name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+              <span class="field-error" id="name-error" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="visitor-email">Email address</label>
+              <input class="field-input" id="visitor-email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+              <span class="field-error" id="email-error" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label" for="inquiry-piece">Piece or topic</label>
+              <select class="field-select" id="inquiry-piece" name="piece">
+                <option value="Matcha Chawan (01 — Kohiki)">Matcha Chawan (01 — Kohiki)</option>
+                <option value="Tokkuri &amp; Guinomi (02 — Oribe)">Tokkuri &amp; Guinomi (02 — Oribe)</option>
+                <option value="Donabe Hearth Pot (03 — Tenmoku)">Donabe Hearth Pot (03 — Tenmoku)</option>
+                <option value="Yunomi Pair (04 — Shino)">Yunomi Pair (04 — Shino)</option>
+                <option value="Katakuchi Pourer (05 — Shigaraki Ash)">Katakuchi Pourer (05 — Shigaraki Ash)</option>
+                <option value="Rectangular Platter (06 — Smoked Nuka)">Rectangular Platter (06 — Smoked Nuka)</option>
+                <option value="Studio viewing appointment">Studio viewing appointment</option>
+                <option value="Custom hospitality commission">Custom hospitality commission</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="preferred-visit">Preferred viewing or delivery</label>
+              <input class="field-input" id="preferred-visit" name="timing" type="text" placeholder="e.g., 16 Nov unboxing, or ship to Tokyo">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inquiry-notes">Notes or millimeter requirements</label>
+            <textarea class="field-textarea" id="inquiry-notes" name="notes" required aria-describedby="notes-error" placeholder="Share piece quantity, rim or diameter preferences in mm, or questions about Batch 14."></textarea>
+            <span class="field-error" id="notes-error" role="alert"></span>
+          </div>
+
+          <div class="form-footer">
+            <button type="submit" class="btn-primary">Prepare studio inquiry</button>
+            <p class="form-honesty">
+              This static showcase prepares your message locally—no data is transmitted until you send it from your email app.
+            </p>
+          </div>
+
+          <div class="form-output" id="form-output" hidden aria-live="polite">
+            <p><strong>Inquiry draft ready to send to studio@kilnandclay.jp</strong></p>
+            <pre id="draft-preview"></pre>
+            <div class="output-actions">
+              <a class="btn-primary" id="mailto-link" href="mailto:studio@kilnandclay.jp">Open in email app</a>
+              <button type="button" class="btn-secondary" id="copy-draft-btn">Copy inquiry text</button>
+              <span id="copy-status" role="status"></span>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Kiln &amp; Clay · Independent Stoneware Studio, Kyoto</span>
+      <span>Batch 14 · 1240°C Reduction Firing · All dimensions in millimeters</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const pieceItems = document.querySelectorAll('.piece-item');
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.dataset.filter;
+          filterButtons.forEach((other) => {
+            other.setAttribute('aria-pressed', String(other === btn));
+          });
+          pieceItems.forEach((item) => {
+            const match = selected === 'all' || item.dataset.category === selected;
+            item.hidden = !match;
+          });
+        });
+      });
+
+      const pieceSelect = document.getElementById('inquiry-piece');
+      document.querySelectorAll('.piece-inquire-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          const pieceName = link.dataset.piece;
+          if (pieceName && pieceSelect) {
+            for (const option of pieceSelect.options) {
+              if (option.value === pieceName) {
+                pieceSelect.value = pieceName;
+                break;
+              }
+            }
+          }
+        });
+      });
+
+      const form = document.getElementById('inquiry-form');
+      const nameInput = document.getElementById('visitor-name');
+      const emailInput = document.getElementById('visitor-email');
+      const notesInput = document.getElementById('inquiry-notes');
+      const timingInput = document.getElementById('preferred-visit');
+
+      const nameError = document.getElementById('name-error');
+      const emailError = document.getElementById('email-error');
+      const notesError = document.getElementById('notes-error');
+
+      const outputBox = document.getElementById('form-output');
+      const draftPreview = document.getElementById('draft-preview');
+      const mailtoLink = document.getElementById('mailto-link');
+      const copyBtn = document.getElementById('copy-draft-btn');
+      const copyStatus = document.getElementById('copy-status');
+
+      function setFieldError(input, errorEl, message) {
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          errorEl.textContent = message;
+        } else {
+          input.removeAttribute('aria-invalid');
+          errorEl.textContent = '';
+        }
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const nameVal = nameInput.value.trim();
+        const emailVal = emailInput.value.trim();
+        const notesVal = notesInput.value.trim();
+
+        let firstInvalid = null;
+
+        if (!nameVal) {
+          setFieldError(nameInput, nameError, 'Enter your name so the studio knows who to reply to.');
+          firstInvalid = firstInvalid || nameInput;
+        } else {
+          setFieldError(nameInput, nameError, '');
+        }
+
+        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+          setFieldError(emailInput, emailError, 'Enter a valid email address for our reply.');
+          firstInvalid = firstInvalid || emailInput;
+        } else {
+          setFieldError(emailInput, emailError, '');
+        }
+
+        if (!notesVal) {
+          setFieldError(notesInput, notesError, 'Add a short note on the piece, timing, or dimensions.');
+          firstInvalid = firstInvalid || notesInput;
+        } else {
+          setFieldError(notesInput, notesError, '');
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        const pieceVal = pieceSelect.value;
+        const timingVal = timingInput.value.trim() || 'Flexible';
+        const bodyText = [
+          'Kiln & Clay — Studio Inquiry (Batch 14)',
+          'Name: ' + nameVal,
+          'Reply-To: ' + emailVal,
+          'Piece / Topic: ' + pieceVal,
+          'Viewing / Delivery: ' + timingVal,
+          '',
+          notesVal
+        ].join('\n');
+
+        draftPreview.textContent = bodyText;
+        const subject = encodeURIComponent('Studio Inquiry: ' + pieceVal);
+        const body = encodeURIComponent(bodyText);
+        mailtoLink.href = 'mailto:studio@kilnandclay.jp?subject=' + subject + '&body=' + body;
+        copyStatus.textContent = '';
+        outputBox.hidden = false;
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        if (!navigator.clipboard) {
+          copyStatus.textContent = 'Select and copy the draft text above.';
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(draftPreview.textContent);
+          copyStatus.textContent = 'Copied to clipboard.';
+        } catch {
+          copyStatus.textContent = 'Clipboard blocked — select and copy the text above.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

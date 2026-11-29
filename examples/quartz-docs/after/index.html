@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quartz CLI — Static Site &amp; Markdown Build Documentation</title>
+  <meta name="description" content="Developer documentation for Quartz, an open-source static site and Markdown build CLI. Installation, quickstart, configuration schema, plugin lifecycle, and CLI flags.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Graphite Studio world tokens */
+      --color-paper: oklch(16% 0.006 255);
+      --color-surface: oklch(20% 0.007 255);
+      --color-surface-raised: oklch(23% 0.008 255);
+      --color-ink: oklch(94% 0.006 255);
+      --color-ink-secondary: oklch(80% 0.007 255);
+      --color-ink-muted: oklch(68% 0.008 255);
+      --color-accent: oklch(72% 0.16 158);
+      --color-accent-ink: oklch(16% 0.015 158);
+      --color-accent-tint: oklch(72% 0.16 158 / 0.12);
+      --color-rule: oklch(94% 0.006 255 / 0.09);
+      --color-rule-strong: oklch(94% 0.006 255 / 0.18);
+      --color-highlight-top: oklch(100% 0 0 / 0.07);
+
+      /* Typography */
+      --font-display: "Geist", system-ui, -apple-system, sans-serif;
+      --font-body: "Geist", system-ui, -apple-system, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Scale & spacing (4px base) */
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --header-height: 64px;
+      --sidebar-width: 248px;
+      --measure: 72ch;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 140ms;
+      --dur-med: 200ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + 24px);
+      overflow-x: clip;
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      scrollbar-color: var(--color-rule-strong) var(--color-paper);
+      accent-color: var(--color-accent);
+      caret-color: var(--color-accent);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: clip;
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+    }
+
+    ::selection {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus-visible {
+      top: 12px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      color: var(--color-ink);
+      margin: 0;
+      overflow-wrap: break-word;
+      min-width: 0;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin-top: 48px;
+      margin-bottom: 12px;
+      padding-top: 32px;
+      border-top: 1px solid var(--color-rule);
+    }
+
+    h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-top: 28px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 0 0 16px 0;
+      color: var(--color-ink-secondary);
+      max-width: var(--measure);
+      text-wrap: pretty;
+    }
+
+    a {
+      color: var(--color-accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+
+    a:hover {
+      color: var(--color-ink);
+    }
+
+    code, kbd, pre {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    p code,
+    li code,
+    td code {
+      font-size: 0.875em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule);
+      color: var(--color-ink);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--color-ink-muted);
+      background-color: var(--color-surface-raised);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: 5px;
+      box-shadow: inset 0 1px 0 var(--color-highlight-top);
+    }
+
+    /* Sticky Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-height);
+      background-color: oklch(16% 0.006 255 / 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--color-ink);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.0625rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      box-shadow: inset 0 1px 0 var(--color-highlight-top);
+      color: var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .version-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink-muted);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      justify-content: flex-end;
+      max-width: 480px;
+    }
+
+    /* Quick Docs Search */
+    .search-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .search-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--color-ink-muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 56px 0 36px;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--color-ink);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: inset 0 1px 0 var(--color-highlight-top);
+      transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .search-input::placeholder {
+      color: var(--color-ink-muted);
+    }
+
+    .search-input:hover {
+      border-color: oklch(94% 0.006 255 / 0.28);
+    }
+
+    .search-input:focus-visible {
+      border-color: var(--color-accent);
+      background-color: var(--color-surface-raised);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid var(--color-rule);
+      border-radius: 4px;
+      background-color: var(--color-surface-raised);
+      color: var(--color-ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      color: var(--color-ink);
+      border-color: var(--color-rule-strong);
+    }
+
+    .mobile-nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-rule-strong);
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .mobile-nav-toggle:hover {
+      background-color: var(--color-surface-raised);
+    }
+
+    /* Search Results Panel */
+    .search-results-panel {
+      display: none;
+      margin-bottom: 32px;
+      padding: 16px 20px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 1px 0 var(--color-highlight-top);
+    }
+
+    .search-results-panel.open {
+      display: block;
+    }
+
+    .search-results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .search-results-count {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .search-results-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .search-result-link {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--color-ink);
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .search-result-link:hover {
+      background-color: var(--color-surface-raised);
+      color: var(--color-ink);
+    }
+
+    .search-result-title {
+      font-weight: 500;
+      font-size: 0.9375rem;
+      color: var(--color-accent);
+    }
+
+    .search-result-snippet {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .search-empty {
+      margin: 0;
+      padding: 8px 0;
+      font-size: 0.9375rem;
+      color: var(--color-ink-muted);
+    }
+
+    /* Page Shell */
+    .docs-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 96px;
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* Sidebar Navigation */
+    .docs-sidebar {
+      position: sticky;
+      top: calc(var(--header-height) + 28px);
+      max-height: calc(100vh - var(--header-height) - 48px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .nav-group {
+      margin-bottom: 24px;
+    }
+
+    .nav-group-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      margin: 0 0 8px 10px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--color-ink-secondary);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      border-left: 2px solid transparent;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+    }
+
+    .nav-link[aria-current="true"] {
+      background-color: var(--color-accent-tint);
+      color: var(--color-accent);
+      border-left-color: var(--color-accent);
+      font-weight: 500;
+    }
+
+    /* Main Content */
+    .docs-main {
+      min-width: 0;
+      max-width: 820px;
+    }
+
+    .doc-intro {
+      padding-bottom: 28px;
+    }
+
+    .doc-lead {
+      margin-top: 14px;
+      font-size: 1.125rem;
+      line-height: 1.6;
+      color: var(--color-ink-secondary);
+      max-width: 64ch;
+    }
+
+    .command-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .command-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule);
+      box-shadow: inset 0 1px 0 var(--color-highlight-top);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--color-ink);
+      text-decoration: none;
+      transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .command-chip:hover {
+      border-color: var(--color-accent);
+      background-color: var(--color-surface-raised);
+      color: var(--color-ink);
+    }
+
+    .command-chip-prefix {
+      color: var(--color-accent);
+      font-weight: 500;
+    }
+
+    /* Tabbed Code & Install Blocks */
+    .code-panel {
+      margin: 20px 0 24px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 1px 0 var(--color-highlight-top);
+      overflow: hidden;
+    }
+
+    .code-panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      background-color: var(--color-surface-raised);
+      border-bottom: 1px solid var(--color-rule);
+      min-height: 44px;
+    }
+
+    .code-panel-title {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+    }
+
+    .tab-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background-color: transparent;
+      color: var(--color-ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--color-ink);
+      background-color: var(--color-surface);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--color-accent-tint);
+      color: var(--color-accent);
+      border-color: oklch(72% 0.16 158 / 0.35);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      color: var(--color-ink-secondary);
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .copy-btn:hover {
+      color: var(--color-ink);
+      border-color: oklch(94% 0.006 255 / 0.3);
+      background-color: var(--color-surface-raised);
+    }
+
+    .copy-btn[data-copied="true"] {
+      color: var(--color-accent);
+      border-color: oklch(72% 0.16 158 / 0.45);
+    }
+
+    .code-body {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--color-ink);
+    }
+
+    .code-comment {
+      color: var(--color-ink-muted);
+    }
+
+    .code-accent {
+      color: var(--color-accent);
+    }
+
+    /* Quickstart Ordered Steps */
+    .step-list {
+      list-style: none;
+      margin: 24px 0;
+      padding: 0;
+      counter-reset: step-counter;
+      display: grid;
+      gap: 24px;
+    }
+
+    .step-item {
+      counter-increment: step-counter;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .step-item::before {
+      content: counter(step-counter);
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule-strong);
+      box-shadow: inset 0 1px 0 var(--color-highlight-top);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-accent);
+      margin-top: 2px;
+    }
+
+    .step-content h3 {
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin: 20px 0 28px;
+      overflow-x: auto;
+      border-top: 1px solid var(--color-rule-strong);
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+
+    th {
+      padding: 12px 14px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      border-bottom: 1px solid var(--color-rule-strong);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--color-rule);
+      color: var(--color-ink-secondary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .col-key {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+
+    .col-type {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-accent);
+      white-space: nowrap;
+    }
+
+    .col-default {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Plugin Lifecycle Pipeline */
+    .lifecycle-list {
+      list-style: none;
+      margin: 24px 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .lifecycle-stage {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 18px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 1px 0 var(--color-highlight-top);
+    }
+
+    .stage-index {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-accent);
+      padding-top: 2px;
+    }
+
+    .stage-body h3 {
+      margin: 0 0 4px 0;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+    }
+
+    .stage-body p {
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    .stage-meta {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+    }
+
+    /* Callout / Note */
+    .note-well {
+      margin: 24px 0;
+      padding: 16px 20px;
+      border-left: 3px solid var(--color-accent);
+      background-color: var(--color-surface);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .note-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--color-ink);
+      margin-bottom: 4px;
+    }
+
+    .note-well p {
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    /* Disclosures for troubleshooting / details */
+    details.doc-disclosure {
+      margin: 16px 0;
+      border-top: 1px solid var(--color-rule);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    details.doc-disclosure summary {
+      padding: 14px 4px;
+      font-weight: 500;
+      color: var(--color-ink);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    details.doc-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.doc-disclosure summary:hover {
+      color: var(--color-accent);
+    }
+
+    .disclosure-body {
+      padding: 0 4px 16px;
+    }
+
+    /* Footer */
+    .docs-footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--color-rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--color-ink-muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--color-ink);
+    }
+
+    /* Screen-reader live region */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive: Tablet and Mobile */
+    @media (max-width: 960px) {
+      .docs-shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding-top: 24px;
+      }
+
+      .mobile-nav-toggle {
+        display: inline-flex;
+      }
+
+      .docs-sidebar {
+        position: static;
+        max-height: none;
+        display: none;
+        padding: 16px;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-rule-strong);
+        border-radius: var(--radius-md);
+      }
+
+      .docs-sidebar.open {
+        display: block;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 0 16px;
+      }
+
+      .version-tag,
+      .search-kbd {
+        display: none;
+      }
+
+      .search-input {
+        font-size: 16px;
+        padding-right: 48px;
+      }
+
+      .docs-shell {
+        padding: 20px 16px 64px;
+      }
+
+      .step-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .lifecycle-stage {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to documentation</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="#overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="8 1.5 14 5 14 11 8 14.5 2 11 2 5 8 1.5"></polygon>
+              <line x1="8" y1="8" x2="14" y2="5"></line>
+              <line x1="8" y1="8" x2="8" y2="14.5"></line>
+              <line x1="8" y1="8" x2="2" y2="5"></line>
+            </svg>
+          </span>
+          <span>Quartz</span>
+        </a>
+        <span class="version-tag">v2.4.0</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="search-field">
+          <label class="search-label" for="docs-search">Search documentation</label>
+          <span class="search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7" cy="7" r="4.5"></circle>
+              <line x1="10.5" y1="10.5" x2="14" y2="14"></line>
+            </svg>
+          </span>
+          <input id="docs-search" class="search-input" type="search" placeholder="Search docs, flags, config" autocomplete="off">
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear" id="search-clear" aria-label="Clear search">Clear</button>
+        </div>
+
+        <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="docs-sidebar">
+          <span>Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="docs-shell">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation sections">
+      <nav>
+        <div class="nav-group">
+          <div class="nav-group-title">Getting started</div>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#overview" aria-current="true">Overview</a></li>
+            <li><a class="nav-link" href="#installation">Installation</a></li>
+            <li><a class="nav-link" href="#quickstart">Quickstart guide</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Reference</div>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#configuration">Configuration schema</a></li>
+            <li><a class="nav-link" href="#plugin-lifecycle">Plugin lifecycle</a></li>
+            <li><a class="nav-link" href="#cli-flags">CLI flags</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="docs-main">
+      <section class="search-results-panel" id="search-results-panel" aria-live="polite">
+        <div class="search-results-header">
+          <span class="search-results-count" id="search-results-count">0 results</span>
+          <button type="button" class="copy-btn" id="search-close">Close</button>
+        </div>
+        <ul class="search-results-list" id="search-results-list"></ul>
+      </section>
+
+      <section id="overview" class="doc-intro" data-search-section data-title="Quartz CLI Overview">
+        <h1>Quartz CLI Documentation</h1>
+        <p class="doc-lead">
+          Quartz compiles Markdown directories, frontmatter, and static assets into fast, zero-runtime HTML sites with deterministic builds and incremental dev reloads.
+        </p>
+        <div class="command-pills" aria-label="Primary CLI commands">
+          <a class="command-chip" href="#cli-build"><span class="command-chip-prefix">$</span> quartz build</a>
+          <a class="command-chip" href="#cli-dev"><span class="command-chip-prefix">$</span> quartz dev</a>
+          <a class="command-chip" href="#cli-check"><span class="command-chip-prefix">$</span> quartz check</a>
+        </div>
+      </section>
+
+      <section id="installation" data-search-section data-title="Installation">
+        <h2>Installation</h2>
+        <p>
+          Install the CLI globally or as a project devDependency. Quartz requires Node.js 20.11+ or Bun 1.1+ on Linux, macOS, and Windows.
+        </p>
+
+        <div class="code-panel">
+          <div class="code-panel-bar">
+            <div class="tab-group" role="tablist" aria-label="Package manager">
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-install-tab="npm">npm</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-install-tab="pnpm">pnpm</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-install-tab="bun">bun</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-install-tab="brew">Homebrew</button>
+            </div>
+            <button type="button" class="copy-btn" data-copy-target="install-cmd" aria-label="Copy install command">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="5" width="9" height="9" rx="1.5"></rect>
+                <path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"></path>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre class="code-body"><code id="install-cmd">npm install -D @quartz-cli/core</code></pre>
+        </div>
+
+        <p>
+          Verify the binary is available in your shell path or via your package runner:
+        </p>
+
+        <div class="code-panel">
+          <div class="code-panel-bar">
+            <span class="code-panel-title">Shell</span>
+            <button type="button" class="copy-btn" data-copy-target="verify-cmd" aria-label="Copy version check command">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="5" width="9" height="9" rx="1.5"></rect>
+                <path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"></path>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre class="code-body"><code id="verify-cmd">npx quartz --version</code></pre>
+        </div>
+      </section>
+
+      <section id="quickstart" data-search-section data-title="Quickstart guide">
+        <h2>Quickstart guide</h2>
+        <p>
+          Create a minimal content directory, add a configuration file, and start the local preview server in under two minutes.
+        </p>
+
+        <ol class="step-list">
+          <li class="step-item">
+            <div class="step-content">
+              <h3>Create content and layout directories</h3>
+              <p>Quartz reads Markdown files from <code>content/</code> by default and writes static output to <code>dist/</code>.</p>
+              <div class="code-panel">
+                <div class="code-panel-bar">
+                  <span class="code-panel-title">Shell</span>
+                  <button type="button" class="copy-btn" data-copy-target="qs-step-1" aria-label="Copy directory setup commands">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="5" y="5" width="9" height="9" rx="1.5"></rect>
+                      <path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"></path>
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-body"><code id="qs-step-1">mkdir -p content public
+printf "# Hello Quartz\n\nFirst static page.\n" &gt; content/index.md</code></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="step-item">
+            <div class="step-content">
+              <h3>Add quartz.config.ts</h3>
+              <p>Define your site metadata, input directory, and any Markdown or asset plugins.</p>
+              <div class="code-panel">
+                <div class="code-panel-bar">
+                  <span class="code-panel-title">quartz.config.ts</span>
+                  <button type="button" class="copy-btn" data-copy-target="qs-step-2" aria-label="Copy quartz.config.ts example">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="5" y="5" width="9" height="9" rx="1.5"></rect>
+                      <path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"></path>
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-body"><code id="qs-step-2">import { defineConfig } from "@quartz-cli/core";
+
+export default defineConfig({
+  site: "https://docs.example.com",
+  inputDir: "content",
+  outDir: "dist",
+  markdown: {
+    syntaxTheme: "graphite-dark",
+    tocDepth: 3,
+  },
+});</code></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="step-item">
+            <div class="step-content">
+              <h3>Develop, validate, and build</h3>
+              <p>Run <code>quartz dev</code> for live reload, <code>quartz check</code> to verify internal links and frontmatter, and <code>quartz build</code> for production output.</p>
+              <div class="code-panel">
+                <div class="code-panel-bar">
+                  <span class="code-panel-title">Shell</span>
+                  <button type="button" class="copy-btn" data-copy-target="qs-step-3" aria-label="Copy workflow commands">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="5" y="5" width="9" height="9" rx="1.5"></rect>
+                      <path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"></path>
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="code-body"><code id="qs-step-3">npx quartz dev --port 4321
+npx quartz check --strict
+npx quartz build --clean</code></pre>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="configuration" data-search-section data-title="Configuration schema">
+        <h2>Configuration schema</h2>
+        <p>
+          Quartz loads <code>quartz.config.ts</code> (or <code>.js</code> / <code>.mjs</code>) from the project root. Every field is optional unless marked required.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Option</th>
+                <th scope="col">Type</th>
+                <th scope="col">Default</th>
+                <th scope="col">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">site</td>
+                <td class="col-type">string</td>
+                <td class="col-default">undefined</td>
+                <td>Canonical origin used for sitemap, RSS feeds, and Open Graph URLs.</td>
+              </tr>
+              <tr>
+                <td class="col-key">inputDir</td>
+                <td class="col-type">string</td>
+                <td class="col-default">"content"</td>
+                <td>Root directory containing Markdown documents and co-located assets.</td>
+              </tr>
+              <tr>
+                <td class="col-key">outDir</td>
+                <td class="col-type">string</td>
+                <td class="col-default">"dist"</td>
+                <td>Destination directory for compiled HTML, CSS, and hashed static files.</td>
+              </tr>
+              <tr>
+                <td class="col-key">baseUrl</td>
+                <td class="col-type">string</td>
+                <td class="col-default">"/"</td>
+                <td>Subpath prefix when deploying under a nested route such as <code>/docs/</code>.</td>
+              </tr>
+              <tr>
+                <td class="col-key">markdown.syntaxTheme</td>
+                <td class="col-type">string</td>
+                <td class="col-default">"graphite-dark"</td>
+                <td>Build-time Shiki theme applied to fenced code blocks with zero client JS.</td>
+              </tr>
+              <tr>
+                <td class="col-key">markdown.tocDepth</td>
+                <td class="col-type">number</td>
+                <td class="col-default">3</td>
+                <td>Maximum heading level (<code>2</code>–<code>4</code>) extracted into page table-of-contents metadata.</td>
+              </tr>
+              <tr>
+                <td class="col-key">assets.fingerprint</td>
+                <td class="col-type">boolean</td>
+                <td class="col-default">true</td>
+                <td>Appends a 8-character content hash to emitted stylesheets and scripts.</td>
+              </tr>
+              <tr>
+                <td class="col-key">plugins</td>
+                <td class="col-type">QuartzPlugin[]</td>
+                <td class="col-default">[]</td>
+                <td>Ordered list of lifecycle plugins executed during build and check runs.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="plugin-lifecycle" data-search-section data-title="Plugin lifecycle">
+        <h2>Plugin lifecycle</h2>
+        <p>
+          Plugins hook into five sequential build stages. Each stage receives an immutable context snapshot and returns updated metadata or emitted files.
+        </p>
+
+        <ol class="lifecycle-list">
+          <li class="lifecycle-stage">
+            <span class="stage-index">01</span>
+            <div class="stage-body">
+              <h3>loadConfig(config, env)</h3>
+              <p>Runs once at startup. Validate plugin options, register virtual routes, or extend Markdown remark/rehype transformers.</p>
+              <div class="stage-meta">Mode: build, dev, check</div>
+            </div>
+          </li>
+
+          <li class="lifecycle-stage">
+            <span class="stage-index">02</span>
+            <div class="stage-body">
+              <h3>collectFiles(manifest)</h3>
+              <p>Filters or augments the discovered file graph before parsing. Useful for ignoring draft directories or injecting generated pages.</p>
+              <div class="stage-meta">Mode: build, dev, check</div>
+            </div>
+          </li>
+
+          <li class="lifecycle-stage">
+            <span class="stage-index">03</span>
+            <div class="stage-body">
+              <h3>transformMarkdown(page, ast)</h3>
+              <p>Mutates the parsed Markdown AST and frontmatter per document. Runs in parallel across worker threads.</p>
+              <div class="stage-meta">Mode: build, dev, check</div>
+            </div>
+          </li>
+
+          <li class="lifecycle-stage">
+            <span class="stage-index">04</span>
+            <div class="stage-body">
+              <h3>emitAssets(bundle)</h3>
+              <p>Writes secondary artifacts such as search indexes, RSS feeds, or Open Graph images into the output bundle.</p>
+              <div class="stage-meta">Mode: build, dev</div>
+            </div>
+          </li>
+
+          <li class="lifecycle-stage">
+            <span class="stage-index">05</span>
+            <div class="stage-body">
+              <h3>finalizeSite(summary)</h3>
+              <p>Executes after all HTML and assets are flushed to disk. Receives build timings, route counts, and emitted file paths.</p>
+              <div class="stage-meta">Mode: build</div>
+            </div>
+          </li>
+        </ol>
+
+        <div class="code-panel">
+          <div class="code-panel-bar">
+            <span class="code-panel-title">plugins/reading-time.ts</span>
+            <button type="button" class="copy-btn" data-copy-target="plugin-example" aria-label="Copy plugin example">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="5" width="9" height="9" rx="1.5"></rect>
+                <path d="M11 3H3.5A1.5 1.5 0 0 0 2 4.5V12"></path>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre class="code-body"><code id="plugin-example">import type { QuartzPlugin } from "@quartz-cli/core";
+
+export function readingTimePlugin(): QuartzPlugin {
+  return {
+    name: "reading-time",
+    transformMarkdown(page) {
+      const words = page.raw.trim().split(/\s+/).length;
+      page.frontmatter.readingMinutes = Math.max(1, Math.ceil(words / 220));
+    },
+  };
+}</code></pre>
+        </div>
+      </section>
+
+      <section id="cli-flags" data-search-section data-title="CLI flags reference">
+        <h2>CLI flags reference</h2>
+        <p>
+          Global flags <code>--config &lt;path&gt;</code> and <code>--quiet</code> apply to all subcommands.
+        </p>
+
+        <h3 id="cli-build">quartz build</h3>
+        <p>Compiles Markdown and static assets to production HTML.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Flag</th>
+                <th scope="col">Alias</th>
+                <th scope="col">Default</th>
+                <th scope="col">Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">--out &lt;dir&gt;</td>
+                <td class="col-type">-o</td>
+                <td class="col-default">dist</td>
+                <td>Override output directory configured in <code>quartz.config.ts</code>.</td>
+              </tr>
+              <tr>
+                <td class="col-key">--clean</td>
+                <td class="col-type">-c</td>
+                <td class="col-default">false</td>
+                <td>Remove existing files in <code>outDir</code> before writing the new build.</td>
+              </tr>
+              <tr>
+                <td class="col-key">--base &lt;path&gt;</td>
+                <td class="col-type">-b</td>
+                <td class="col-default">/</td>
+                <td>Rewrite root-relative links and asset URLs for subpath hosting.</td>
+              </tr>
+              <tr>
+                <td class="col-key">--concurrency &lt;n&gt;</td>
+                <td class="col-type">-j</td>
+                <td class="col-default">CPU count</td>
+                <td>Maximum worker threads used during Markdown compilation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="cli-dev">quartz dev</h3>
+        <p>Starts a local HTTP server with file watching and incremental page rebuilds.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Flag</th>
+                <th scope="col">Alias</th>
+                <th scope="col">Default</th>
+                <th scope="col">Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">--port &lt;number&gt;</td>
+                <td class="col-type">-p</td>
+                <td class="col-default">4321</td>
+                <td>TCP port for the local preview server.</td>
+              </tr>
+              <tr>
+                <td class="col-key">--host &lt;addr&gt;</td>
+                <td class="col-type">-H</td>
+                <td class="col-default">127.0.0.1</td>
+                <td>Bind address; pass <code>0.0.0.0</code> to expose on your local network.</td>
+              </tr>
+              <tr>
+                <td class="col-key">--open</td>
+                <td class="col-type">—</td>
+                <td class="col-default">false</td>
+                <td>Open the site URL in your default browser once ready.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="cli-check">quartz check</h3>
+        <p>Validates frontmatter schemas, broken internal links, and missing asset references without writing output.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Flag</th>
+                <th scope="col">Alias</th>
+                <th scope="col">Default</th>
+                <th scope="col">Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">--strict</td>
+                <td class="col-type">-s</td>
+                <td class="col-default">false</td>
+                <td>Exit with status code <code>1</code> on warnings as well as errors (recommended in CI).</td>
+              </tr>
+              <tr>
+                <td class="col-key">--json</td>
+                <td class="col-type">—</td>
+                <td class="col-default">false</td>
+                <td>Emit machine-readable diagnostics to stdout for editor or CI integrations.</td>
+              </tr>
+              <tr>
+                <td class="col-key">--external</td>
+                <td class="col-type">—</td>
+                <td class="col-default">false</td>
+                <td>Send HEAD requests to verify external HTTPS links in Markdown content.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note-well">
+          <div class="note-title">CI recommendation</div>
+          <p>Run <code>npx quartz check --strict</code> before <code>npx quartz build --clean</code> so broken internal links fail the pull request before deployment.</p>
+        </div>
+
+        <details class="doc-disclosure">
+          <summary>Troubleshooting: Windows path separators in custom plugins</summary>
+          <div class="disclosure-body">
+            <p>Quartz normalizes all manifest keys and route slugs to POSIX forward slashes (<code>/</code>) before calling <code>collectFiles</code> and <code>transformMarkdown</code>, so plugin matchers can use forward slashes on every OS.</p>
+          </div>
+        </details>
+      </section>
+
+      <footer class="docs-footer">
+        <span>Quartz CLI · MIT License</span>
+        <div class="footer-links">
+          <a href="#overview">Top</a>
+          <a href="#configuration">Config schema</a>
+          <a href="#cli-flags">CLI reference</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="sr-only" id="copy-status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // Package manager install switcher
+      var installCommands = {
+        npm: "npm install -D @quartz-cli/core",
+        pnpm: "pnpm add -D @quartz-cli/core",
+        bun: "bun add -d @quartz-cli/core",
+        brew: "brew install quartz-cli"
+      };
+
+      var tabButtons = document.querySelectorAll("[data-install-tab]");
+      var installCode = document.getElementById("install-cmd");
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-install-tab");
+          tabButtons.forEach(function (b) {
+            b.setAttribute("aria-selected", b === btn ? "true" : "false");
+          });
+          if (installCode && installCommands[key]) {
+            installCode.textContent = installCommands[key];
+          }
+        });
+      });
+
+      // Copy buttons
+      var copyStatus = document.getElementById("copy-status");
+      var copyButtons = document.querySelectorAll("[data-copy-target]");
+
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var targetId = btn.getAttribute("data-copy-target");
+          var targetEl = document.getElementById(targetId);
+          if (!targetEl) return;
+
+          var text = targetEl.textContent || "";
+          var labelSpan = btn.querySelector("span");
+
+          function markCopied() {
+            btn.setAttribute("data-copied", "true");
+            if (labelSpan) labelSpan.textContent = "Copied";
+            if (copyStatus) copyStatus.textContent = "Copied command to clipboard.";
+            window.setTimeout(function () {
+              btn.removeAttribute("data-copied");
+              if (labelSpan) labelSpan.textContent = "Copy";
+            }, 1600);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+              if (copyStatus) copyStatus.textContent = "Clipboard copy unavailable.";
+            });
+          } else {
+            if (copyStatus) copyStatus.textContent = "Clipboard copy unavailable.";
+          }
+        });
+      });
+
+      // Mobile navigation toggle
+      var mobileToggle = document.getElementById("mobile-nav-toggle");
+      var sidebar = document.getElementById("docs-sidebar");
+
+      if (mobileToggle && sidebar) {
+        mobileToggle.addEventListener("click", function () {
+          var isOpen = sidebar.classList.toggle("open");
+          mobileToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+
+        sidebar.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            if (window.innerWidth <= 960) {
+              sidebar.classList.remove("open");
+              mobileToggle.setAttribute("aria-expanded", "false");
+            }
+          });
+        });
+      }
+
+      // Active sidebar link tracking on scroll
+      var navLinks = document.querySelectorAll(".docs-sidebar .nav-link");
+      var sections = document.querySelectorAll("[data-search-section]");
+
+      if ("IntersectionObserver" in window && sections.length && navLinks.length) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = entry.target.getAttribute("id");
+              navLinks.forEach(function (link) {
+                var href = link.getAttribute("href");
+                link.setAttribute("aria-current", href === "#" + id ? "true" : "false");
+              });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+
+        sections.forEach(function (sec) {
+          observer.observe(sec);
+        });
+      }
+
+      // Quick docs search
+      var searchInput = document.getElementById("docs-search");
+      var searchClear = document.getElementById("search-clear");
+      var searchClose = document.getElementById("search-close");
+      var resultsPanel = document.getElementById("search-results-panel");
+      var resultsList = document.getElementById("search-results-list");
+      var resultsCount = document.getElementById("search-results-count");
+
+      var searchIndex = [];
+      sections.forEach(function (sec) {
+        var id = sec.getAttribute("id");
+        var title = sec.getAttribute("data-title") || id;
+        var text = (sec.textContent || "").replace(/\s+/g, " ").trim();
+        searchIndex.push({ id: id, title: title, text: text });
+      });
+
+      // Also index CLI subcommands & config keys for granular jumps
+      document.querySelectorAll("h3[id]").forEach(function (h3) {
+        var id = h3.getAttribute("id");
+        var parentText = h3.nextElementSibling ? h3.nextElementSibling.textContent : "";
+        searchIndex.push({
+          id: id,
+          title: h3.textContent.trim(),
+          text: h3.textContent + " " + parentText
+        });
+      });
+
+      function renderSearch(query) {
+        var q = query.trim().toLowerCase();
+        if (!q) {
+          resultsPanel.classList.remove("open");
+          searchClear.classList.remove("visible");
+          resultsList.innerHTML = "";
+          return;
+        }
+
+        searchClear.classList.add("visible");
+        resultsPanel.classList.add("open");
+
+        var matches = searchIndex.filter(function (item) {
+          return item.title.toLowerCase().includes(q) || item.text.toLowerCase().includes(q);
+        });
+
+        resultsCount.textContent = matches.length + (matches.length === 1 ? " result" : " results") + " for \"" + query.trim() + "\"";
+        resultsList.innerHTML = "";
+
+        if (matches.length === 0) {
+          var emptyLi = document.createElement("li");
+          var emptyP = document.createElement("p");
+          emptyP.className = "search-empty";
+          emptyP.textContent = "No matching sections or flags found. Try \"build\", \"outDir\", or \"plugin\".";
+          emptyLi.appendChild(emptyP);
+          resultsList.appendChild(emptyLi);
+          return;
+        }
+
+        matches.slice(0, 6).forEach(function (item) {
+          var li = document.createElement("li");
+          var a = document.createElement("a");
+          a.className = "search-result-link";
+          a.href = "#" + item.id;
+
+          var titleSpan = document.createElement("span");
+          titleSpan.className = "search-result-title";
+          titleSpan.textContent = item.title;
+
+          var snippetSpan = document.createElement("span");
+          snippetSpan.className = "search-result-snippet";
+          var idx = item.text.toLowerCase().indexOf(q);
+          var start = Math.max(0, idx - 36);
+          var snippet = item.text.slice(start, start + 110);
+          snippetSpan.textContent = (start > 0 ? "…" : "") + snippet + (start + 110 < item.text.length ? "…" : "");
+
+          a.appendChild(titleSpan);
+          a.appendChild(snippetSpan);
+          li.appendChild(a);
+          resultsList.appendChild(li);
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", function () {
+          renderSearch(searchInput.value);
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "/" && document.activeElement !== searchInput && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+            e.preventDefault();
+            searchInput.focus();
+          } else if (e.key === "Escape" && resultsPanel.classList.contains("open")) {
+            searchInput.value = "";
+            renderSearch("");
+            searchInput.blur();
+          }
+        });
+      }
+
+      if (searchClear) {
+        searchClear.addEventListener("click", function () {
+          searchInput.value = "";
+          renderSearch("");
+          searchInput.focus();
+        });
+      }
+
+      if (searchClose) {
+        searchClose.addEventListener("click", function () {
+          searchInput.value = "";
+          renderSearch("");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

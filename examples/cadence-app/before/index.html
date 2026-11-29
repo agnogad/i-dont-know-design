@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence — Runner PT & Mobility Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-muted: #f0ede6;
+      --surface-rest: #eef1f5;
+      --border: #e5e0d5;
+      --border-strong: #d3ccbe;
+      --ink: #1b1e1b;
+      --ink-muted: #646a63;
+      --ink-faint: #8f958e;
+      --sage: #2b6e5b;
+      --sage-hover: #225849;
+      --sage-soft: #e7f2ee;
+      --sage-border: #bfd9d0;
+      --amber: #c77b24;
+      --amber-soft: #fdf3e4;
+      --terra: #c9563c;
+      --terra-soft: #fbece8;
+      --slate: #4f5d75;
+      --slate-soft: #e9edf3;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(27, 30, 27, 0.04);
+      --shadow-md: 0 8px 24px rgba(27, 30, 27, 0.06);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding-bottom: 48px;
+      transition: background 0.25s ease;
+    }
+
+    body.rest-mode {
+      background: #f1f3f6;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 0;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--sage);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.25s ease;
+    }
+
+    body.rest-mode .brand-mark {
+      background: var(--slate);
+    }
+
+    .brand-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-pill {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn.active.rest {
+      background: var(--slate);
+      color: #fff;
+    }
+
+    /* Card base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+    }
+
+    .badge.sage {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .badge.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .badge.terra {
+      background: var(--terra-soft);
+      color: var(--terra);
+    }
+
+    .badge.slate {
+      background: var(--slate-soft);
+      color: var(--slate);
+    }
+
+    /* Weekly Streak Strip */
+    .streak-card {
+      margin-bottom: 20px;
+    }
+
+    .streak-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .streak-stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .streak-fire {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+
+    .day-cell {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .day-cell.today {
+      border-color: var(--sage);
+      background: #fff;
+      box-shadow: 0 0 0 2px var(--sage-soft);
+    }
+
+    body.rest-mode .day-cell.today {
+      border-color: var(--slate);
+      box-shadow: 0 0 0 2px var(--slate-soft);
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .day-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-muted);
+      color: var(--ink-faint);
+    }
+
+    .day-dot.done {
+      background: var(--sage);
+      color: #fff;
+    }
+
+    .day-dot.rest {
+      background: var(--slate-soft);
+      color: var(--slate);
+      border: 1px solid #cdd5e1;
+    }
+
+    .day-dot.partial {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #eed2a8;
+    }
+
+    .day-meta {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+    }
+
+    /* Main 2-col layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--sage);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Exercise checklist */
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exercise-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      background: var(--surface);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .exercise-item.completed {
+      background: #fafcf9;
+      border-color: var(--sage-border);
+    }
+
+    .exercise-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .check-btn:hover {
+      border-color: var(--sage);
+    }
+
+    .exercise-item.completed .check-btn {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+    }
+
+    .exercise-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .exercise-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .exercise-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .exercise-item.completed .exercise-name {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .exercise-rx {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .exercise-cue {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .exercise-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .tag-region {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-muted);
+    }
+
+    .add-exercise-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .input {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--sage);
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--sage-hover);
+    }
+
+    /* Rest Day View */
+    .rest-hero {
+      background: linear-gradient(135deg, #eef2f7 0%, #f7f8fa 100%);
+      border: 1px solid #d7dee9;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .rest-hero h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 6px;
+    }
+
+    .rest-hero p {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .rest-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rest-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .rest-item:hover {
+      background: var(--bg);
+    }
+
+    .rest-item.checked {
+      background: var(--slate-soft);
+      border-color: #c5cfdf;
+    }
+
+    .rest-item.checked .rest-label {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .rest-check-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--slate);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .rest-item.checked .rest-check-circle {
+      background: var(--slate);
+      color: #fff;
+    }
+
+    /* Timer & Rep Log */
+    .timer-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .timer-target-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .timer-display.finished {
+      color: var(--sage);
+    }
+
+    .timer-presets {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .preset-chip.active {
+      border-color: var(--sage);
+      color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .log-form {
+      display: grid;
+      grid-template-columns: 1fr 90px auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .log-entry-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-entry-name {
+      font-weight: 600;
+    }
+
+    .log-entry-meta {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+    }
+
+    .btn-icon-del {
+      border: none;
+      background: transparent;
+      color: var(--ink-faint);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .btn-icon-del:hover {
+      color: var(--terra);
+      background: var(--terra-soft);
+    }
+
+    /* Pain Check-in */
+    .pain-scale {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+      margin: 10px 0 8px;
+    }
+
+    .pain-num {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 0;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .pain-num:hover {
+      border-color: var(--border-strong);
+    }
+
+    .pain-num.selected.low {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+    }
+
+    .pain-num.selected.mid {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    .pain-num.selected.high {
+      background: var(--terra);
+      border-color: var(--terra);
+      color: #fff;
+    }
+
+    .pain-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-faint);
+      margin-bottom: 12px;
+    }
+
+    .pain-guidance {
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .pain-guidance.low {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .pain-guidance.mid {
+      background: var(--amber-soft);
+      color: #9a5b13;
+    }
+
+    .pain-guidance.high {
+      background: var(--terra-soft);
+      color: var(--terra);
+    }
+
+    .symptom-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .symptom-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .symptom-chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .pain-footer {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .empty-state {
+      font-size: 13px;
+      color: var(--ink-faint);
+      text-align: center;
+      padding: 14px 8px;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .week-grid {
+        gap: 6px;
+      }
+      .day-cell {
+        padding: 8px 4px;
+      }
+      .log-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .log-form button {
+        grid-column: span 2;
+      }
+      .add-exercise-bar {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark">C</div>
+        <div class="brand-text">
+          <h1>Cadence</h1>
+          <p>Achilles &amp; Hip Rehab · Runner Mobility</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <span class="date-pill" id="todayLabel"></span>
+        <div class="mode-toggle" role="group" aria-label="Day mode">
+          <button class="mode-btn active" id="btnTrainMode" type="button">PT Day</button>
+          <button class="mode-btn" id="btnRestMode" type="button">Rest Day</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Weekly Streak History -->
+    <section class="card streak-card" aria-label="Weekly streak history">
+      <div class="streak-top">
+        <div>
+          <h2 class="card-title">Weekly Streak History</h2>
+          <p class="card-subtitle">Consistent daily loading &amp; planned recovery builds tendon resilience.</p>
+        </div>
+        <div class="streak-stats">
+          <span class="streak-fire" id="streakBadge">🔥 0-day streak</span>
+          <span class="badge" id="weeklySummaryBadge">0/7 days</span>
+        </div>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Left Column: Checklist OR Rest-Day View -->
+      <div class="stack">
+        <section class="card" id="checklistSection">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Today's PT Checklist</h2>
+              <p class="card-subtitle">Toggle each movement as you finish your sets.</p>
+            </div>
+            <span class="badge sage" id="progressBadge">0 / 0 done</span>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <div class="exercise-list" id="exerciseList"></div>
+
+          <form class="add-exercise-bar" id="addExerciseForm">
+            <input class="input" id="newExName" type="text" placeholder="Add exercise (e.g., Clamshells)" style="flex: 1.4;" required />
+            <input class="input" id="newExRx" type="text" placeholder="3 × 12 reps" style="flex: 0.8;" required />
+            <button class="btn-primary" type="submit">Add</button>
+          </form>
+        </section>
+
+        <section class="card" id="restSection" style="display: none;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Rest-Day Recovery View</h2>
+              <p class="card-subtitle">Active recovery &amp; tissue adaptation without heavy load.</p>
+            </div>
+            <span class="badge slate" id="restBadge">Rest Day</span>
+          </div>
+
+          <div class="rest-hero">
+            <h3>Let the tendons adapt</h3>
+            <p>Collagen synthesis peaks 24–48 hours after eccentric loading. Keep impact low today, prioritize sleep, and check in on morning stiffness.</p>
+          </div>
+
+          <div class="rest-checklist" id="restChecklist"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Rep/Timer Log + Pain Check-In -->
+      <div class="stack">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Rep &amp; Timer Log</h2>
+              <p class="card-subtitle">Time isometric holds or log completed sets.</p>
+            </div>
+            <span class="badge" id="logCountBadge">0 sets</span>
+          </div>
+
+          <div class="timer-box">
+            <div class="timer-target-label" id="timerExerciseLabel">Hold / Rest Timer</div>
+            <div class="timer-display" id="timerDisplay">00:45</div>
+            <div class="timer-presets">
+              <button class="preset-chip" type="button" data-sec="30">30s</button>
+              <button class="preset-chip active" type="button" data-sec="45">45s</button>
+              <button class="preset-chip" type="button" data-sec="60">60s</button>
+              <button class="preset-chip" type="button" data-sec="90">90s</button>
+            </div>
+            <div class="timer-controls">
+              <button class="btn-primary" id="timerStartBtn" type="button">Start</button>
+              <button class="btn-ghost" id="timerResetBtn" type="button">Reset</button>
+            </div>
+          </div>
+
+          <form class="log-form" id="logForm">
+            <input class="input" id="logExInput" type="text" placeholder="Exercise name" required />
+            <input class="input" id="logValInput" type="text" placeholder="15 reps / 45s" required />
+            <button class="btn-primary" type="submit">Log Set</button>
+          </form>
+
+          <div class="log-list" id="logList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Pain-Level Check-In</h2>
+              <p class="card-subtitle">Rate current discomfort (0 = none, 10 = severe).</p>
+            </div>
+            <span class="badge sage" id="painSavedBadge">Not logged</span>
+          </div>
+
+          <div class="pain-scale" id="painScale"></div>
+          <div class="pain-scale-labels">
+            <span>0 · Pain-free</span>
+            <span>5 · Moderate</span>
+            <span>10 · Severe</span>
+          </div>
+
+          <div class="pain-guidance low" id="painGuidance">
+            0–2: Green zone. Safe to complete full PT loading.
+          </div>
+
+          <div class="symptom-tags" id="symptomTags"></div>
+
+          <div class="pain-footer">
+            <input class="input" id="painNoteInput" type="text" placeholder="Optional note (e.g., stiff first 5 mins)" style="flex: 1;" />
+            <button class="btn-primary" id="savePainBtn" type="button">Save Check-In</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "cadence_pt_tracker_v1";
+
+      const DEFAULT_EXERCISES = [
+        { id: "ex-1", name: "Eccentric Heel Drops", rx: "3 × 15 reps", region: "Achilles", cue: "Slow 3-second lower off step; use both legs to rise.", done: false },
+        { id: "ex-2", name: "Isometric Soleus Hold", rx: "4 × 45s", region: "Calf / Soleus", cue: "Bent knee at 30°, hold steady mid-range contraction.", done: false },
+        { id: "ex-3", name: "Single-Leg Glute Bridge", rx: "3 × 12 / side", region: "Hip / Glute", cue: "Keep pelvis level; drive through heel without lumbar arch.", done: false },
+        { id: "ex-4", name: "Ankle Dorsiflexion Knee-to-Wall", rx: "2 × 10 / side", region: "Ankle Mobility", cue: "Heel stays planted; track knee over second toe.", done: false },
+        { id: "ex-5", name: "Copenhagen Adductor Hold", rx: "3 × 30s / side", region: "Hip Stability", cue: "Stack hips vertically; maintain steady breathing.", done: false }
+      ];
+
+      const REST_TASKS = [
+        { id: "rest-1", label: "10–15 min easy flat walk (no hills)", done: false },
+        { id: "rest-2", label: "Gentle calf & quad foam rolling (5 min)", done: false },
+        { id: "rest-3", label: "Hydration & protein target met", done: false },
+        { id: "rest-4", label: "8+ hours sleep planned tonight", done: false }
+      ];
+
+      const SYMPTOM_OPTIONS = ["Morning stiffness", "Post-PT soreness", "Tightness", "Tender to touch", "Pain-free"];
+
+      function todayISO() {
+        const d = new Date();
+        return d.toISOString().slice(0, 10);
+      }
+
+      function buildInitialHistory() {
+        const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        const now = new Date();
+        const jsDay = now.getDay(); // 0=Sun..6=Sat
+        const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+        const result = [];
+
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(now);
+          d.setDate(now.getDate() + mondayOffset + i);
+          const iso = d.toISOString().slice(0, 10);
+          const isPast = iso < todayISO();
+          const isToday = iso === todayISO();
+
+          let status = "empty";
+          let pain = null;
+          if (isPast) {
+            if (i === 2) {
+              status = "rest";
+              pain = 2;
+            } else {
+              status = "done";
+              pain = i === 0 ? 3 : 2;
+            }
+          }
+          result.push({ day: days[i], iso, status, pain, isToday });
+        }
+        return result;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.date === todayISO()) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+
+        return {
+          date: todayISO(),
+          mode: "train",
+          exercises: DEFAULT_EXERCISES.map((e) => ({ ...e })),
+          restTasks: REST_TASKS.map((t) => ({ ...t })),
+          logs: [
+            { id: "l-1", name: "Eccentric Heel Drops", val: "15 reps", time: "08:15" }
+          ],
+          pain: { score: 2, tags: ["Morning stiffness"], note: "", saved: false },
+          weekHistory: buildInitialHistory()
+        };
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      // Sync today's status into weekHistory
+      function syncTodayHistory() {
+        const todayEntry = state.weekHistory.find((d) => d.iso === state.date);
+        if (!todayEntry) return;
+        if (state.mode === "rest") {
+          todayEntry.status = "rest";
+        } else {
+          const doneCount = state.exercises.filter((e) => e.done).length;
+          if (doneCount === 0) todayEntry.status = "empty";
+          else if (doneCount === state.exercises.length) todayEntry.status = "done";
+          else todayEntry.status = "partial";
+        }
+        if (state.pain.saved) {
+          todayEntry.pain = state.pain.score;
+        }
+      }
+
+      // Elements
+      const todayLabel = document.getElementById("todayLabel");
+      const btnTrainMode = document.getElementById("btnTrainMode");
+      const btnRestMode = document.getElementById("btnRestMode");
+      const checklistSection = document.getElementById("checklistSection");
+      const restSection = document.getElementById("restSection");
+      const weekGrid = document.getElementById("weekGrid");
+      const streakBadge = document.getElementById("streakBadge");
+      const weeklySummaryBadge = document.getElementById("weeklySummaryBadge");
+      const exerciseList = document.getElementById("exerciseList");
+      const progressBadge = document.getElementById("progressBadge");
+      const progressFill = document.getElementById("progressFill");
+      const addExerciseForm = document.getElementById("addExerciseForm");
+      const newExName = document.getElementById("newExName");
+      const newExRx = document.getElementById("newExRx");
+      const restChecklist = document.getElementById("restChecklist");
+      const restBadge = document.getElementById("restBadge");
+
+      // Timer elements
+      const timerExerciseLabel = document.getElementById("timerExerciseLabel");
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerStartBtn = document.getElementById("timerStartBtn");
+      const timerResetBtn = document.getElementById("timerResetBtn");
+      const presetChips = document.querySelectorAll(".preset-chip");
+      const logForm = document.getElementById("logForm");
+      const logExInput = document.getElementById("logExInput");
+      const logValInput = document.getElementById("logValInput");
+      const logList = document.getElementById("logList");
+      const logCountBadge = document.getElementById("logCountBadge");
+
+      // Pain elements
+      const painScale = document.getElementById("painScale");
+      const painGuidance = document.getElementById("painGuidance");
+      const symptomTags = document.getElementById("symptomTags");
+      const painNoteInput = document.getElementById("painNoteInput");
+      const savePainBtn = document.getElementById("savePainBtn");
+      const painSavedBadge = document.getElementById("painSavedBadge");
+
+      // Timer state
+      let timerBaseSec = 45;
+      let timerRemaining = 45;
+      let timerInterval = null;
+
+      function formatDateLabel() {
+        const d = new Date();
+        return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      }
+
+      function renderMode() {
+        const isRest = state.mode === "rest";
+        document.body.classList.toggle("rest-mode", isRest);
+        btnTrainMode.classList.toggle("active", !isRest);
+        btnRestMode.classList.toggle("active", isRest);
+        btnRestMode.classList.toggle("rest", isRest);
+        checklistSection.style.display = isRest ? "none" : "block";
+        restSection.style.display = isRest ? "block" : "none";
+      }
+
+      function renderWeekHistory() {
+        syncTodayHistory();
+        weekGrid.innerHTML = "";
+
+        let activeDays = 0;
+        let streak = 0;
+        let counting = true;
+
+        // Calculate streak backwards from today
+        const todayIdx = state.weekHistory.findIndex((d) => d.isToday);
+        const endIdx = todayIdx >= 0 ? todayIdx : state.weekHistory.length - 1;
+        for (let i = endIdx; i >= 0; i--) {
+          const st = state.weekHistory[i].status;
+          if (st === "done" || st === "rest" || (i === endIdx && st === "partial")) {
+            streak++;
+          } else if (i === endIdx && st === "empty") {
+            // Today not started yet doesn't break yesterday's streak
+            continue;
+          } else {
+            break;
+          }
+        }
+
+        state.weekHistory.forEach((d) => {
+          if (d.status === "done" || d.status === "rest") activeDays++;
+
+          const cell = document.createElement("div");
+          cell.className = "day-cell" + (d.isToday ? " today" : "");
+
+          let dotSymbol = "·";
+          let dotClass = "day-dot";
+          if (d.status === "done") {
+            dotSymbol = "✓";
+            dotClass += " done";
+          } else if (d.status === "rest") {
+            dotSymbol = "R";
+            dotClass += " rest";
+          } else if (d.status === "partial") {
+            dotSymbol = "◐";
+            dotClass += " partial";
+          }
+
+          const painText = d.pain !== null && d.pain !== undefined ? `Pain ${d.pain}` : (d.isToday ? "Today" : "—");
+
+          cell.innerHTML = `
+            <span class="day-name">${d.day}</span>
+            <div class="${dotClass}">${dotSymbol}</div>
+            <span class="day-meta">${painText}</span>
+          `;
+          weekGrid.appendChild(cell);
+        });
+
+        streakBadge.textContent = `🔥 ${streak}-day streak`;
+        weeklySummaryBadge.textContent = `${activeDays}/7 days`;
+      }
+
+      function renderExercises() {
+        const total = state.exercises.length;
+        const done = state.exercises.filter((e) => e.done).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        progressBadge.textContent = `${done} / ${total} done`;
+        progressFill.style.width = `${pct}%`;
+
+        exerciseList.innerHTML = "";
+        state.exercises.forEach((ex) => {
+          const item = document.createElement("div");
+          item.className = "exercise-item" + (ex.done ? " completed" : "");
+          item.innerHTML = `
+            <div class="exercise-row">
+              <button class="check-btn" type="button" aria-label="Toggle ${ex.name}">${ex.done ? "✓" : ""}</button>
+              <div class="exercise-body">
+                <div class="exercise-top">
+                  <span class="exercise-name">${ex.name}</span>
+                  <span class="exercise-rx">${ex.rx}</span>
+                </div>
+                ${ex.cue ? `<p class="exercise-cue">${ex.cue}</p>` : ""}
+                <div class="exercise-actions">
+                  <span class="tag-region">${ex.region || "Rehab"}</span>
+                  <button class="btn-ghost load-timer-btn" type="button">Load in Log / Timer</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          item.querySelector(".check-btn").addEventListener("click", () => {
+            ex.done = !ex.done;
+            saveState();
+            renderExercises();
+            renderWeekHistory();
+          });
+
+          item.querySelector(".load-timer-btn").addEventListener("click", () => {
+            logExInput.value = ex.name;
+            timerExerciseLabel.textContent = ex.name;
+            const secMatch = ex.rx.match(/(\d+)\s*s/i);
+            if (secMatch) {
+              setTimerDuration(parseInt(secMatch[1], 10));
+            }
+            logValInput.focus();
+          });
+
+          exerciseList.appendChild(item);
+        });
+      }
+
+      function renderRestTasks() {
+        restChecklist.innerHTML = "";
+        const doneCount = state.restTasks.filter((t) => t.done).length;
+        restBadge.textContent = `${doneCount}/${state.restTasks.length} recovery`;
+
+        state.restTasks.forEach((task) => {
+          const row = document.createElement("div");
+          row.className = "rest-item" + (task.done ? " checked" : "");
+          row.innerHTML = `
+            <div class="rest-check-circle">${task.done ? "✓" : ""}</div>
+            <span class="rest-label">${task.label}</span>
+          `;
+          row.addEventListener("click", () => {
+            task.done = !task.done;
+            saveState();
+            renderRestTasks();
+          });
+          restChecklist.appendChild(row);
+        });
+      }
+
+      // Timer logic
+      function formatSec(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function updateTimerUI() {
+        timerDisplay.textContent = formatSec(timerRemaining);
+        timerDisplay.classList.toggle("finished", timerRemaining === 0);
+        timerStartBtn.textContent = timerInterval ? "Pause" : (timerRemaining === 0 ? "Done" : "Start");
+      }
+
+      function setTimerDuration(sec) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerBaseSec = sec;
+        timerRemaining = sec;
+        presetChips.forEach((c) => {
+          c.classList.toggle("active", parseInt(c.dataset.sec, 10) === sec);
+        });
+        updateTimerUI();
+      }
+
+      presetChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          setTimerDuration(parseInt(chip.dataset.sec, 10));
+        });
+      });
+
+      timerStartBtn.addEventListener("click", () => {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          updateTimerUI();
+          return;
+        }
+        if (timerRemaining === 0) {
+          timerRemaining = timerBaseSec;
+        }
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining--;
+            updateTimerUI();
+          }
+          if (timerRemaining === 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            updateTimerUI();
+          }
+        }, 1000);
+        updateTimerUI();
+      });
+
+      timerResetBtn.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRemaining = timerBaseSec;
+        updateTimerUI();
+      });
+
+      // Logs
+      function renderLogs() {
+        logCountBadge.textContent = `${state.logs.length} ${state.logs.length === 1 ? "set" : "sets"}`;
+        logList.innerHTML = "";
+        if (state.logs.length === 0) {
+          logList.innerHTML = `<div class="empty-state">No sets logged yet today.</div>`;
+          return;
+        }
+
+        state.logs.slice().reverse().forEach((entry) => {
+          const el = document.createElement("div");
+          el.className = "log-entry";
+          el.innerHTML = `
+            <div class="log-entry-main">
+              <span class="log-entry-name">${entry.name}</span>
+              <span class="log-entry-meta">${entry.val} · ${entry.time}</span>
+            </div>
+            <button class="btn-icon-del" type="button" aria-label="Delete log">×</button>
+          `;
+          el.querySelector(".btn-icon-del").addEventListener("click", () => {
+            state.logs = state.logs.filter((l) => l.id !== entry.id);
+            saveState();
+            renderLogs();
+          });
+          logList.appendChild(el);
+        });
+      }
+
+      logForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = logExInput.value.trim();
+        const val = logValInput.value.trim();
+        if (!name || !val) return;
+        const now = new Date();
+        const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        state.logs.push({ id: "l-" + Date.now(), name, val, time });
+        logValInput.value = "";
+        saveState();
+        renderLogs();
+      });
+
+      // Pain Check-in
+      function painZone(score) {
+        if (score <= 2) return { cls: "low", text: "0–2: Green zone. Safe to complete full PT loading." };
+        if (score <= 5) return { cls: "mid", text: "3–5: Monitor zone. Proceed with controlled ROM; avoid sharp pain." };
+        return { cls: "high", text: "6–10: Red zone. Switch to Rest Day or reduce load by 50%." };
+      }
+
+      function renderPain() {
+        const score = state.pain.score;
+        const zone = painZone(score);
+
+        painScale.innerHTML = "";
+        for (let i = 0; i <= 10; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = i;
+          btn.className = "pain-num" + (i === score ? ` selected ${zone.cls}` : "");
+          btn.addEventListener("click", () => {
+            state.pain.score = i;
+            state.pain.saved = false;
+            saveState();
+            renderPain();
+          });
+          painScale.appendChild(btn);
+        }
+
+        painGuidance.className = `pain-guidance ${zone.cls}`;
+        painGuidance.textContent = zone.text;
+
+        symptomTags.innerHTML = "";
+        SYMPTOM_OPTIONS.forEach((tag) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "symptom-chip" + (state.pain.tags.includes(tag) ? " active" : "");
+          chip.textContent = tag;
+          chip.addEventListener("click", () => {
+            if (state.pain.tags.includes(tag)) {
+              state.pain.tags = state.pain.tags.filter((t) => t !== tag);
+            } else {
+              state.pain.tags.push(tag);
+            }
+            state.pain.saved = false;
+            saveState();
+            renderPain();
+          });
+          symptomTags.appendChild(chip);
+        });
+
+        painNoteInput.value = state.pain.note || "";
+        if (state.pain.saved) {
+          painSavedBadge.className = `badge ${zone.cls === "low" ? "sage" : zone.cls === "mid" ? "amber" : "terra"}`;
+          painSavedBadge.textContent = `Logged: ${score}/10`;
+        } else {
+          painSavedBadge.className = "badge";
+          painSavedBadge.textContent = "Unsaved";
+        }
+      }
+
+      savePainBtn.addEventListener("click", () => {
+        state.pain.note = painNoteInput.value.trim();
+        state.pain.saved = true;
+        saveState();
+        renderPain();
+        renderWeekHistory();
+      });
+
+      // Add custom exercise
+      addExerciseForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = newExName.value.trim();
+        const rx = newExRx.value.trim();
+        if (!name || !rx) return;
+        state.exercises.push({
+          id: "ex-" + Date.now(),
+          name,
+          rx,
+          region: "Custom",
+          cue: "Focus on controlled tempo and symmetrical form.",
+          done: false
+        });
+        newExName.value = "";
+        newExRx.value = "";
+        saveState();
+        renderExercises();
+        renderWeekHistory();
+      });
+
+      // Mode buttons
+      btnTrainMode.addEventListener("click", () => {
+        state.mode = "train";
+        saveState();
+        renderMode();
+        renderWeekHistory();
+      });
+
+      btnRestMode.addEventListener("click", () => {
+        state.mode = "rest";
+        saveState();
+        renderMode();
+        renderWeekHistory();
+      });
+
+      // Init
+      todayLabel.textContent = formatDateLabel();
+      renderMode();
+      renderExercises();
+      renderRestTasks();
+      renderLogs();
+      renderPain();
+      renderWeekHistory();
+      updateTimerUI();
+    })();
+  </script>
+</body>
+</html>

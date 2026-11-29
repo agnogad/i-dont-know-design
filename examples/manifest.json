@@ -4,30 +4,21 @@
     "title": "Kova — Uptime & Incident Monitor",
     "mode": "marketing",
     "world": "Graphite Studio",
-    "model": "opencode/hy4-flash-free",
+    "harness": "OpenCode",
+    "harnessSlug": "opencode",
+    "model": "hy4-flash-free",
+    "modelId": "opencode/hy4-flash-free",
     "before": {
       "html": "kova/before/index.html",
       "png": "kova/before.png",
-      "summary": {
-        "total": 9,
-        "floor": 2,
-        "reflex": 7
-      },
-      "rules": [
-        "gradient-text",
-        "glow-shadow",
-        "tracked-caps-label"
-      ],
+      "summary": { "total": 9, "floor": 2, "reflex": 7 },
+      "rules": ["gradient-text", "glow-shadow", "tracked-caps-label"],
       "note": "Purple-blue glow CTA, gradient headline, green-dot pill badge, tracked-caps labels, fake 99.98% & api.acme.dev, overlapping floating toast."
     },
     "after": {
       "html": "kova/after/index.html",
       "png": "kova/after.png",
-      "summary": {
-        "total": 0,
-        "floor": 0,
-        "reflex": 0
-      },
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
       "note": "Calm graphite chrome, emerald reserved for operational status & primary CTA, honest Sample view labels, tabular latency table."
     },
@@ -38,28 +29,21 @@
     "title": "Hearth — Lisbon Sourdough Bakery",
     "mode": "marketing",
     "world": "Sunlit Market",
-    "model": "opencode/hy4-flash-free",
+    "harness": "OpenCode",
+    "harnessSlug": "opencode",
+    "model": "hy4-flash-free",
+    "modelId": "opencode/hy4-flash-free",
     "before": {
       "html": "hearth/before/index.html",
       "png": "hearth/before.png",
-      "summary": {
-        "total": 1,
-        "floor": 1,
-        "reflex": 0
-      },
-      "rules": [
-        "emoji-icon"
-      ],
+      "summary": { "total": 1, "floor": 1, "reflex": 0 },
+      "rules": ["emoji-icon"],
       "note": "New tasteful AI default: cream + Fraunces + terracotta + drawn SVG loaf clip-art + scrolling marquee + emoji icon."
     },
     "after": {
       "html": "hearth/after/index.html",
       "png": "hearth/after.png",
-      "summary": {
-        "total": 0,
-        "floor": 0,
-        "reflex": 0
-      },
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
       "note": "Dealt Sunlit Market world: warm stone & deep botanical green, honest 07:00 first-bake board, counter-style menu, zero fake illustrations."
     },
@@ -70,32 +54,21 @@
     "title": "Pulseboard — Agency Billing Dashboard",
     "mode": "app",
     "world": "Ledger",
-    "model": "opencode/hy4-flash-free",
+    "harness": "OpenCode",
+    "harnessSlug": "opencode",
+    "model": "hy4-flash-free",
+    "modelId": "opencode/hy4-flash-free",
     "before": {
       "html": "pulseboard/before/index.html",
       "png": "pulseboard/before.png",
-      "summary": {
-        "total": 7,
-        "floor": 5,
-        "reflex": 2
-      },
-      "rules": [
-        "clickable-div",
-        "focus-removed",
-        "reduced-motion",
-        "oops-error",
-        "tracked-caps-label"
-      ],
+      "summary": { "total": 7, "floor": 5, "reflex": 2 },
+      "rules": ["clickable-div", "focus-removed", "reduced-motion", "oops-error", "tracked-caps-label"],
       "note": "Tinted icon tiles + sparkline KPI cards + 5 Floor accessibility/motion hits (clickable-div, focus-removed, reduced-motion, oops-error)."
     },
     "after": {
       "html": "pulseboard/after/index.html",
       "png": "pulseboard/after.png",
-      "summary": {
-        "total": 0,
-        "floor": 0,
-        "reflex": 0
-      },
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
       "note": "Dealt Ledger app mode: opens directly on tabular invoice queue, quiet chrome, semantic status badges, full reversible controls, 0 hits."
     },
@@ -106,30 +79,21 @@
     "title": "VerveDB — Vector Database Docs",
     "mode": "docs",
     "world": "Blueprint",
-    "model": "opencode/hy4-flash-free",
+    "harness": "OpenCode",
+    "harnessSlug": "opencode",
+    "model": "hy4-flash-free",
+    "modelId": "opencode/hy4-flash-free",
     "before": {
       "html": "verve-docs/before/index.html",
       "png": "verve-docs/before.png",
-      "summary": {
-        "total": 3,
-        "floor": 3,
-        "reflex": 0
-      },
-      "rules": [
-        "focus-removed",
-        "placeholder-label",
-        "gradient-text"
-      ],
+      "summary": { "total": 3, "floor": 3, "reflex": 0 },
+      "rules": ["focus-removed", "placeholder-label", "gradient-text"],
       "note": "Gradient logo & hero, NEW/version pills, feature chips, 3 Floor hits (focus-removed, placeholder-label, gradient-text)."
     },
     "after": {
       "html": "verve-docs/after/index.html",
       "png": "verve-docs/after.png",
-      "summary": {
-        "total": 0,
-        "floor": 0,
-        "reflex": 0
-      },
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
       "note": "Dealt Blueprint docs mode: cool technical clarity, comfortable reading measure, real computed cosine scores, accessible search & TOC, 0 hits."
     },
@@ -140,28 +104,21 @@
     "title": "Solis Architecture — Zurich Studio Portfolio",
     "mode": "showcase",
     "world": "Swiss Grid",
-    "model": "opencode/hy4-flash-free",
+    "harness": "OpenCode",
+    "harnessSlug": "opencode",
+    "model": "hy4-flash-free",
+    "modelId": "opencode/hy4-flash-free",
     "before": {
       "html": "solis-studio/before/index.html",
       "png": "solis-studio/before.png",
-      "summary": {
-        "total": 1,
-        "floor": 0,
-        "reflex": 1
-      },
-      "rules": [
-        "tracked-caps-label"
-      ],
+      "summary": { "total": 1, "floor": 0, "reflex": 1 },
+      "rules": ["tracked-caps-label"],
       "note": "Cream + clay editorial default, serif italics, drawn SVG mountains/buildings, hidden-at-rest scroll reveals, tracked-caps labels."
     },
     "after": {
       "html": "solis-studio/after/index.html",
       "png": "solis-studio/after.png",
-      "summary": {
-        "total": 0,
-        "floor": 0,
-        "reflex": 0
-      },
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
       "note": "Dealt Swiss Grid showcase mode: asymmetric structural layout, honest material-study plates, single signal-red accent, verified contrast, 0 hits."
     },
@@ -172,29 +129,174 @@
     "title": "Tempo FM — Berlin Internet Radio",
     "mode": "marketing",
     "world": "Midnight Signal",
-    "model": "opencode/hy4-flash-free",
+    "harness": "OpenCode",
+    "harnessSlug": "opencode",
+    "model": "hy4-flash-free",
+    "modelId": "opencode/hy4-flash-free",
     "before": {
       "html": "tempo-fm/before/index.html",
       "png": "tempo-fm/before.png",
-      "summary": {
-        "total": 0,
-        "floor": 0,
-        "reflex": 0
-      },
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
       "note": "Scrolling ticker marquee, animated orbital core, ambient canvas waves, film-grain overlay, unwired membership confirmation toast."
     },
     "after": {
       "html": "tempo-fm/after/index.html",
       "png": "tempo-fm/after.png",
-      "summary": {
-        "total": 0,
-        "floor": 0,
-        "reflex": 0
-      },
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
       "note": "Dealt Midnight Signal world: deep ink-navy canvas, warm amber controls, working two-channel player above fold, honest stream-URL note."
     },
     "comparisonPng": "tempo-fm/comparison.png"
+  },
+  {
+    "slug": "folio-press",
+    "title": "Folio Press — Typography & Bookmaking Handbook",
+    "mode": "docs",
+    "world": "Paper & Ink",
+    "harness": "Antigravity",
+    "harnessSlug": "antigravity",
+    "model": "Gemini 4 Hydrogen (Medium)",
+    "modelId": "gemini-4-hydrogen-medium",
+    "before": {
+      "html": "folio-press/before/index.html",
+      "png": "folio-press/before.png",
+      "summary": { "total": 4, "floor": 3, "reflex": 1 },
+      "rules": ["transition-all", "glow-shadow"],
+      "note": "Red-accented boxed sidebar + floating specimen card with glow shadow, pill filter clutter, and wildcard CSS transitions across interactive elements."
+    },
+    "after": {
+      "html": "folio-press/after/index.html",
+      "png": "folio-press/after.png",
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
+      "rules": [],
+      "note": "Dealt Paper & Ink world: warm book paper, Source Serif 4 editorial measure (66ch), clean marginalia, keyboard / chapter filter, and A-/A+ reading controls."
+    },
+    "comparisonPng": "folio-press/comparison.png"
+  },
+  {
+    "slug": "cadence-app",
+    "title": "Cadence — Runner PT & Mobility Tracker",
+    "mode": "app",
+    "world": "Soft Clay",
+    "harness": "Antigravity",
+    "harnessSlug": "antigravity",
+    "model": "Gemini 4 Hydrogen (Medium)",
+    "modelId": "gemini-4-hydrogen-medium",
+    "before": {
+      "html": "cadence-app/before/index.html",
+      "png": "cadence-app/before.png",
+      "summary": { "total": 11, "floor": 11, "reflex": 0 },
+      "rules": ["placeholder-label", "transition-all", "emoji-icon"],
+      "note": "Nested white boxes, fire emoji streak pill, placeholder-only timer inputs, and 11 Floor hits across accessibility labels, emoji UI icons, and transition-all."
+    },
+    "after": {
+      "html": "cadence-app/after/index.html",
+      "png": "cadence-app/after.png",
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
+      "rules": [],
+      "note": "Dealt Soft Clay app mode: opens directly on today's PT session checklist with warm coral focus, tactile hold timer, 0-10 pain check-in, and Training/Rest day switch."
+    },
+    "comparisonPng": "cadence-app/comparison.png"
+  },
+  {
+    "slug": "signal-conf",
+    "title": "Signal 2026 — Systems & Compiler Conference",
+    "mode": "marketing",
+    "world": "Broadside",
+    "harness": "Antigravity",
+    "harnessSlug": "antigravity",
+    "model": "Gemini 4 Hydrogen (Medium)",
+    "modelId": "gemini-4-hydrogen-medium",
+    "before": {
+      "html": "signal-conf/before/index.html",
+      "png": "signal-conf/before.png",
+      "summary": { "total": 2, "floor": 2, "reflex": 0 },
+      "rules": ["transition-all"],
+      "note": "Generic dark orange-accented developer landing page with a dot-prefixed eyebrow pill, synthetic terminal-like track box, and wildcard transition-all."
+    },
+    "after": {
+      "html": "signal-conf/after/index.html",
+      "png": "signal-conf/after.png",
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
+      "rules": [],
+      "note": "Dealt Broadside world: poster-scale Syne headline on warm newsprint paper, single cobalt CTA, crisp date/venue ledger, day/track schedule, and native pass dialog."
+    },
+    "comparisonPng": "signal-conf/comparison.png"
+  },
+  {
+    "slug": "railtime",
+    "title": "Railtime — Commuter Departures & Fare Pass",
+    "mode": "app",
+    "world": "Native Clean",
+    "harness": "Antigravity",
+    "harnessSlug": "antigravity",
+    "model": "Gemini 4 Hydrogen (Medium)",
+    "modelId": "gemini-4-hydrogen-medium",
+    "before": {
+      "html": "railtime/before/index.html",
+      "png": "railtime/before.png",
+      "summary": { "total": 4, "floor": 3, "reflex": 1 },
+      "rules": ["focus-removed", "transition-all", "reduced-motion", "tracked-caps-label"],
+      "note": "Heavy dark top bar + decorative pulsing live dot + gradient fare card + 4 hits including removed focus rings and missing prefers-reduced-motion fallback."
+    },
+    "after": {
+      "html": "railtime/after/index.html",
+      "png": "railtime/after.png",
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
+      "rules": [],
+      "note": "Dealt Native Clean app mode: calm platform-native chrome, honest Sample timetable badge, expandable platform alerts above tabular departures, and scannable pass dialog."
+    },
+    "comparisonPng": "railtime/comparison.png"
+  },
+  {
+    "slug": "quartz-docs",
+    "title": "Quartz — Static Site & Markdown CLI Docs",
+    "mode": "docs",
+    "world": "Graphite Studio",
+    "harness": "Antigravity",
+    "harnessSlug": "antigravity",
+    "model": "Gemini 4 Hydrogen (Medium)",
+    "modelId": "gemini-4-hydrogen-medium",
+    "before": {
+      "html": "quartz-docs/before/index.html",
+      "png": "quartz-docs/before.png",
+      "summary": { "total": 5, "floor": 4, "reflex": 1 },
+      "rules": ["focus-removed", "placeholder-label", "transition-all", "reduced-motion", "glass-everywhere"],
+      "note": "Purple-tinted gradient hero box, purple primary button, 3-column mini-feature strip inside docs, glassmorphism blur, removed focus rings, and unlabeled search."
+    },
+    "after": {
+      "html": "quartz-docs/after/index.html",
+      "png": "quartz-docs/after.png",
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
+      "rules": [],
+      "note": "Dealt Graphite Studio docs mode: focused dark neutral reading chrome, emerald active navigation & install tabs, copyable commands, schema table, and / search."
+    },
+    "comparisonPng": "quartz-docs/comparison.png"
+  },
+  {
+    "slug": "kiln-ceramics",
+    "title": "Kiln & Clay — Kyoto Stoneware Studio",
+    "mode": "showcase",
+    "world": "Sunlit Market",
+    "harness": "Antigravity",
+    "harnessSlug": "antigravity",
+    "model": "Gemini 4 Hydrogen (Medium)",
+    "modelId": "gemini-4-hydrogen-medium",
+    "before": {
+      "html": "kiln-ceramics/before/index.html",
+      "png": "kiln-ceramics/before.png",
+      "summary": { "total": 3, "floor": 3, "reflex": 0 },
+      "rules": ["transition-all"],
+      "note": "Classic tasteful-AI craft template: cream paper, dot-prefixed tracked-caps eyebrow, hand-drawn SVG vase clip-art, and wildcard transition-all rules."
+    },
+    "after": {
+      "html": "kiln-ceramics/after/index.html",
+      "png": "kiln-ceramics/after.png",
+      "summary": { "total": 0, "floor": 0, "reflex": 0 },
+      "rules": [],
+      "note": "Dealt Sunlit Market showcase mode: warm natural stone, botanical green CTA, interactive Batch 14 mineral glaze test plates (zero fake SVG art), mm specs, and offline-honest inquiry form."
+    },
+    "comparisonPng": "kiln-ceramics/comparison.png"
   }
 ]
