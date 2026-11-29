@@ -412,7 +412,7 @@ export const RULES = [
     fix: "State what failed in plain product words and give a concrete next step (e.g., Retry).",
     detect: ({ lines }) => {
       const hits = [];
-      const re = /\b(?:oops!?|something went wrong|an unexpected error occurred)\b/i;
+      const re = /(?<![a-z0-9-])oops(?![a-z0-9-])|\bsomething went wrong\b|\ban unexpected error occurred\b/i;
       lines.forEach((line, idx) => {
         if (re.test(line)) hits.push({ line: idx + 1, snippet: line.trim() });
       });

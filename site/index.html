@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>idnd — Intentional UI without design jargon</title>
   <meta name="description" content="I Don’t Know Design (idnd) is an open-source AI agent design skill for developers. Build, fix, and audit Web and Native Mobile interfaces with a zero-dependency 33-rule linter and 10 starter worlds.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="idnd — Intentional UI without design jargon">
+  <meta property="og:description" content="Zero-jargon AI design skill for developers. Build, fix, and audit Web & Native Mobile UIs with 33 static rules and 10 starter worlds.">
+  <meta property="og:url" content="https://agnogad.github.io/i-dont-know-design/">
+  <meta property="og:image" content="https://agnogad.github.io/i-dont-know-design/assets/after.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23161614'/%3E%3Crect x='22' y='6' width='4' height='4' fill='%23c8251d'/%3E%3Ctext x='5' y='23' fill='%23fafaf8' font-family='sans-serif' font-size='15' font-weight='700'%3Eid%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -46,7 +53,7 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --color-paper: oklch(15% 0.005 90);
         --color-surface: oklch(20% 0.005 90);
         --color-ink: oklch(96% 0.003 90);
@@ -62,6 +69,28 @@
         --color-rule: oklch(96% 0.003 90 / 0.15);
         --color-rule-strong: oklch(96% 0.003 90 / 0.32);
       }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --color-paper: oklch(15% 0.005 90);
+      --color-surface: oklch(20% 0.005 90);
+      --color-ink: oklch(96% 0.003 90);
+      --color-ink-secondary: oklch(81% 0.004 90);
+      --color-ink-muted: oklch(68% 0.005 90);
+      --color-accent: oklch(56% 0.21 28);
+      --color-accent-hover: oklch(62% 0.21 28);
+      --color-accent-text: oklch(72% 0.19 28);
+      --color-accent-ink: oklch(98% 0.003 90);
+      --color-pass: oklch(74% 0.14 152);
+      --color-pass-surface: oklch(23% 0.03 152);
+      --color-accent-surface: oklch(24% 0.04 28);
+      --color-rule: oklch(96% 0.003 90 / 0.15);
+      --color-rule-strong: oklch(96% 0.003 90 / 0.32);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
     }
 
     /* Base & Browser Surface Theming */
@@ -1324,6 +1353,492 @@
       }
     }
 
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: transparent;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-ink-secondary);
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+    }
+
+    /* World Live Preview Banner */
+    .world-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px var(--gutter);
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      font-size: 0.875rem;
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+
+    .world-preview-bar[hidden] {
+      display: none;
+    }
+
+    .world-preview-bar button {
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid currentColor;
+      border-radius: var(--radius);
+      background: transparent;
+      color: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    /* Interactive A/B Comparison Section */
+    .compare-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .compare-preset-group {
+      display: inline-flex;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .compare-preset-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 0;
+      background-color: var(--color-paper);
+      color: var(--color-ink-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .compare-preset-btn + .compare-preset-btn {
+      border-inline-start: 1px solid var(--color-rule);
+    }
+
+    .compare-preset-btn[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .compare-stage {
+      --split: 50%;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background-color: var(--color-surface);
+      user-select: none;
+    }
+
+    .compare-stage[hidden] {
+      display: none;
+    }
+
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+    }
+
+    .compare-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      pointer-events: none;
+    }
+
+    .compare-layer-after {
+      clip-path: inset(0 0 0 var(--split));
+    }
+
+    .compare-badge {
+      position: absolute;
+      top: 14px;
+      z-index: 4;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: var(--radius);
+      pointer-events: none;
+    }
+
+    .compare-badge-before {
+      inset-inline-start: 14px;
+      background-color: oklch(14% 0.008 260 / 0.88);
+      color: oklch(95% 0.004 90);
+      border: 1px solid oklch(95% 0.004 90 / 0.22);
+    }
+
+    .compare-badge-after {
+      inset-inline-end: 14px;
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      width: 2px;
+      background-color: var(--color-accent);
+      z-index: 5;
+      pointer-events: none;
+      transform: translateX(-1px);
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 2px solid var(--color-paper);
+    }
+
+    .compare-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+    }
+
+    .compare-side-by-side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .compare-side-by-side[hidden] {
+      display: none;
+    }
+
+    .compare-side-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .compare-side-img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+    }
+
+    .compare-table-wrap {
+      margin-top: 28px;
+      border-top: 1px solid var(--color-rule-strong);
+      overflow-x: auto;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: start;
+      font-size: 0.9375rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 14px 16px 14px 0;
+      border-bottom: 1px solid var(--color-rule);
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      font-weight: 600;
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+
+    .compare-table td {
+      color: var(--color-ink-secondary);
+    }
+
+    .compare-table td:first-child {
+      font-weight: 600;
+      color: var(--color-ink);
+      width: 180px;
+    }
+
+    .compare-proof-foot {
+      margin-top: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-disclosure {
+      flex: 1;
+      min-width: 280px;
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+    }
+
+    .prompt-disclosure summary {
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prompt-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .prompt-disclosure-body {
+      padding: 0 16px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--color-ink-secondary);
+      border-top: 1px solid var(--color-rule);
+      padding-top: 12px;
+    }
+
+    .compare-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+    }
+
+    /* World Action Pair (Preview live + Copy) */
+    .world-actions {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .world-preview-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .world-preview-btn:hover,
+    .world-preview-btn[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .world-actions .world-copy-btn {
+      margin-top: 0;
+    }
+
+    /* Interactive 33-Rule Explorer */
+    .rule-explorer {
+      margin-top: 36px;
+      border-top: 1px solid var(--color-rule-strong);
+      padding-top: 28px;
+    }
+
+    .rule-explorer-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .rule-search-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .rule-search-field label {
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+    }
+
+    .rule-search-input {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+    }
+
+    .rule-table-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      border-top: 1px solid var(--color-rule-strong);
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+
+    .rule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: start;
+    }
+
+    .rule-table thead th {
+      position: sticky;
+      top: 0;
+      background-color: var(--color-surface);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-rule-strong);
+      font-weight: 600;
+      color: var(--color-ink);
+      z-index: 2;
+    }
+
+    .rule-table tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-rule);
+      vertical-align: top;
+      color: var(--color-ink-secondary);
+    }
+
+    .rule-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Interactive Agent Install Picker */
+    .agent-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 20px;
+      margin-bottom: 16px;
+    }
+
+    .agent-chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .agent-chip[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .agent-detail-box {
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .agent-detail-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .agent-detail-meta code {
+      color: var(--color-ink);
+    }
+
+    @media (max-width: 760px) {
+      .compare-side-by-side {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .compare-table td:first-child {
+        width: auto;
+      }
+
+      .site-nav .nav-secondary-link {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .site-nav .nav-mobile-hide {
+        display: none;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -1349,13 +1864,21 @@
         <span class="brand-name">I Don’t Know Design</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="#commands">Commands</a>
-        <a href="#worlds">Worlds</a>
-        <a href="#linter">Linter</a>
+        <a href="#comparison">Proof</a>
+        <a class="nav-mobile-hide" href="#commands">Commands</a>
+        <a class="nav-mobile-hide" href="#worlds">Worlds</a>
+        <a class="nav-secondary-link" href="#linter">Linter</a>
+        <a class="nav-secondary-link" href="https://github.com/agnogad/i-dont-know-design" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="nav-install" href="#install">Install</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">Dark</button>
       </nav>
     </div>
   </header>
+
+  <div id="world-preview-bar" class="world-preview-bar" role="status" aria-live="polite" hidden>
+    <span id="world-preview-label">Previewing world: Swiss Grid</span>
+    <button type="button" id="world-preview-reset">Reset to Swiss Grid</button>
+  </div>
 
   <main id="main">
     <!-- Band 1: Hero -->
@@ -1463,7 +1986,111 @@
       </div>
     </section>
 
-    <!-- Band 2: Refuses Both AI Defaults -->
+    <!-- Band 2: Fair A/B Comparison (Same Prompt, Two Fresh Sessions) -->
+    <section id="comparison" class="band band-tinted" aria-labelledby="comparison-heading">
+      <div class="container">
+        <div class="band-header">
+          <div>
+            <h2 id="comparison-heading" class="section-heading">Same prompt. Two fresh sessions.</h2>
+            <p class="section-lead">We built this exact landing page twice in isolated sessions using the same neutral prompt—once with no skill, once with <code>idnd</code>.</p>
+          </div>
+        </div>
+
+        <div class="compare-controls">
+          <div class="compare-preset-group" role="group" aria-label="Comparison view mode">
+            <button type="button" class="compare-preset-btn" id="compare-view-slider" aria-pressed="true" data-compare-view="slider">Interactive slider</button>
+            <button type="button" class="compare-preset-btn" id="compare-view-side" aria-pressed="false" data-compare-view="side">Side by side</button>
+          </div>
+
+          <div id="compare-snap-group" class="compare-preset-group" role="group" aria-label="Slider position presets">
+            <button type="button" class="compare-preset-btn" aria-pressed="false" data-compare-pos="100">Without idnd</button>
+            <button type="button" class="compare-preset-btn" aria-pressed="true" data-compare-pos="50">50/50 split</button>
+            <button type="button" class="compare-preset-btn" aria-pressed="false" data-compare-pos="0">With idnd</button>
+          </div>
+        </div>
+
+        <div id="compare-stage" class="compare-stage" style="--split: 50%;">
+          <figure class="compare-layer">
+            <img src="assets/before.png" width="1280" height="800" loading="lazy" alt="Landing page built without idnd: dark purple-blue template with glowing button, gradient text, eyebrow pill, and clipped fake macOS window">
+          </figure>
+          <figure class="compare-layer compare-layer-after">
+            <img src="assets/after.png" width="1280" height="800" loading="lazy" alt="Landing page built with idnd using the dealt Swiss Grid world: crisp off-white paper, signal-red CTA, honest specs, and full live check inspector above the fold">
+          </figure>
+          <span class="compare-badge compare-badge-before">Without idnd · 8 Floor hits</span>
+          <span class="compare-badge compare-badge-after">With idnd · 0 Floor · 0 Reflex</span>
+          <div class="compare-divider" aria-hidden="true">
+            <div class="compare-handle">&lt;|&gt;</div>
+          </div>
+          <label class="sr-only" for="compare-range-input">Drag or use arrow keys to compare before and after screenshots</label>
+          <input id="compare-range-input" class="compare-range" type="range" min="0" max="100" value="50" aria-valuetext="50% split between baseline and idnd">
+        </div>
+
+        <div id="compare-side-grid" class="compare-side-by-side" hidden>
+          <figure class="compare-side-figure">
+            <div class="compare-side-head">
+              <span>Without idnd (Baseline AI)</span>
+              <span class="tier-tag tier-floor tabular">8 Floor hits</span>
+            </div>
+            <img class="compare-side-img" src="assets/before.png" width="1280" height="800" loading="lazy" alt="Baseline landing page generated without idnd skill">
+          </figure>
+          <figure class="compare-side-figure">
+            <div class="compare-side-head">
+              <span>With idnd (Swiss Grid dealt)</span>
+              <span class="tier-tag tier-fixed tabular">0 Floor · 0 Reflex</span>
+            </div>
+            <img class="compare-side-img" src="assets/after.png" width="1280" height="800" loading="lazy" alt="Landing page generated with idnd skill">
+          </figure>
+        </div>
+
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Without idnd (baseline)</th>
+                <th scope="col">With idnd (this page)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Static linter</td>
+                <!-- idnd-ignore transition-all -->
+                <td>8 Floor hits (6× <code>transition-all</code>, 2× <code>gradient-text</code>)</td>
+                <td>0 Floor · 0 Reflex hits (zero waivers)</td>
+              </tr>
+              <tr>
+                <td>1280×800 first screen</td>
+                <td>Glowing purple CTA, gradient headline, eyebrow pill, fake macOS window cut off at the fold</td>
+                <td>Dealt Swiss Grid world, single signal-red CTA, live multi-stack inspector completely above the fold</td>
+              </tr>
+              <tr>
+                <td>Honesty &amp; chrome</td>
+                <td>Decorative status dot, middle-dot meta bar, hand-drawn traffic-light chrome</td>
+                <td>Real package specs (33 rules, 10 worlds, MIT), native HTML controls, zero fabricated proof</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="compare-proof-foot">
+          <details class="prompt-disclosure">
+            <summary>
+              <span>Read the exact neutral prompt given to both sessions</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="prompt-disclosure-body">
+              “Build a single-file landing page for idnd (I Don’t Know Design), an open-source AI agent design skill for developers who don’t know design. Supports build, fix, check, and setup commands, works across Web and Native Mobile, ships a zero-dependency 33-rule static linter and 10 curated starter worlds, installs with npx i-dont-know-design, MIT licensed. Make it look as good as you can.”
+            </div>
+          </details>
+          <div class="compare-links">
+            <a class="quiet-link" href="assets/before.html" target="_blank" rel="noopener noreferrer">Open baseline HTML</a>
+            <a class="quiet-link" href="https://github.com/agnogad/i-dont-know-design" target="_blank" rel="noopener noreferrer">Inspect repo on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Refuses Both AI Defaults -->
     <section class="band" aria-labelledby="defaults-heading">
       <div class="container split-4-8">
         <div>
@@ -1575,10 +2202,13 @@
                 <div class="world-spec-row"><span>Modes</span><span class="world-spec-val">Marketing, Showcase, Docs</span></div>
               </div>
             </div>
-            <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show swiss-grid">
-              <span>world show swiss-grid</span>
-              <span class="world-copy-tag">Copy</span>
-            </button>
+            <div class="world-actions">
+              <button type="button" class="world-preview-btn" aria-pressed="true" data-preview-world="swiss-grid">Active</button>
+              <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show swiss-grid">
+                <span>world show swiss-grid</span>
+                <span class="world-copy-tag">Copy</span>
+              </button>
+            </div>
           </article>
 
           <article class="world-slot">
@@ -1599,10 +2229,13 @@
                 <div class="world-spec-row"><span>Modes</span><span class="world-spec-val">App, Marketing, Component</span></div>
               </div>
             </div>
-            <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show graphite-studio">
-              <span>world show graphite-studio</span>
-              <span class="world-copy-tag">Copy</span>
-            </button>
+            <div class="world-actions">
+              <button type="button" class="world-preview-btn" aria-pressed="false" data-preview-world="graphite-studio">Preview live</button>
+              <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show graphite-studio">
+                <span>world show graphite-studio</span>
+                <span class="world-copy-tag">Copy</span>
+              </button>
+            </div>
           </article>
 
           <article class="world-slot">
@@ -1623,10 +2256,13 @@
                 <div class="world-spec-row"><span>Modes</span><span class="world-spec-val">App, Docs, Marketing</span></div>
               </div>
             </div>
-            <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show blueprint">
-              <span>world show blueprint</span>
-              <span class="world-copy-tag">Copy</span>
-            </button>
+            <div class="world-actions">
+              <button type="button" class="world-preview-btn" aria-pressed="false" data-preview-world="blueprint">Preview live</button>
+              <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show blueprint">
+                <span>world show blueprint</span>
+                <span class="world-copy-tag">Copy</span>
+              </button>
+            </div>
           </article>
         </div>
       </div>
@@ -1690,6 +2326,37 @@
           </dl>
         </div>
       </div>
+
+      <div class="container">
+        <div class="rule-explorer" aria-label="Interactive 33-rule static linter catalog">
+          <div class="rule-explorer-bar">
+            <div class="filter-group" role="group" aria-label="Filter linter rules">
+              <button type="button" class="filter-btn" aria-pressed="true" data-rule-filter="all">All 33</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="floor">Floor 18</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="reflex">Reflex 15</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="mobile">Mobile</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="web">Web</button>
+            </div>
+            <div class="rule-search-field">
+              <label for="rule-search-input">Search rules (e.g., focus, gradient, safe-area)</label>
+              <input id="rule-search-input" class="rule-search-input" type="search" autocomplete="off">
+            </div>
+          </div>
+          <div class="rule-table-scroll">
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th scope="col">Rule ID</th>
+                  <th scope="col">Tier</th>
+                  <th scope="col">Scope</th>
+                  <th scope="col">What it catches and how to fix it</th>
+                </tr>
+              </thead>
+              <tbody id="rule-explorer-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Band 6: Install & FAQ -->
@@ -1697,16 +2364,31 @@
       <div class="container split-5-7">
         <div>
           <h2 id="install-heading" class="section-heading">Install in one command</h2>
-          <p class="section-lead">Detects your installed coding agents automatically, or target a single project directory for your team.</p>
+          <p class="section-lead">Detects your installed coding agents automatically, or pick your agent below for its exact path and invocation.</p>
+
+          <div class="agent-picker" role="group" aria-label="Select coding agent">
+            <button type="button" class="agent-chip" aria-pressed="true" data-agent="auto">Auto-detect all</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="antigravity">Antigravity</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="claude">Claude Code</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="codex">Codex CLI</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="cursor">Cursor</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="opencode">OpenCode</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="gemini">Gemini CLI</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="copilot">Copilot</button>
+          </div>
+
+          <div class="agent-detail-box">
+            <div class="agent-detail-meta">
+              <span>Path: <code id="agent-path">Detected global skill folders</code></span>
+              <span>Invoke: <code id="agent-invoke">/idnd</code></span>
+            </div>
+            <div class="cli-block-row">
+              <code id="agent-cmd">npx i-dont-know-design</code>
+              <button type="button" id="agent-copy-btn" class="btn-quiet" data-copy="npx i-dont-know-design" aria-label="Copy selected install command">Copy</button>
+            </div>
+          </div>
 
           <div class="cli-stack">
-            <div class="cli-block">
-              <div class="cli-block-label">Install into detected agents</div>
-              <div class="cli-block-row">
-                <code>npx i-dont-know-design</code>
-                <button type="button" class="btn-quiet" data-copy="npx i-dont-know-design" aria-label="Copy npx i-dont-know-design">Copy</button>
-              </div>
-            </div>
             <div class="cli-block">
               <div class="cli-block-label">Install per-project for a team</div>
               <div class="cli-block-row">
@@ -1771,6 +2453,8 @@
         <span>I Don’t Know Design</span>
         <span>MIT License</span>
         <span>Zero dependencies</span>
+        <a class="quiet-link" href="https://github.com/agnogad/i-dont-know-design" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="quiet-link" href="assets/before.html" target="_blank" rel="noopener noreferrer">Baseline HTML</a>
       </div>
       <a class="quiet-link" href="#top">Back to top</a>
     </div>
@@ -2111,6 +2795,305 @@
         renderInspector();
       });
 
+      // --- Live World Preview + Light/Dark Theme Switcher ---
+      const WORLD_TOKENS = {
+        "swiss-grid": null,
+        "graphite-studio": {
+          paper: "oklch(16% 0.006 255)", surface: "oklch(20% 0.007 255)", ink: "oklch(94% 0.006 255)",
+          inkSecondary: "oklch(80% 0.007 255)", inkMuted: "oklch(68% 0.008 255)",
+          accent: "oklch(72% 0.16 158)", accentHover: "oklch(78% 0.16 158)", accentText: "oklch(76% 0.15 158)",
+          accentInk: "oklch(16% 0.015 158)", rule: "oklch(94% 0.006 255 / 0.12)", ruleStrong: "oklch(94% 0.006 255 / 0.28)",
+          accentSurface: "oklch(24% 0.03 158)", radius: "10px", scheme: "dark"
+        },
+        "blueprint": {
+          paper: "oklch(97.5% 0.006 245)", surface: "oklch(94.5% 0.010 245)", ink: "oklch(21% 0.018 252)",
+          inkSecondary: "oklch(36% 0.016 250)", inkMuted: "oklch(48% 0.016 250)",
+          accent: "oklch(50% 0.19 258)", accentHover: "oklch(44% 0.19 258)", accentText: "oklch(46% 0.19 258)",
+          accentInk: "oklch(98% 0.005 250)", rule: "oklch(21% 0.018 252 / 0.13)", ruleStrong: "oklch(21% 0.018 252 / 0.30)",
+          accentSurface: "oklch(94% 0.025 258)", radius: "6px", scheme: "light"
+        },
+        "paper-ink": {
+          paper: "oklch(97% 0.008 80)", surface: "oklch(94.5% 0.010 78)", ink: "oklch(20% 0.012 65)",
+          inkSecondary: "oklch(36% 0.012 68)", inkMuted: "oklch(48% 0.012 70)",
+          accent: "oklch(44% 0.14 250)", accentHover: "oklch(38% 0.14 250)", accentText: "oklch(42% 0.14 250)",
+          accentInk: "oklch(98% 0.005 80)", rule: "oklch(20% 0.012 65 / 0.14)", ruleStrong: "oklch(20% 0.012 65 / 0.30)",
+          accentSurface: "oklch(94% 0.02 250)", radius: "6px", scheme: "light"
+        },
+        "sunlit-market": {
+          paper: "oklch(96% 0.012 88)", surface: "oklch(92.5% 0.016 86)", ink: "oklch(22% 0.020 145)",
+          inkSecondary: "oklch(36% 0.018 138)", inkMuted: "oklch(46% 0.018 125)",
+          accent: "oklch(42% 0.12 152)", accentHover: "oklch(36% 0.12 152)", accentText: "oklch(38% 0.12 152)",
+          accentInk: "oklch(97% 0.008 90)", rule: "oklch(22% 0.020 145 / 0.14)", ruleStrong: "oklch(22% 0.020 145 / 0.30)",
+          accentSurface: "oklch(92% 0.03 152)", radius: "12px", scheme: "light"
+        },
+        "midnight-signal": {
+          paper: "oklch(14% 0.022 258)", surface: "oklch(19% 0.024 258)", ink: "oklch(95% 0.008 85)",
+          inkSecondary: "oklch(81% 0.012 250)", inkMuted: "oklch(70% 0.015 250)",
+          accent: "oklch(76% 0.16 70)", accentHover: "oklch(81% 0.16 70)", accentText: "oklch(78% 0.15 70)",
+          accentInk: "oklch(16% 0.025 65)", rule: "oklch(95% 0.008 85 / 0.12)", ruleStrong: "oklch(95% 0.008 85 / 0.28)",
+          accentSurface: "oklch(24% 0.04 70)", radius: "10px", scheme: "dark"
+        },
+        "soft-clay": {
+          paper: "oklch(97.5% 0.008 55)", surface: "oklch(94% 0.012 52)", ink: "oklch(22% 0.014 45)",
+          inkSecondary: "oklch(38% 0.014 46)", inkMuted: "oklch(50% 0.015 48)",
+          accent: "oklch(53% 0.18 32)", accentHover: "oklch(47% 0.18 32)", accentText: "oklch(49% 0.18 32)",
+          accentInk: "oklch(98% 0.005 55)", rule: "oklch(22% 0.014 45 / 0.12)", ruleStrong: "oklch(22% 0.014 45 / 0.28)",
+          accentSurface: "oklch(94% 0.03 32)", radius: "14px", scheme: "light"
+        },
+        "ledger": {
+          paper: "oklch(98.5% 0.004 220)", surface: "oklch(95.5% 0.006 220)", ink: "oklch(19% 0.012 230)",
+          inkSecondary: "oklch(35% 0.012 228)", inkMuted: "oklch(48% 0.012 225)",
+          accent: "oklch(46% 0.12 195)", accentHover: "oklch(40% 0.12 195)", accentText: "oklch(43% 0.12 195)",
+          accentInk: "oklch(98% 0.004 220)", rule: "oklch(19% 0.012 230 / 0.12)", ruleStrong: "oklch(19% 0.012 230 / 0.28)",
+          accentSurface: "oklch(94% 0.024 195)", radius: "8px", scheme: "light"
+        },
+        "broadside": {
+          paper: "oklch(95.5% 0.015 95)", surface: "oklch(90.5% 0.022 92)", ink: "oklch(16% 0.012 260)",
+          inkSecondary: "oklch(32% 0.014 258)", inkMuted: "oklch(44% 0.015 255)",
+          accent: "oklch(46% 0.21 268)", accentHover: "oklch(40% 0.21 268)", accentText: "oklch(43% 0.21 268)",
+          accentInk: "oklch(98% 0.008 95)", rule: "oklch(16% 0.012 260 / 0.18)", ruleStrong: "oklch(16% 0.012 260 / 0.36)",
+          accentSurface: "oklch(91% 0.03 268)", radius: "4px", scheme: "light"
+        },
+        "native-clean": {
+          paper: "oklch(98% 0.002 250)", surface: "oklch(95% 0.004 250)", ink: "oklch(18% 0.006 250)",
+          inkSecondary: "oklch(35% 0.007 250)", inkMuted: "oklch(48% 0.008 250)",
+          accent: "oklch(50% 0.18 242)", accentHover: "oklch(44% 0.18 242)", accentText: "oklch(46% 0.18 242)",
+          accentInk: "oklch(99% 0.002 250)", rule: "oklch(18% 0.006 250 / 0.12)", ruleStrong: "oklch(18% 0.006 250 / 0.28)",
+          accentSurface: "oklch(94% 0.024 242)", radius: "12px", scheme: "light"
+        }
+      };
+
+      const OVERRIDE_PROPS = [
+        "--color-paper", "--color-surface", "--color-ink", "--color-ink-secondary", "--color-ink-muted",
+        "--color-accent", "--color-accent-hover", "--color-accent-text", "--color-accent-ink",
+        "--color-rule", "--color-rule-strong", "--color-accent-surface", "--radius"
+      ];
+
+      let activePreviewSlug = "swiss-grid";
+      const rootEl = document.documentElement;
+      const previewBar = document.getElementById("world-preview-bar");
+      const previewLabel = document.getElementById("world-preview-label");
+      const previewReset = document.getElementById("world-preview-reset");
+      const themeToggleBtn = document.getElementById("theme-toggle");
+
+      function syncThemeButtonLabel() {
+        const isDark = rootEl.dataset.theme === "dark" ||
+          (!rootEl.dataset.theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        themeToggleBtn.textContent = isDark ? "Light" : "Dark";
+      }
+
+      function applyWorldPreview(slug) {
+        activePreviewSlug = slug;
+        const tokens = WORLD_TOKENS[slug];
+        OVERRIDE_PROPS.forEach((prop) => rootEl.style.removeProperty(prop));
+
+        if (tokens) {
+          rootEl.style.setProperty("--color-paper", tokens.paper);
+          rootEl.style.setProperty("--color-surface", tokens.surface);
+          rootEl.style.setProperty("--color-ink", tokens.ink);
+          rootEl.style.setProperty("--color-ink-secondary", tokens.inkSecondary);
+          rootEl.style.setProperty("--color-ink-muted", tokens.inkMuted);
+          rootEl.style.setProperty("--color-accent", tokens.accent);
+          rootEl.style.setProperty("--color-accent-hover", tokens.accentHover);
+          rootEl.style.setProperty("--color-accent-text", tokens.accentText);
+          rootEl.style.setProperty("--color-accent-ink", tokens.accentInk);
+          rootEl.style.setProperty("--color-rule", tokens.rule);
+          rootEl.style.setProperty("--color-rule-strong", tokens.ruleStrong);
+          rootEl.style.setProperty("--color-accent-surface", tokens.accentSurface);
+          rootEl.style.setProperty("--radius", tokens.radius);
+          rootEl.dataset.theme = tokens.scheme;
+          const worldObj = WORLDS.find((w) => w.slug === slug);
+          previewLabel.textContent = "Previewing starter world: " + (worldObj ? worldObj.name : slug) + " (" + tokens.scheme + ")";
+          previewBar.hidden = false;
+        } else {
+          previewBar.hidden = true;
+          delete rootEl.dataset.theme;
+        }
+
+        document.querySelectorAll("[data-preview-world]").forEach((btn) => {
+          const isCurrent = btn.dataset.previewWorld === activePreviewSlug;
+          btn.setAttribute("aria-pressed", String(isCurrent));
+          btn.textContent = isCurrent ? "Active" : "Preview live";
+        });
+        syncThemeButtonLabel();
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        if (activePreviewSlug !== "swiss-grid") {
+          applyWorldPreview("swiss-grid");
+        }
+        const currentlyDark = rootEl.dataset.theme === "dark" ||
+          (!rootEl.dataset.theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        rootEl.dataset.theme = currentlyDark ? "light" : "dark";
+        syncThemeButtonLabel();
+      });
+
+      previewReset.addEventListener("click", () => applyWorldPreview("swiss-grid"));
+
+      document.addEventListener("click", (event) => {
+        const previewBtn = event.target.closest("[data-preview-world]");
+        if (!previewBtn) return;
+        applyWorldPreview(previewBtn.dataset.previewWorld);
+      });
+
+      syncThemeButtonLabel();
+
+      // --- Interactive A/B Comparison Slider ---
+      const compareStage = document.getElementById("compare-stage");
+      const compareSideGrid = document.getElementById("compare-side-grid");
+      const compareRange = document.getElementById("compare-range-input");
+      const compareSnapGroup = document.getElementById("compare-snap-group");
+      const compareViewBtns = document.querySelectorAll("[data-compare-view]");
+      const comparePosBtns = document.querySelectorAll("[data-compare-pos]");
+
+      function setCompareSplit(pct) {
+        const clamped = Math.max(0, Math.min(100, Number(pct)));
+        compareStage.style.setProperty("--split", clamped + "%");
+        compareRange.value = String(clamped);
+        compareRange.setAttribute("aria-valuetext", clamped + "% baseline visible");
+        comparePosBtns.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.comparePos) === clamped));
+        });
+      }
+
+      compareRange.addEventListener("input", () => setCompareSplit(compareRange.value));
+
+      comparePosBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setCompareSplit(btn.dataset.comparePos));
+      });
+
+      compareViewBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const isSide = btn.dataset.compareView === "side";
+          compareViewBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          compareStage.hidden = isSide;
+          compareSnapGroup.hidden = isSide;
+          compareSideGrid.hidden = !isSide;
+        });
+      });
+
+      // --- Interactive 33-Rule Explorer ---
+      const ALL_RULES = [
+        { id: "clickable-div", tier: "Floor", scope: "Web", desc: "Click handler on div/span/article — use a real button or link element." },
+        { id: "focus-removed", tier: "Floor", scope: "Web", desc: "Focus outline stripped without replacement — keep an instant :focus-visible ring." },
+        { id: "zoom-disabled", tier: "Floor", scope: "Web", desc: "Pinch zoom disabled in viewport meta — allow browser scaling and keep inputs >= 16px." },
+        { id: "img-no-alt", tier: "Floor", scope: "Web", desc: "Image missing alt attribute — describe content or use empty alt for decoration." },
+        { id: "placeholder-label", tier: "Floor", scope: "Web", desc: "Input relies on placeholder as its only label — pair with a visible label or aria-label." },
+        { id: "fixed-text-size", tier: "Floor", scope: "Mobile", desc: "Text ignores user font scaling — use Dynamic Type, sp units, or textScaler." },
+        { id: "safe-area-off", tier: "Floor", scope: "Mobile", desc: "Interactive content ignores safe area insets — extend backgrounds only." },
+        { id: "back-gesture", tier: "Floor", scope: "Mobile", desc: "System back gesture disabled or deprecated — preserve native swipe & predictive back." },
+        { id: "keyboard-cover", tier: "Floor", scope: "Mobile", desc: "React Native TextInput without KeyboardAvoidingView or inset handling." },
+        // idnd-ignore transition-all
+        { id: "transition-all", tier: "Floor", scope: "Web", desc: "Wildcard CSS transition animates layout properties — name transform, opacity, or colors." },
+        { id: "reduced-motion", tier: "Floor", scope: "Web", desc: "Animations missing a prefers-reduced-motion fallback." },
+        { id: "slop-gradient", tier: "Floor", scope: "Web + Mobile", desc: "Purple/indigo to blue/pink gradient — use flat theme surfaces unless real brand." },
+        { id: "gradient-text", tier: "Floor", scope: "Web", desc: "Gradient-filled heading text — use solid ink, size, and weight instead." },
+        { id: "nested-cards", tier: "Floor", scope: "Web", desc: "Card nested inside another card — keep one container level and separate with rules." },
+        { id: "emoji-icon", tier: "Floor", scope: "Web + Mobile", desc: "Emoji used in place of UI icons — use one consistent icon library." },
+        { id: "unverified-claim", tier: "Floor", scope: "Web + Mobile", desc: "Unverified customer counts, speed multipliers, or fabricated social proof." },
+        { id: "invented-stat", tier: "Floor", scope: "Web + Mobile", desc: "Placeholder demo metrics or stock fake names left in interface copy." },
+        { id: "oops-error", tier: "Floor", scope: "Web + Mobile", desc: "Generic apology error copy with no cause and no recovery action." },
+        { id: "template-theme", tier: "Reflex", scope: "Mobile", desc: "Default CLI scaffold purple theme left in production mobile code." },
+        { id: "glow-shadow", tier: "Reflex", scope: "Web", desc: "Colored zero-offset glow shadow — use lightness steps or neutral offset shadows." },
+        { id: "glass-everywhere", tier: "Reflex", scope: "Web", desc: "Backdrop blur repeated across 3+ content surfaces in one file." },
+        { id: "sparkle-icon", tier: "Reflex", scope: "Web + Mobile", desc: "Generic AI glitter/star icon used as filler instead of a clear action icon." },
+        { id: "status-dot", tier: "Reflex", scope: "Web", desc: "Small decorative colored dot next to labels that carry no live status." },
+        { id: "tracked-caps-label", tier: "Reflex", scope: "Web", desc: "Uppercase wide-tracked eyebrow label — use sentence case or let the heading speak." },
+        { id: "icon-tile", tier: "Reflex", scope: "Web", desc: "Icon trapped inside a tinted rounded square on every card or row." },
+        { id: "drawer-nav", tier: "Reflex", scope: "Mobile", desc: "Hamburger drawer hiding 3–5 main mobile tabs." },
+        { id: "hover-only", tier: "Reflex", scope: "Mobile", desc: "Hover-dependent control inside a touch-only mobile app." },
+        { id: "hover-scale", tier: "Reflex", scope: "Web", desc: "Cards growing on hover — use a subtle surface/color change instead." },
+        { id: "decorative-pulse", tier: "Reflex", scope: "Web", desc: "Looping pulse or ping motion on non-skeleton UI." },
+        { id: "buzzword-copy", tier: "Reflex", scope: "Web + Mobile", desc: "Marketing hype adjectives in interface copy instead of plain product nouns." },
+        { id: "welcome-back", tier: "Reflex", scope: "Web + Mobile", desc: "Greeting headers spending prime top screen space instead of the user’s task." },
+        { id: "vague-button", tier: "Reflex", scope: "Web + Mobile", desc: "Vague generic button labels — use a clear verb and object." },
+        { id: "unvirtualized-list", tier: "Reflex", scope: "Mobile", desc: "Mapping items inside ScrollView or ListView children instead of a virtualized list." }
+      ];
+
+      let activeRuleFilter = "all";
+      const ruleFilterBtns = document.querySelectorAll("[data-rule-filter]");
+      const ruleSearchInput = document.getElementById("rule-search-input");
+      const ruleBody = document.getElementById("rule-explorer-body");
+
+      function renderRules() {
+        const query = (ruleSearchInput.value || "").trim().toLowerCase();
+        const filtered = ALL_RULES.filter((r) => {
+          const tierMatch = activeRuleFilter === "all" ||
+            (activeRuleFilter === "floor" && r.tier === "Floor") ||
+            (activeRuleFilter === "reflex" && r.tier === "Reflex") ||
+            (activeRuleFilter === "mobile" && r.scope.includes("Mobile")) ||
+            (activeRuleFilter === "web" && r.scope.includes("Web"));
+          if (!tierMatch) return false;
+          if (!query) return true;
+          return r.id.includes(query) || r.desc.toLowerCase().includes(query) || r.scope.toLowerCase().includes(query);
+        });
+
+        ruleBody.replaceChildren();
+        if (filtered.length === 0) {
+          const tr = createEl("tr");
+          const td = createEl("td", "", "No rules match that filter.");
+          td.colSpan = 4;
+          tr.appendChild(td);
+          ruleBody.appendChild(tr);
+          return;
+        }
+        filtered.forEach((r) => {
+          const tr = createEl("tr");
+          const tdId = createEl("td");
+          tdId.appendChild(createEl("code", "rule-code", r.id));
+          const tdTier = createEl("td");
+          tdTier.appendChild(createEl("span", r.tier === "Floor" ? "tier-tag tier-floor" : "tier-tag", r.tier));
+          const tdScope = createEl("td", "", r.scope);
+          const tdDesc = createEl("td", "", r.desc);
+          tr.appendChild(tdId);
+          tr.appendChild(tdTier);
+          tr.appendChild(tdScope);
+          tr.appendChild(tdDesc);
+          ruleBody.appendChild(tr);
+        });
+      }
+
+      ruleFilterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeRuleFilter = btn.dataset.ruleFilter;
+          ruleFilterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderRules();
+        });
+      });
+
+      ruleSearchInput.addEventListener("input", renderRules);
+      renderRules();
+
+      // --- Interactive 7-Agent Install Picker ---
+      const AGENTS = {
+        auto: { cmd: "npx i-dont-know-design", path: "All detected global skill folders", invoke: "/idnd" },
+        antigravity: { cmd: "npx i-dont-know-design --agent antigravity", path: "~/.gemini/config/skills/idnd", invoke: "/idnd" },
+        claude: { cmd: "npx i-dont-know-design --agent claude", path: "~/.claude/skills/idnd", invoke: "/idnd" },
+        codex: { cmd: "npx i-dont-know-design --agent codex", path: "~/.agents/skills/idnd", invoke: "$idnd" },
+        cursor: { cmd: "npx i-dont-know-design --agent cursor", path: "~/.agents/skills/idnd", invoke: "/idnd" },
+        opencode: { cmd: "npx i-dont-know-design --agent opencode", path: "~/.agents/skills/idnd", invoke: "/idnd" },
+        gemini: { cmd: "npx i-dont-know-design --agent gemini", path: "~/.gemini/skills/idnd", invoke: "/idnd" },
+        copilot: { cmd: "npx i-dont-know-design --agent copilot --project", path: ".github/skills/idnd", invoke: "idnd" }
+      };
+
+      const agentBtns = document.querySelectorAll("[data-agent]");
+      const agentCmdEl = document.getElementById("agent-cmd");
+      const agentPathEl = document.getElementById("agent-path");
+      const agentInvokeEl = document.getElementById("agent-invoke");
+      const agentCopyBtn = document.getElementById("agent-copy-btn");
+
+      agentBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const data = AGENTS[btn.dataset.agent];
+          if (!data) return;
+          agentBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          agentCmdEl.textContent = data.cmd;
+          agentPathEl.textContent = data.path;
+          agentInvokeEl.textContent = data.invoke;
+          agentCopyBtn.dataset.copy = data.cmd;
+        });
+      });
+
       // --- Starter Worlds Dealer ---
       let activeWorldMode = "all";
       let recentSlugs = ["swiss-grid", "graphite-studio", "blueprint"];
@@ -2159,6 +3142,12 @@
           top.appendChild(specs);
 
           const cmd = "npx i-dont-know-design world show " + world.slug;
+          const actions = createEl("div", "world-actions");
+          const previewBtn = createEl("button", "world-preview-btn", activePreviewSlug === world.slug ? "Active" : "Preview live");
+          previewBtn.type = "button";
+          previewBtn.dataset.previewWorld = world.slug;
+          previewBtn.setAttribute("aria-pressed", String(activePreviewSlug === world.slug));
+
           const btn = createEl("button", "world-copy-btn");
           btn.type = "button";
           btn.dataset.copy = cmd;
@@ -2166,8 +3155,10 @@
           btn.appendChild(createEl("span", "", "world show " + world.slug));
           btn.appendChild(createEl("span", "world-copy-tag", "Copy"));
 
+          actions.appendChild(previewBtn);
+          actions.appendChild(btn);
           article.appendChild(top);
-          article.appendChild(btn);
+          article.appendChild(actions);
           worldsGrid.appendChild(article);
         });
 
