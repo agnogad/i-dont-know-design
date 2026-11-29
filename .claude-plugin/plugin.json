@@ -1,0 +1,9 @@
+{
+  "name": "idnd",
+  "version": "1.0.0",
+  "description": "I Don't Know Design — zero-jargon AI design skill for building, fixing, and auditing Web and Native Mobile UIs.",
+  "license": "MIT",
+  "skills": [
+    "./skills/idnd"
+  ]
+}

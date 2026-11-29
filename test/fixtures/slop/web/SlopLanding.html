@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <style>
+    .hero { background: linear-gradient(135deg, #7c3aed, #3b82f6); transition: all 0.3s; }
+    .glow { box-shadow: 0 0 24px rgba(139, 92, 246, 0.6); }
+    button:focus { outline: none; }
+    @keyframes floaty { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <p class="uppercase tracking-widest text-xs">✨ Introducing Next-Gen</p>
+    <h1 class="bg-clip-text text-transparent">Welcome back, Jane Doe! 🚀 Supercharge your workflow</h1>
+    <p>Trusted by 10,000+ teams worldwide. $123,456 saved.</p>
+    <div onClick="go()" class="card hover:scale-105 animate-pulse">
+      <div class="card">
+        <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center"></div>
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <img src="/hero.png">
+        <input type="email" placeholder="Enter your email">
+        <button>Submit</button>
+        <p>Oops! Something went wrong</p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

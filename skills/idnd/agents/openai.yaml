@@ -1,0 +1,4 @@
+interface:
+  display_name: "I Don't Know Design (idnd)"
+  short_description: "Build, fix, and audit Web & Mobile UIs without design jargon"
+  default_prompt: "Use $idnd to help me design, fix, or review this interface."

@@ -1,0 +1,255 @@
+{
+  "version": "1.0.0",
+  "worlds": [
+    {
+      "slug": "paper-ink",
+      "name": "Paper & Ink",
+      "tagline": "Warm editorial paper, crisp charcoal ink, and literary serif headlines.",
+      "paper": "light",
+      "posture": "restrained",
+      "modes": ["marketing", "docs", "showcase"],
+      "bestFor": ["writing", "publishing", "blogs", "journals", "books", "education", "notes"],
+      "palette": {
+        "paper": "oklch(97% 0.008 80)",
+        "surface": "oklch(94.5% 0.010 78)",
+        "ink": "oklch(20% 0.012 65)",
+        "inkMuted": "oklch(48% 0.012 70)",
+        "accent": "oklch(44% 0.14 250)",
+        "accentInk": "oklch(98% 0.005 80)",
+        "rule": "oklch(20% 0.012 65 / 0.12)"
+      },
+      "fonts": {
+        "display": "Source Serif 4, Georgia, serif",
+        "body": "Plus Jakarta Sans, system-ui, sans-serif",
+        "mono": "JetBrains Mono, ui-monospace, monospace"
+      },
+      "radius": "6px",
+      "signature": "Crisp hairline dividers, generous reading margins, and calm cobalt ink links."
+    },
+    {
+      "slug": "graphite-studio",
+      "name": "Graphite Studio",
+      "tagline": "Focused neutral tool chrome with one sharp emerald signal for live state.",
+      "paper": "dark",
+      "posture": "restrained",
+      "modes": ["app", "marketing", "component"],
+      "bestFor": ["saas", "dashboard", "developer", "analytics", "devtools", "workspace", "productivity"],
+      "palette": {
+        "paper": "oklch(16% 0.006 255)",
+        "surface": "oklch(20% 0.007 255)",
+        "ink": "oklch(94% 0.006 255)",
+        "inkMuted": "oklch(68% 0.008 255)",
+        "accent": "oklch(72% 0.16 158)",
+        "accentInk": "oklch(16% 0.015 158)",
+        "rule": "oklch(94% 0.006 255 / 0.09)"
+      },
+      "fonts": {
+        "display": "Geist, system-ui, sans-serif",
+        "body": "Geist, system-ui, sans-serif",
+        "mono": "Geist Mono, ui-monospace, monospace"
+      },
+      "radius": "10px",
+      "signature": "Layered dark surfaces with 1px top highlights, keyboard keycaps, and tabular numbers."
+    },
+    {
+      "slug": "blueprint",
+      "name": "Blueprint",
+      "tagline": "Cool technical clarity with crisp rules, monospace data, and cobalt precision.",
+      "paper": "light",
+      "posture": "restrained",
+      "modes": ["app", "docs", "marketing"],
+      "bestFor": ["api", "infrastructure", "cloud", "cli", "sdk", "engineering", "monitoring", "database"],
+      "palette": {
+        "paper": "oklch(97.5% 0.006 245)",
+        "surface": "oklch(94.5% 0.010 245)",
+        "ink": "oklch(21% 0.018 252)",
+        "inkMuted": "oklch(48% 0.016 250)",
+        "accent": "oklch(50% 0.19 258)",
+        "accentInk": "oklch(98% 0.005 250)",
+        "rule": "oklch(21% 0.018 252 / 0.11)"
+      },
+      "fonts": {
+        "display": "IBM Plex Sans, system-ui, sans-serif",
+        "body": "IBM Plex Sans, system-ui, sans-serif",
+        "mono": "IBM Plex Mono, ui-monospace, monospace"
+      },
+      "radius": "6px",
+      "signature": "Sharp spec tables, copyable terminal commands, and cool slate-tinted structure."
+    },
+    {
+      "slug": "sunlit-market",
+      "name": "Sunlit Market",
+      "tagline": "Warm natural stone paired with deep botanical green and sunlit photography.",
+      "paper": "light",
+      "posture": "committed",
+      "modes": ["marketing", "showcase", "app"],
+      "bestFor": ["food", "restaurant", "bakery", "coffee", "shop", "commerce", "wellness", "local", "craft"],
+      "palette": {
+        "paper": "oklch(96% 0.012 88)",
+        "surface": "oklch(92.5% 0.016 86)",
+        "ink": "oklch(22% 0.020 145)",
+        "inkMuted": "oklch(46% 0.018 125)",
+        "accent": "oklch(42% 0.12 152)",
+        "accentInk": "oklch(97% 0.008 90)",
+        "rule": "oklch(22% 0.020 145 / 0.12)"
+      },
+      "fonts": {
+        "display": "Bricolage Grotesque, system-ui, sans-serif",
+        "body": "Instrument Sans, system-ui, sans-serif",
+        "mono": "IBM Plex Mono, ui-monospace, monospace"
+      },
+      "radius": "12px",
+      "signature": "Generous real photography, honest menus/prices, and grounded forest-green calls to action."
+    },
+    {
+      "slug": "swiss-grid",
+      "name": "Swiss Grid",
+      "tagline": "High-contrast structural grid, bold grotesk type, and one unmistakable signal red.",
+      "paper": "light",
+      "posture": "restrained",
+      "modes": ["marketing", "showcase", "docs"],
+      "bestFor": ["portfolio", "agency", "studio", "architecture", "design", "catalog", "museum", "gallery"],
+      "palette": {
+        "paper": "oklch(98% 0.003 90)",
+        "surface": "oklch(94% 0.004 90)",
+        "ink": "oklch(15% 0.005 90)",
+        "inkMuted": "oklch(46% 0.006 90)",
+        "accent": "oklch(54% 0.22 28)",
+        "accentInk": "oklch(98% 0.003 90)",
+        "rule": "oklch(15% 0.005 90 / 0.16)"
+      },
+      "fonts": {
+        "display": "Archivo, system-ui, sans-serif",
+        "body": "Archivo, system-ui, sans-serif",
+        "mono": "JetBrains Mono, ui-monospace, monospace"
+      },
+      "radius": "2px",
+      "signature": "Asymmetric column alignments, visible full-bleed hairlines, and razor-sharp typographic scale."
+    },
+    {
+      "slug": "midnight-signal",
+      "name": "Midnight Signal",
+      "tagline": "Deep ink-navy canvas with warm amber highlights built for focused night use.",
+      "paper": "dark",
+      "posture": "committed",
+      "modes": ["marketing", "app", "showcase"],
+      "bestFor": ["audio", "music", "video", "podcast", "media", "cinema", "streaming", "creative", "game"],
+      "palette": {
+        "paper": "oklch(14% 0.022 258)",
+        "surface": "oklch(19% 0.024 258)",
+        "ink": "oklch(95% 0.008 85)",
+        "inkMuted": "oklch(70% 0.015 250)",
+        "accent": "oklch(76% 0.16 70)",
+        "accentInk": "oklch(16% 0.025 65)",
+        "rule": "oklch(95% 0.008 85 / 0.10)"
+      },
+      "fonts": {
+        "display": "Sora, system-ui, sans-serif",
+        "body": "DM Sans, system-ui, sans-serif",
+        "mono": "JetBrains Mono, ui-monospace, monospace"
+      },
+      "radius": "10px",
+      "signature": "Deep atmospheric navy surfaces without neon glow, lit by crisp warm amber controls."
+    },
+    {
+      "slug": "soft-clay",
+      "name": "Soft Clay",
+      "tagline": "Approachable warm neutrals, tactile rounded controls, and friendly coral energy.",
+      "paper": "light",
+      "posture": "restrained",
+      "modes": ["app", "marketing", "component"],
+      "bestFor": ["community", "consumer", "health", "fitness", "learning", "habit", "family", "social"],
+      "palette": {
+        "paper": "oklch(97.5% 0.008 55)",
+        "surface": "oklch(94% 0.012 52)",
+        "ink": "oklch(22% 0.014 45)",
+        "inkMuted": "oklch(50% 0.015 48)",
+        "accent": "oklch(53% 0.18 32)",
+        "accentInk": "oklch(98% 0.005 55)",
+        "rule": "oklch(22% 0.014 45 / 0.10)"
+      },
+      "fonts": {
+        "display": "Figtree, system-ui, sans-serif",
+        "body": "Figtree, system-ui, sans-serif",
+        "mono": "JetBrains Mono, ui-monospace, monospace"
+      },
+      "radius": "14px",
+      "signature": "Tactile, human controls with generous touch targets and warm, encouraging clarity."
+    },
+    {
+      "slug": "ledger",
+      "name": "Ledger",
+      "tagline": "High-density financial precision with calm tinted wells and disciplined data tables.",
+      "paper": "light",
+      "posture": "restrained",
+      "modes": ["app", "component"],
+      "bestFor": ["finance", "billing", "invoicing", "banking", "accounting", "admin", "operations", "erp"],
+      "palette": {
+        "paper": "oklch(98.5% 0.004 220)",
+        "surface": "oklch(95.5% 0.006 220)",
+        "ink": "oklch(19% 0.012 230)",
+        "inkMuted": "oklch(48% 0.012 225)",
+        "accent": "oklch(46% 0.12 195)",
+        "accentInk": "oklch(98% 0.004 220)",
+        "rule": "oklch(19% 0.012 230 / 0.10)"
+      },
+      "fonts": {
+        "display": "Plus Jakarta Sans, system-ui, sans-serif",
+        "body": "Plus Jakarta Sans, system-ui, sans-serif",
+        "mono": "JetBrains Mono, ui-monospace, monospace"
+      },
+      "radius": "8px",
+      "signature": "Right-aligned tabular figures, borderless horizontal-rule tables, and restrained teal focus."
+    },
+    {
+      "slug": "broadside",
+      "name": "Broadside",
+      "tagline": "Bold poster-scale typography on a committed field built to command attention.",
+      "paper": "light",
+      "posture": "committed",
+      "modes": ["marketing", "showcase"],
+      "bestFor": ["event", "conference", "launch", "festival", "campaign", "manifesto", "announcement"],
+      "palette": {
+        "paper": "oklch(95.5% 0.015 95)",
+        "surface": "oklch(90.5% 0.022 92)",
+        "ink": "oklch(16% 0.012 260)",
+        "inkMuted": "oklch(44% 0.015 255)",
+        "accent": "oklch(46% 0.21 268)",
+        "accentInk": "oklch(98% 0.008 95)",
+        "rule": "oklch(16% 0.012 260 / 0.18)"
+      },
+      "fonts": {
+        "display": "Syne, Archivo, system-ui, sans-serif",
+        "body": "DM Sans, system-ui, sans-serif",
+        "mono": "IBM Plex Mono, ui-monospace, monospace"
+      },
+      "radius": "4px",
+      "signature": "Monumental display headings, strong horizontal bands, and unmistakable dates/actions."
+    },
+    {
+      "slug": "native-clean",
+      "name": "Native Clean",
+      "tagline": "Platform-authentic iOS HIG and Material 3 surfaces with one crisp brand tint.",
+      "paper": "light",
+      "posture": "restrained",
+      "modes": ["app", "component"],
+      "bestFor": ["ios", "android", "mobile", "swiftui", "compose", "flutter", "react-native", "expo", "utility"],
+      "palette": {
+        "paper": "oklch(98% 0.002 250)",
+        "surface": "oklch(95% 0.004 250)",
+        "ink": "oklch(18% 0.006 250)",
+        "inkMuted": "oklch(48% 0.008 250)",
+        "accent": "oklch(50% 0.18 242)",
+        "accentInk": "oklch(99% 0.002 250)",
+        "rule": "oklch(18% 0.006 250 / 0.10)"
+      },
+      "fonts": {
+        "display": "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+        "body": "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+        "mono": "ui-monospace, SFMono-Regular, monospace"
+      },
+      "radius": "12px",
+      "signature": "System semantic colors, native tab bars and sheets, SF Symbols / Material Symbols, zero web chrome."
+    }
+  ]
+}

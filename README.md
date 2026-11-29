@@ -1,0 +1,197 @@
+<h1 align="center">idnd — I Don't Know Design</h1>
+
+<p align="center">
+  <strong>Zero-jargon AI design skill for developers who build great software and say <em>"I don't know design."</em></strong><br>
+  Build new UIs, fix AI-generated slop, and audit Web &amp; Native Mobile apps — with plain-English explanations of <em>why</em> every choice works.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/deps-0-161614" alt="Zero dependencies">
+  <img src="https://img.shields.io/badge/rules-33%20static-c8251d" alt="33 static rules">
+  <img src="https://img.shields.io/badge/starter%20worlds-10-161614" alt="10 starter worlds">
+  <img src="https://img.shields.io/badge/agents-7%20supported-161614" alt="7 coding agents">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-161614" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <img src="docs/comparison.png" alt="Fair A/B comparison of the idnd landing page built with the exact same prompt: Without idnd (8 Floor hits, default purple-blue AI template) vs. With idnd (Swiss Grid dealt, 0 Floor and 0 Reflex hits)" width="100%">
+</p>
+
+---
+
+## Same Prompt, Fair A/B Test
+
+To test `idnd` honestly without cherry-picking, we built **this project's own landing page** twice in two completely fresh, isolated agent sessions using the exact same neutral prompt (*"Build a single-file landing page for idnd... Make it look as good as you can."*):
+
+| Metric | Without `idnd` ([`docs/demo/before.html`](docs/demo/before.html)) | With `idnd` ([`site/index.html`](site/index.html)) |
+|---|---|---|
+| **First-viewport look** | Default dark purple-blue AI template: glowing CTA, gradient headline text, status-dot eyebrow pill, middle-dot meta bar, fake macOS window cut off at the fold | Dealt **Swiss Grid** world: warm off-white paper, solid ink, single signal-red CTA, honest hairline specs, full live `idnd check` inspector cleanly above `1280×800` |
+| **Static linter (`check.mjs`)** | **8 Floor hits** (6× `transition: all`, 2× `gradient-text`) | **0 Floor · 0 Reflex hits** (zero waivers) |
+| **Manual edits to desktop hero** | None | None |
+
+You can open both [`site/index.html`](site/index.html) (the official `idnd` landing page) and [`docs/demo/before.html`](docs/demo/before.html) directly in a browser to inspect every line.
+
+---
+
+## Install
+
+Requires Node.js 18+. Zero runtime dependencies.
+
+```bash
+npx i-dont-know-design
+```
+
+The installer detects the coding agents on your machine and copies `skills/idnd/` into each one:
+
+| Agent | Global Install Path | Invoke |
+|---|---|---|
+| **Google Antigravity** | `~/.gemini/config/skills/idnd` | `/idnd` |
+| **Claude Code** | `~/.claude/skills/idnd` | `/idnd` |
+| **Codex CLI** | `~/.agents/skills/idnd` | `$idnd` |
+| **Cursor** | `~/.agents/skills/idnd` | `/idnd` |
+| **OpenCode** | `~/.agents/skills/idnd` | `/idnd` |
+| **Gemini CLI** | `~/.gemini/skills/idnd` | `/idnd` |
+| **GitHub Copilot** | `.github/skills/idnd` (per project) | Natural language / `idnd` |
+
+### Install options
+
+```bash
+npx i-dont-know-design --agent antigravity,claude,codex   # specific agents only
+npx i-dont-know-design --project                          # install into current repo (.agents/skills/idnd)
+npx i-dont-know-design --dir ./custom/skills              # install into a custom folder
+npx i-dont-know-design --dry-run                          # preview paths without writing files
+```
+
+---
+
+## Usage
+
+You don't need to memorize design terms or 20 sub-commands. Just talk normally or pick one of the **4 commands**:
+
+```text
+/idnd build a landing page for my CLI tool
+/idnd fix this dashboard — it looks AI-generated
+/idnd check src/screens/CheckoutScreen.tsx
+/idnd setup
+```
+
+| Command | What it does |
+|---|---|
+| **`build [target]`** | Classifies surface mode (`marketing`, `app`, `docs`, `showcase`, `component`) → asks 3–4 plain questions once → proposes a Direction (or deals 3 non-repeating starter worlds) → builds the first viewport first → lints & reviews → closes with a plain-English **Why it works** summary. |
+| **`fix [target]`** | Triages **Heavy / Light / Healthy** (leaves healthy screens alone) → fixes tokens & shared components → runs **8 ordered passes** (Spacing → Color → Icons → Copy → Type → Layout → Details & States → Motion). |
+| **`check [target]`** | Read-only audit: 3-persona walkthrough → 33-rule static scan → 6-dimension score (`/24`) → honest **Not checked** list. Zero edits. |
+| **`setup`** | Captures your stack, top tasks, real brand rules, accepted waivers, and off-limits screens in `.idnd/project.md`. |
+
+---
+
+## What `idnd` Solves
+
+1. **Refuses both AI defaults:** Catches the *old* AI default (purple-blue gradients, glows, sparkles, emoji icons, hype copy) **and** the *new tasteful* AI default (white/zinc card walls, gray borders, Inter + timid blue accent, icons in tinted squares, tracked-caps eyebrows, `"Welcome back!"` above 3 fake KPI tiles).
+2. **Task & truth before decoration:** Ranks broken flows, hidden primary actions, missing `loading`/`empty`/`error`/`offline` states, accessibility, native platform fit, and honest numbers above visual flair.
+3. **Quiet chrome, one bright moment:** Keeps navigation, containers, and borders calm so 1–2 genuine product moments carry the screen.
+4. **Web + Native Mobile from day one:** Covers HTML/CSS, Tailwind, React, Next.js, Vue, Nuxt, Svelte, Astro, Angular, SwiftUI, UIKit, Jetpack Compose, Android XML, React Native, Expo, and Flutter.
+5. **Teaches while building:** Closes every build or fix with 3–5 plain-English bullets explaining *why* key choices were made—no design jargon.
+
+---
+
+## Standalone CLI Tools (Zero AI Required)
+
+### 1. 33-Rule Static UI/UX Linter (`check`)
+
+Runs offline with zero dependencies and exits with code **`2`** when findings match `--fail-on` (great for CI/PR gates):
+
+```bash
+npx i-dont-know-design check src/
+npx i-dont-know-design check src/ --json --fail-on floor
+npx i-dont-know-design check ios/ --platform mobile
+npx i-dont-know-design check --list-rules
+```
+
+- **Floor rules (never waivable):** `clickable-div`, `focus-removed`, `zoom-disabled`, `img-no-alt`, `placeholder-label`, `fixed-text-size`, `safe-area-off`, `back-gesture`, `keyboard-cover`, `transition-all`, `reduced-motion`, `slop-gradient`, `gradient-text`, `nested-cards`, `emoji-icon`, `unverified-claim`, `invented-stat`, `oops-error`.
+- **Reflex rules (waivable on the record):** `template-theme`, `glow-shadow`, `glass-everywhere`, `sparkle-icon`, `status-dot`, `tracked-caps-label`, `icon-tile`, `drawer-nav`, `hover-only`, `hover-scale`, `decorative-pulse`, `buzzword-copy`, `welcome-back`, `vague-button`, `unvirtualized-list`.
+
+Silence a confirmed false positive inline (`// idnd-ignore <rule-id>`, `/* idnd-ignore <rule-id> */`, or `<!-- idnd-ignore <rule-id> -->`), or project-wide in `.idnd/config.json`:
+
+```json
+{
+  "ignoreRules": ["status-dot"],
+  "ignorePaths": ["src/legacy/"]
+}
+```
+
+### 2. Anti-Convergence Starter Worlds (`world`)
+
+10 sharply distinct curated worlds in OKLCH with automatic rotation against `.idnd/log.json` so consecutive projects never converge on the same template:
+
+```bash
+npx i-dont-know-design world list
+npx i-dont-know-design world deal --mode marketing --prompt "coffee roaster" --log .idnd/log.json
+npx i-dont-know-design world show swiss-grid
+```
+
+| World | Ground | Feel | Best For |
+|---|---|---|---|
+| `paper-ink` | Warm light | Calm, editorial, readable | Docs, blogs, writing tools, journals |
+| `graphite-studio` | Neutral dark | Focused modern tool chrome | Dashboards, dev tools, SaaS workspaces |
+| `blueprint` | Cool light | Technical, crisp, structured | APIs, CLIs, cloud infra, engineering docs |
+| `sunlit-market` | Warm stone | Human, tactile, botanical | Food, shops, craft brands, commerce |
+| `swiss-grid` | Crisp light | Architectural, bold, signal red | Portfolios, agencies, catalogs, galleries |
+| `midnight-signal` | Deep ink-navy | Atmospheric dark + warm amber | Audio, media, streaming, night tools |
+| `soft-clay` | Soft warm light | Friendly, approachable, rounded | Consumer apps, health, habits, communities |
+| `ledger` | Clean light | High-density tabular precision | Finance, billing, admin, data tables |
+| `broadside` | Warm cream/ink | Poster-scale display typography | Launches, events, conferences, manifestos |
+| `native-clean` | System light/dark | 100% iOS HIG & Material 3 | SwiftUI, UIKit, Compose, RN, Flutter apps |
+
+---
+
+## Repository Structure
+
+```text
+.
+├── bin/install.js              # Multi-agent installer + check/world CLI router
+├── site/index.html             # Live idnd landing page (built by idnd itself)
+├── docs/
+│   ├── comparison.png          # Fair A/B comparison graphic
+│   └── demo/                   # Baseline before.html + before.png / after.png captures
+├── skills/idnd/
+│   ├── SKILL.md                # 86-line Tier-2 router + unwaivable Floor
+│   ├── agents/openai.yaml      # Codex CLI metadata
+│   ├── scripts/
+│   │   ├── check.mjs           # Zero-dep multi-stack static detector
+│   │   ├── rules.mjs           # 33 Floor & Reflex rules
+│   │   └── world.mjs           # 10-world dealer & rotation logger
+│   └── references/             # Loaded strictly on-demand (progressive disclosure)
+│       ├── floor-and-gates.md
+│       ├── modes-and-build.md
+│       ├── fix-passes.md
+│       ├── worlds.json / .md
+│       ├── craft-tokens.md
+│       ├── web.md
+│       ├── mobile.md
+│       ├── project-memory.md
+│       └── reviewer.md
+└── test/                       # Node built-in test runner (zero deps)
+```
+
+## Testing
+
+```bash
+npm test
+```
+
+Runs 18 automated test suites covering Web/Mobile slop & clean fixtures, sibling/nested card edge cases, multiline CSS/SwiftUI guards, platform auto-detection, starter-world rotation, plugin manifests, rule-to-doc 1:1 parity, and installer safety.
+
+---
+
+## Prior Art & Credits
+
+`idnd` builds on lessons learned from four pioneering open-source design skills (all prose and code here are written from scratch):
+
+- **[Impeccable](https://github.com/pbakaus/impeccable)** by Paul Bakaus (Apache 2.0) — Surface modes, browser-surface theming, and isolated review.
+- **[Hallmark](https://github.com/Nutlope/hallmark)** by Hassan El Mghari & Together AI (MIT) — Tiered `Floor` / `Reflex` / `Finish` gates, on-the-record waivers, job anatomy, and anti-repetition rotation.
+- **[Unslop](https://github.com/heydamir/unslop)** by Damir Sokolovsky (`@heydamir`, CC BY 4.0) — Severity triage, "quiet chrome + one bright moment," ordered redline passes, and RTL design rules.
+- **[unslop-anything](https://github.com/erkamyaman/unslop-anything)** by Erkam Yaman (MIT) — Empirical prioritization of user friction over aesthetics, cross-platform mobile + web static detection, and naming the "new tasteful AI default."
+
+## License
+
+MIT © [agnogad](https://github.com/agnogad)

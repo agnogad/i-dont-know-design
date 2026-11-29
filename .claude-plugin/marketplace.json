@@ -1,0 +1,13 @@
+{
+  "name": "idnd",
+  "owner": {
+    "name": "idnd"
+  },
+  "plugins": [
+    {
+      "name": "idnd",
+      "source": "./",
+      "description": "I Don't Know Design — build, fix, and audit Web and Native Mobile UIs without design jargon."
+    }
+  ]
+}

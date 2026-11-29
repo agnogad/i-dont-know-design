@@ -1,0 +1,50 @@
+# Web Platform Guide
+
+Load this file for web apps, websites, landing pages, docs, and web components (HTML/CSS, Tailwind, React, Next.js, Vue, Nuxt, Svelte, Astro, Angular).
+
+---
+
+## 1. Use Native Web Building Blocks First
+
+Prefer semantic HTML and modern CSS over heavy custom re-implementations:
+
+| Need | Prefer |
+|---|---|
+| Actions & navigation | `<button type="button|submit">` for actions; `<a href>` for navigation (never clickable `<div>`) |
+| Modals & popovers | `<dialog>` (`showModal()`) or accessible library dialog (Radix/Ark/Headless UI); HTML `popover` attribute for lightweight menus |
+| Disclosures / FAQs | `<details>` + `<summary>` |
+| Form fields | Real `<label htmlFor>` + `<input>` with proper `type`, `autocomplete`, `inputmode`; native `<select>`, radio, checkbox |
+| Navigation & state | Real routes/links; keep shareable filters, tabs, search, and pagination in the URL so Back and new-tab work |
+| Layout | CSS Grid with `minmax(0, 1fr)` (never bare `1fr` on image/text tracks that can overflow), Flexbox inside controls, Container Queries for reusable widgets |
+| Overflow | `overflow-x: clip` on `html, body` (keeps `position: sticky` working where `hidden` breaks it); never `width: 100vw` |
+| Theming | `:root` CSS custom properties + `color-scheme: light dark` + themed `::selection`, `caret-color`, `accent-color`, `scrollbar-color` |
+
+---
+
+## 2. Responsive & Viewport Discipline
+
+Check four widths on every web build or fix:
+- **375px (Phone):** Zero horizontal scroll; stacked reading order; primary controls ≥ 44px tall; inputs ≥ 16px font size (prevents iOS Safari zoom); tables either restack rows cleanly or scroll inside a clearly scrollable container without pushing the page wide.
+- **768px (Tablet):** Sidebars collapse cleanly or adapt without squeezing content into narrow slivers.
+- **1280×800 (Laptop fold):** On `marketing` pages, headline + 1 sentence + primary action + focal visual all fit without scrolling.
+- **1920×1080 (Wide desktop):** Container capped and centered (`max-width: 1280px–1520px` for pages, `1440px–1600px` for apps); gutters grow rather than stretching prose past `75ch` or adding extra grid columns.
+
+Also verify **200% browser zoom** and **keyboard-only navigation** (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`).
+
+---
+
+## 3. Web Anti-Patterns to Catch
+
+- **Component-kit defaultitis (shadcn/Tailwind):** Using untouched zinc/slate + `rounded-lg border shadow-sm` on every block + `Badge` on every row + `text-muted-foreground` subtitle under every title. Component kits are great plumbing—still customize tokens, reduce card count, and let product content lead.
+- **Forms that lie:** Placeholders standing in for `<label>`, clearing user input after a validation error, or showing a fake `"Sent!"` toast when no backend endpoint is wired.
+- **Image CLS & broken assets:** Missing `width`/`height` or `aspect-ratio` causing layout jumps; `loading="lazy"` on the above-the-fold hero LCP image (use `fetchpriority="high"` instead); unverified external stock hotlinks.
+- **Sticky collisions:** Two `position: sticky; top: 0` bars overlapping each other—offset the second by `var(--nav-height)` and maintain a clean z-index scale.
+
+---
+
+## 4. Visual Verification (When Browser/Playwright Is Available)
+
+1. Start the dev server (or serve static files on localhost—avoid `file://` for modules/fonts).
+2. Capture screenshots at `375`, `1280×800`, and `1920` in light and dark (`colorScheme: 'dark'`), plus reduced motion (`reducedMotion: 'reduce'`).
+3. Inspect the rendered images for clipping, contrast, fold fit, overflow, and whether the screen looks genuinely made for this product.
+4. **If no browser automation is available in this environment:** do not fake a visual pass. Run `check.mjs`, review CSS/markup carefully, and explicitly list `"Live browser rendering & screenshots"` under **Not checked**.
