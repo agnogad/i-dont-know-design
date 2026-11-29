@@ -1662,6 +1662,84 @@
       padding-top: 8px;
     }
 
+    .examples-callout {
+      margin-top: 28px;
+      padding: 20px 24px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .examples-callout-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 64ch;
+    }
+
+    .examples-callout-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .examples-callout-desc {
+      font-size: 0.875rem;
+      color: var(--color-ink-secondary);
+      line-height: 1.5;
+    }
+
+    .examples-callout-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .examples-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-surface);
+      color: var(--color-ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .examples-chip:hover {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .examples-cta {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .examples-cta:hover {
+      background-color: var(--color-accent-hover);
+    }
+
     /* World Action Pair (Preview live + Copy) */
     .world-actions {
       display: grid;
@@ -1865,6 +1943,7 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="#comparison">Proof</a>
+        <a href="examples/">Examples</a>
         <a class="nav-mobile-hide" href="#commands">Commands</a>
         <a class="nav-mobile-hide" href="#worlds">Worlds</a>
         <a class="nav-secondary-link" href="#linter">Linter</a>
@@ -2086,6 +2165,22 @@
             <a class="quiet-link" href="assets/before.html" target="_blank" rel="noopener noreferrer">Open baseline HTML</a>
             <a class="quiet-link" href="https://github.com/agnogad/i-dont-know-design" target="_blank" rel="noopener noreferrer">Inspect repo on GitHub</a>
           </div>
+        </div>
+
+        <div class="examples-callout">
+          <div class="examples-callout-copy">
+            <h3 class="examples-callout-title">6 more live A/B pairs generated with opencode/hy4-flash-free</h3>
+            <p class="examples-callout-desc">Same neutral prompts across marketing, app, docs, and showcase modes: 21 baseline static hits down to 0 across 6 distinct starter worlds—every build openable live.</p>
+            <div class="examples-callout-links" aria-label="Jump to benchmark examples">
+              <a class="examples-chip" href="examples/#kova">Kova (9&rarr;0)</a>
+              <a class="examples-chip" href="examples/#hearth">Hearth (1&rarr;0)</a>
+              <a class="examples-chip" href="examples/#pulseboard">Pulseboard (7&rarr;0)</a>
+              <a class="examples-chip" href="examples/#verve-docs">VerveDB (3&rarr;0)</a>
+              <a class="examples-chip" href="examples/#solis-studio">Solis (1&rarr;0)</a>
+              <a class="examples-chip" href="examples/#tempo-fm">Tempo FM</a>
+            </div>
+          </div>
+          <a class="examples-cta" href="examples/">Browse 12 live sites</a>
         </div>
       </div>
     </section>
@@ -2453,6 +2548,7 @@
         <span>I Don’t Know Design</span>
         <span>MIT License</span>
         <span>Zero dependencies</span>
+        <a class="quiet-link" href="examples/">Examples (12 builds)</a>
         <a class="quiet-link" href="https://github.com/agnogad/i-dont-know-design" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="quiet-link" href="assets/before.html" target="_blank" rel="noopener noreferrer">Baseline HTML</a>
       </div>

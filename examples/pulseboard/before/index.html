@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pulseboard — Invoices</title>
+<style>
+  :root {
+    --ink: #161821;
+    --ink-2: #3d4150;
+    --muted: #838897;
+    --line: #e8e9ef;
+    --line-strong: #dcdde5;
+    --canvas: #f6f7fa;
+    --surface: #ffffff;
+    --primary: #5a52d9;
+    --primary-dark: #493fc4;
+    --primary-soft: #efedff;
+    --sidebar: #151821;
+    --sidebar-soft: #20242f;
+    --red: #e5484d;
+    --amber: #f5a524;
+    --green: #2f9e63;
+    --shadow-sm: 0 1px 2px rgba(20, 24, 40, .05);
+    --shadow-md: 0 8px 30px rgba(20, 24, 40, .10);
+    --shadow-lg: -20px 0 60px rgba(16, 20, 35, .18);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  svg { display: block; }
+  ::selection { background: #ded9ff; }
+
+  /* ---------- App shell ---------- */
+  .app { display: grid; grid-template-columns: 246px minmax(0, 1fr); min-height: 100vh; }
+
+  .sidebar {
+    background: var(--sidebar);
+    color: #a4a9b8;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 16px 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 30px; color: #fff; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    background: linear-gradient(145deg, #7c6cff, #5146d1);
+    display: grid; place-items: center;
+    box-shadow: 0 5px 14px rgba(90, 82, 217, .35);
+  }
+  .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+  .brand-sub { font-size: 11px; color: #747a8b; letter-spacing: .02em; margin-top: 1px; }
+  .nav-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+    color: #5e6577; padding: 0 12px; margin: 4px 0 10px;
+  }
+  .nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 10px 12px; border: 0; border-radius: 9px; background: transparent;
+    color: #a4a9b8; font-size: 13.5px; font-weight: 500; text-align: left;
+    transition: background .15s, color .15s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.055); color: #e5e7ee; }
+  .nav-item.active { background: var(--sidebar-soft); color: #fff; box-shadow: inset 2px 0 0 #8277ff; }
+  .nav-item.active svg { color: #9b90ff; }
+  .nav-item svg { color: #767d8f; flex: none; }
+  .nav-count {
+    margin-left: auto; font-size: 11px; font-weight: 600; color: #9ea4b5;
+    background: #2b303d; border-radius: 20px; padding: 1px 7px;
+  }
+  .nav-item.active .nav-count { background: #3a3f52; color: #fff; }
+  .sidebar-spacer { flex: 1; }
+  .side-card {
+    margin: 0 4px 16px; padding: 14px; border: 1px solid #2b3040;
+    border-radius: 11px; background: #1b1f2a;
+  }
+  .side-card h4 { margin: 0 0 5px; font-size: 12.5px; color: #e9ebf2; }
+  .side-card p { margin: 0 0 11px; font-size: 11.5px; line-height: 1.5; color: #828999; }
+  .side-card button {
+    background: #2b3040; color: #d6d9e4; border: 0; border-radius: 7px;
+    font-size: 11.5px; font-weight: 600; padding: 7px 10px;
+  }
+  .side-card button:hover { background: #363c50; }
+  .profile {
+    display: flex; align-items: center; gap: 10px; padding: 12px 8px 2px;
+    border-top: 1px solid #262b38;
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .avatar.violet { background: linear-gradient(145deg, #8d7df6, #5f53cf); }
+  .avatar.rose { background: linear-gradient(145deg, #f09a9a, #d76276); }
+  .avatar.teal { background: linear-gradient(145deg, #6ccfc0, #2f9e9b); }
+  .avatar.amber { background: linear-gradient(145deg, #f4c46b, #d99036); }
+  .avatar.blue { background: linear-gradient(145deg, #7bb6f3, #4f7fd6); }
+  .avatar.slate { background: linear-gradient(145deg, #9ea8bd, #626d83); }
+  .profile-name { font-size: 12.5px; color: #eceef4; font-weight: 600; }
+  .profile-role { font-size: 11px; color: #757c8d; }
+  .profile .dots { margin-left: auto; color: #6f7688; letter-spacing: 2px; font-size: 16px; line-height: 1; }
+
+  /* ---------- Main ---------- */
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: 66px; background: rgba(255,255,255,.86); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); display: flex; align-items: center;
+    justify-content: space-between; padding: 0 38px; position: sticky; top: 0; z-index: 20;
+  }
+  .crumbs { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--muted); }
+  .crumbs b { color: var(--ink-2); font-weight: 600; }
+  .top-right { display: flex; align-items: center; gap: 18px; }
+  .state-switch { display: flex; align-items: center; gap: 9px; }
+  .state-switch > span {
+    font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: #9ba0ad;
+  }
+  .segmented {
+    display: flex; gap: 2px; padding: 3px; background: #f0f1f5;
+    border: 1px solid #e6e7ee; border-radius: 9px;
+  }
+  .segmented button {
+    border: 0; background: transparent; color: #747a89; border-radius: 6px;
+    font-size: 11.5px; font-weight: 600; padding: 5px 10px; transition: .15s;
+  }
+  .segmented button:hover { color: var(--ink); }
+  .segmented button.active { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm); }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; color: #6c7281; display: grid; place-items: center; position: relative;
+  }
+  .icon-btn:hover { background: #f8f8fb; color: var(--ink); }
+  .icon-btn .dot {
+    width: 6px; height: 6px; background: var(--red); border: 2px solid #fff;
+    border-radius: 50%; position: absolute; top: 4px; right: 4px; box-sizing: content-box;
+  }
+  .top-avatar { width: 32px; height: 32px; }
+
+  .content { padding: 32px 38px 56px; max-width: 1440px; width: 100%; margin: 0 auto; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+  .page-head h1 { font-size: 27px; line-height: 1.15; letter-spacing: -.035em; margin: 0 0 6px; font-weight: 700; }
+  .page-head p { margin: 0; color: var(--muted); font-size: 13px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid transparent; border-radius: 9px; padding: 9px 14px;
+    font-size: 13px; font-weight: 600; transition: .15s; white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(90,82,217,.25); }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-ghost { background: #fff; color: var(--ink-2); border-color: var(--line-strong); }
+  .btn-ghost:hover { background: #f9f9fc; }
+  .btn-danger { background: #fff1f1; color: #c33b41; }
+  .btn-danger:hover { background: #ffe6e6; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 7px; }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-bottom: 22px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 17px 18px 14px; box-shadow: var(--shadow-sm); min-width: 0;
+  }
+  .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .stat-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; }
+  .stat-icon.violet { background: #f0eeff; color: var(--primary); }
+  .stat-icon.red { background: #fff0ef; color: var(--red); }
+  .stat-icon.green { background: #e9f8ef; color: var(--green); }
+  .stat-icon.amber { background: #fff6e5; color: #d9901e; }
+  .stat-value { font-size: 24px; font-weight: 700; letter-spacing: -.035em; margin: 9px 0 2px; font-variant-numeric: tabular-nums; }
+  .stat-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .stat-note { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .trend { font-size: 10.5px; font-weight: 600; color: var(--green); background: #e9f8ef; border-radius: 20px; padding: 2px 7px; white-space: nowrap; }
+  .trend.down { color: #c4523f; background: #fff0ec; }
+  .spark { width: 74px; height: 24px; flex: none; }
+
+  /* ---------- Queue card ---------- */
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .card-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .tabs { display: flex; align-items: center; gap: 4px; }
+  .tab {
+    border: 0; background: transparent; border-radius: 7px; padding: 7px 11px;
+    color: #757b89; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 7px;
+    transition: .15s;
+  }
+  .tab:hover { background: #f5f5f9; color: var(--ink); }
+  .tab.active { background: #f0eeff; color: var(--primary); }
+  .tab .count { font-size: 10.5px; color: #9aa0ad; background: #f0f1f5; border-radius: 20px; padding: 1px 6px; }
+  .tab.active .count { background: #fff; color: var(--primary); }
+  .toolbar-right { display: flex; align-items: center; gap: 9px; }
+  .search { position: relative; }
+  .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #9ba1af; }
+  .search input {
+    width: 232px; padding: 8px 10px 8px 33px; border: 1px solid var(--line-strong);
+    border-radius: 8px; background: #fff; font-size: 12.5px; color: var(--ink); outline: none; transition: .15s;
+  }
+  .search input::placeholder { color: #a4a9b5; }
+  .search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(90,82,217,.12); }
+  .filter-btn {
+    border: 1px solid var(--line-strong); background: #fff; border-radius: 8px;
+    height: 34px; padding: 0 11px; display: flex; align-items: center; gap: 7px;
+    color: #626878; font-size: 12.5px; font-weight: 500;
+  }
+  .filter-btn:hover { background: #f9f9fc; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 850px; }
+  thead th {
+    text-align: left; font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: #9298a6; background: #fbfbfd;
+    padding: 11px 18px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  thead th.num { text-align: right; }
+  tbody tr { cursor: pointer; transition: background .12s; }
+  tbody tr:hover { background: #fafaff; }
+  tbody tr:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  tbody td { padding: 13px 18px; border-bottom: 1px solid #f0f1f5; font-size: 13px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .inv-id { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .inv-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .client-cell { display: flex; align-items: center; gap: 10px; }
+  .client-name { font-weight: 550; }
+  .client-cell .avatar { width: 27px; height: 27px; font-size: 10px; }
+  .date-cell { color: #5f6574; font-size: 12.5px; white-space: nowrap; }
+  .amount { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .status {
+    display: inline-flex; align-items: center; gap: 6px; border-radius: 20px;
+    padding: 4px 9px; font-size: 11.5px; font-weight: 650; white-space: nowrap;
+  }
+  .status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status.overdue { background: #fff0ef; color: #c64248; }
+  .status.pending { background: #fff6e6; color: #a76d0c; }
+  .status.paid { background: #e9f8ef; color: #1e7f4e; }
+  .chev { color: #b3b8c4; text-align: right; }
+  tbody tr:hover .chev { color: var(--primary); }
+  .card-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 18px; border-top: 1px solid var(--line); background: #fcfcfe;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .foot-links { display: flex; gap: 16px; }
+  .foot-links button { border: 0; background: none; padding: 0; color: var(--muted); font-size: 11.5px; }
+  .foot-links button:hover { color: var(--primary); }
+
+  /* ---------- State views ---------- */
+  .state-view { display: none; }
+  .state-view.visible { display: block; }
+  .skeleton-row { display: flex; align-items: center; gap: 20px; padding: 16px 18px; border-bottom: 1px solid #f0f1f5; }
+  .skeleton-row:last-child { border-bottom: 0; }
+  .sk { background: linear-gradient(90deg, #f0f1f5 25%, #f8f9fb 50%, #f0f1f5 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite linear; border-radius: 5px; height: 11px; }
+  .sk.circle { width: 27px; height: 27px; border-radius: 50%; flex: none; }
+  .sk.w1 { width: 96px; } .sk.w2 { width: 130px; } .sk.w3 { width: 70px; }
+  .sk.w4 { width: 58px; margin-left: auto; } .sk.w5 { width: 62px; } .sk.w6 { width: 16px; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .loading-note { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .spinner { width: 13px; height: 13px; border: 2px solid #e1dcfb; border-top-color: var(--primary); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-view, .error-view { text-align: center; padding: 58px 24px 62px; }
+  .empty-art { width: 116px; height: 94px; margin: 0 auto 18px; }
+  .empty-view h3, .error-view h3 { font-size: 16px; margin: 0 0 7px; letter-spacing: -.015em; }
+  .empty-view p, .error-view p { font-size: 12.5px; color: var(--muted); max-width: 360px; margin: 0 auto 18px; line-height: 1.6; }
+  .error-icon {
+    width: 46px; height: 46px; border-radius: 14px; margin: 0 auto 18px;
+    display: grid; place-items: center; background: #fff0ef; color: var(--red);
+  }
+  .error-code { font-size: 10.5px; color: #b0b5c1; letter-spacing: .05em; margin-top: 14px; }
+
+  /* ---------- Drawer ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(18, 21, 31, .36); z-index: 40;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(470px, 100%);
+    background: #fff; z-index: 50; box-shadow: var(--shadow-lg);
+    transform: translateX(100%); transition: transform .26s cubic-bezier(.22,.7,.24,1);
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { padding: 22px 24px 18px; border-bottom: 1px solid var(--line); }
+  .drawer-head .row1 { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .drawer-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .drawer-title { font-size: 21px; font-weight: 700; letter-spacing: -.03em; margin: 5px 0 10px; }
+  .close-btn { border: 0; background: #f4f5f8; color: #757b89; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .close-btn:hover { background: #e9ebf1; color: var(--ink); }
+  .drawer-body { overflow-y: auto; padding: 20px 24px 24px; flex: 1; }
+  .detail-client { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .detail-client .avatar { width: 40px; height: 40px; font-size: 13px; }
+  .detail-client b { display: block; font-size: 14px; }
+  .detail-client small { color: var(--muted); font-size: 11.5px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .detail-grid label { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; color: #979ca9; font-weight: 700; margin-bottom: 5px; }
+  .detail-grid div > span { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: #9298a6; margin: 22px 0 10px; }
+  .line-item { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; font-size: 12.5px; }
+  .line-item .li-name { font-weight: 550; color: var(--ink-2); }
+  .line-item .li-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .line-item .li-amt { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .totals { margin-top: 12px; border-top: 1px dashed var(--line-strong); padding-top: 12px; }
+  .total-line { display: flex; justify-content: space-between; font-size: 12.5px; color: #6c7281; padding: 4px 0; }
+  .total-line.grand { color: var(--ink); font-size: 16px; font-weight: 700; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--line); }
+  .timeline { padding: 4px 0 0 4px; }
+  .tl-item { display: flex; gap: 12px; position: relative; padding-bottom: 17px; }
+  .tl-item:not(:last-child)::before { content: ''; position: absolute; left: 4px; top: 13px; bottom: 1px; width: 1px; background: var(--line-strong); }
+  .tl-dot { width: 9px; height: 9px; border-radius: 50%; background: #cdd1dc; margin-top: 4px; flex: none; z-index: 1; }
+  .tl-dot.done { background: var(--green); }
+  .tl-dot.warn { background: var(--red); }
+  .tl-text { font-size: 12.5px; color: var(--ink-2); font-weight: 500; }
+  .tl-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .note-box { background: #f8f8fb; border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px; font-size: 12px; color: #6c7281; line-height: 1.6; }
+  .drawer-foot { border-top: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 9px; background: #fff; }
+  .drawer-foot .btn { flex: 1; }
+
+  /* ---------- Modal ---------- */
+  .modal-wrap { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-wrap.open { display: flex; }
+  .modal {
+    background: #fff; width: min(480px, 100%); border-radius: 15px; box-shadow: 0 24px 70px rgba(16,20,35,.24);
+    padding: 24px; animation: pop .2s ease-out;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  .modal h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -.025em; }
+  .modal > p { margin: 0 0 20px; font-size: 12.5px; color: var(--muted); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 11px;
+    font-size: 12.5px; color: var(--ink); outline: none; background: #fff;
+  }
+  .field textarea { resize: vertical; min-height: 66px; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(90,82,217,.12); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 80;
+    background: var(--ink); color: #fff; border-radius: 10px; padding: 11px 15px;
+    display: flex; align-items: center; gap: 10px; font-size: 12.5px;
+    box-shadow: 0 12px 30px rgba(16,20,35,.25);
+    opacity: 0; transform: translateY(12px); pointer-events: none; transition: .22s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast svg { color: #7ee0a6; }
+
+  .mobile-menu { display: none; }
+
+  @media (max-width: 1100px) {
+    .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .content { padding: 28px 24px 48px; }
+    .topbar { padding: 0 24px; }
+  }
+  @media (max-width: 820px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .mobile-menu { display: grid; }
+    .state-switch > span { display: none; }
+    .topbar { gap: 10px; }
+    .segmented button { padding: 5px 7px; font-size: 11px; }
+    .page-head { flex-direction: column; align-items: flex-start; }
+    .search input { width: 100%; }
+    .search { flex: 1; }
+  }
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: 1fr; }
+    .content { padding: 22px 16px 40px; }
+    .topbar { padding: 0 16px; }
+    .top-right { gap: 9px; }
+    .crumbs span:first-child, .crumbs svg { display: none; }
+    .drawer-foot { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h4l3-8 5 16 3-8h5" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Pulseboard</div>
+        <div class="brand-sub">Northstar Studio</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Workspace</div>
+    <nav class="nav">
+      <button class="nav-item active" data-nav="Invoices">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        Invoices <span class="nav-count" id="navCount">6</span>
+      </button>
+      <button class="nav-item" data-nav="Clients">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Clients
+      </button>
+      <button class="nav-item" data-nav="Payouts">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+        Payouts
+      </button>
+      <button class="nav-item" data-nav="Settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9c.14.6.7 1 1.32 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="side-card">
+      <h4>Get paid faster</h4>
+      <p>Set up automatic reminders for overdue invoices and never chase a client again.</p>
+      <button onclick="toast('Reminder settings opened')">Set up reminders →</button>
+    </div>
+
+    <div class="profile">
+      <div class="avatar violet">SK</div>
+      <div>
+        <div class="profile-name">Sara Kovic</div>
+        <div class="profile-role">Operations lead</div>
+      </div>
+      <div class="dots">···</div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <button class="icon-btn mobile-menu" onclick="toast('Navigation menu')" aria-label="Menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <span>Workspace</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b9bdc8" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+        <b>Invoices</b>
+      </div>
+      <div class="top-right">
+        <div class="state-switch">
+          <span>Preview state</span>
+          <div class="segmented" id="stateSwitch" role="group" aria-label="Preview state">
+            <button data-state="loading">Loading</button>
+            <button data-state="empty">Empty</button>
+            <button data-state="error">Error</button>
+            <button data-state="data" class="active">Full data</button>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="toast('3 new notifications')" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="avatar violet top-avatar">SK</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Invoices</h1>
+          <p>Track what's owed, follow up on what's late, and get paid on time.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Create invoice
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Outstanding</span>
+            <span class="stat-icon violet"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          </div>
+          <div class="stat-value" id="statOutstanding">$84,950</div>
+          <div class="stat-foot">
+            <span class="stat-note">Across 4 open invoices</span>
+            <svg class="spark" viewBox="0 0 74 24" fill="none"><path d="M2 18 L14 15 L26 17 L38 9 L50 12 L62 5 L72 7" stroke="#7c6cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 18 L14 15 L26 17 L38 9 L50 12 L62 5 L72 7 L72 24 L2 24Z" fill="url(#g1)" opacity=".25"/><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7c6cff"/><stop offset="1" stop-color="#7c6cff" stop-opacity="0"/></linearGradient></defs></svg>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Overdue</span>
+            <span class="stat-icon red"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          </div>
+          <div class="stat-value" id="statOverdue">$51,150</div>
+          <div class="stat-foot">
+            <span class="stat-note">2 need attention</span>
+            <span class="trend down">+12% MoM</span>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Paid this month</span>
+            <span class="stat-icon green"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></span>
+          </div>
+          <div class="stat-value" id="statPaid">$20,250</div>
+          <div class="stat-foot">
+            <span class="stat-note">2 settled</span>
+            <span class="trend">+8% MoM</span>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Avg. time to pay</span>
+            <span class="stat-icon amber"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>
+          </div>
+          <div class="stat-value">18 <span style="font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0">days</span></div>
+          <div class="stat-foot">
+            <span class="stat-note">Goal: under 21 days</span>
+            <svg class="spark" viewBox="0 0 74 24" fill="none"><path d="M2 17 L14 19 L26 12 L38 14 L50 8 L62 10 L72 4" stroke="#e0a33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Queue -->
+      <section class="card">
+        <div class="card-toolbar">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Filter by status">
+            <button class="tab active" data-filter="All">All <span class="count" id="cntAll">6</span></button>
+            <button class="tab" data-filter="Overdue">Overdue <span class="count" id="cntOverdue">2</span></button>
+            <button class="tab" data-filter="Pending">Pending <span class="count" id="cntPending">2</span></button>
+            <button class="tab" data-filter="Paid">Paid <span class="count" id="cntPaid">2</span></button>
+          </div>
+          <div class="toolbar-right">
+            <div class="search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="searchInput" type="search" placeholder="Search invoices or clients…" aria-label="Search invoices" />
+            </div>
+            <button class="filter-btn" onclick="toast('Advanced filters')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Full data -->
+        <div class="state-view visible" id="view-data">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Client</th>
+                  <th>Issued</th>
+                  <th>Due date</th>
+                  <th class="num">Amount</th>
+                  <th>Status</th>
+                  <th aria-label="Open"></th>
+                </tr>
+              </thead>
+              <tbody id="invoiceRows"></tbody>
+            </table>
+          </div>
+          <div class="card-foot">
+            <span id="resultCount">Showing 6 of 6 invoices</span>
+            <div class="foot-links">
+              <button onclick="toast('Exporting CSV…')">Export CSV</button>
+              <button onclick="toast('Viewing all invoices')">View all →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="state-view" id="view-loading">
+          <div id="skeletonRows"></div>
+          <div class="card-foot"><span class="loading-note"><span class="spinner"></span> Loading invoices…</span></div>
+        </div>
+
+        <!-- Empty -->
+        <div class="state-view" id="view-empty">
+          <div class="empty-view">
+            <svg class="empty-art" viewBox="0 0 116 94" fill="none">
+              <ellipse cx="58" cy="83" rx="38" ry="6" fill="#f0f1f6"/>
+              <rect x="29" y="14" width="58" height="62" rx="6" fill="#fff" stroke="#dcdee8" stroke-width="2"/>
+              <rect x="29" y="14" width="58" height="15" rx="6" fill="#f2f0ff"/>
+              <circle cx="39" cy="21.5" r="2" fill="#c4bcf7"/><circle cx="47" cy="21.5" r="2" fill="#c4bcf7"/>
+              <path d="M40 41h26M40 50h36M40 59h20" stroke="#e6e7ee" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="80" cy="64" r="18" fill="#efedff" stroke="#ded9ff" stroke-width="2"/>
+              <path d="M74 64h12M80 58v12" stroke="#7c6cff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <h3 id="emptyTitle">No invoices yet</h3>
+            <p id="emptyText">When you create your first invoice, it will show up here. Get started by adding one now.</p>
+            <button class="btn btn-primary btn-sm" onclick="openModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Create invoice
+            </button>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="state-view" id="view-error">
+          <div class="error-view">
+            <div class="error-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+            </div>
+            <h3>We couldn't load your invoices</h3>
+            <p>Something went wrong while fetching your invoice queue. Check your connection and try again.</p>
+            <button class="btn btn-ghost btn-sm" onclick="setState('data'); toast('Invoices loaded successfully')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Retry
+            </button>
+            <div class="error-code">Error code: INV_FETCH_FAILED · 503</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ============ DRAWER ============ -->
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Invoice details" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="row1">
+      <div>
+        <div class="drawer-eyebrow">Invoice details</div>
+        <div class="drawer-title" id="dTitle">INV-2026-048</div>
+        <span class="status" id="dStatus"></span>
+      </div>
+      <button class="close-btn" onclick="closeDrawer()" aria-label="Close details">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+  <div class="drawer-foot">
+    <button class="btn btn-ghost" onclick="toast('Downloading PDF…')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
+      PDF
+    </button>
+    <button class="btn btn-ghost" id="dRemind" onclick="toast('Payment reminder sent')">Send reminder</button>
+    <button class="btn btn-primary" id="dPay" onclick="markPaid()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+      Mark paid
+    </button>
+  </div>
+</aside>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-wrap" id="modalWrap" role="dialog" aria-modal="true" aria-label="Create invoice">
+  <div class="modal">
+    <div class="row1" style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <h2>Create invoice</h2>
+        <p>Bill a client for work completed this period.</p>
+      </div>
+      <button class="close-btn" onclick="closeModal()" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="createForm">
+      <div class="field">
+        <label for="fClient">Client</label>
+        <select id="fClient" required>
+          <option value="">Select a client…</option>
+          <option>Northwind Labs</option>
+          <option>Meridian Health</option>
+          <option>Aster &amp; Co.</option>
+          <option>Vela Robotics</option>
+          <option>Kestrel Studio</option>
+          <option>Fieldnote Inc.</option>
+          <option>Orbital Foods</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fDesc">Description</label>
+        <input id="fDesc" placeholder="e.g. Design retainer — October" required />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fAmount">Amount ($)</label>
+          <input id="fAmount" type="number" min="1" step="0.01" placeholder="0.00" required />
+        </div>
+        <div class="field">
+          <label for="fDue">Due date</label>
+          <input id="fDue" type="date" value="2026-11-23" required />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create invoice</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script>
+  // ---------- Data ----------
+  let invoices = [
+    { id: 'INV-2026-048', client: 'Northwind Labs',  initials: 'NL', color: 'blue',   issued: 'Oct 02, 2026', due: 'Oct 16, 2026', amount: 18400, status: 'Overdue', desc: 'Product design retainer — September',
+      items: [['Senior product design', '120 hrs × $145', 17400], ['Design system updates', '10 hrs × $100', 1000]], note: 'Follow-up sent on Oct 19. Client requested an extension until Nov 6.' },
+    { id: 'INV-2026-047', client: 'Meridian Health',  initials: 'MH', color: 'teal',   issued: 'Sep 26, 2026', due: 'Oct 10, 2026', amount: 32750, status: 'Overdue', desc: 'Platform build — milestone 3',
+      items: [['Engineering — milestone 3', 'Fixed fee', 28000], ['QA & testing', '45 hrs × $105', 4750]], note: 'Awaiting approval from their procurement team. Escalated to account owner.' },
+    { id: 'INV-2026-049', client: 'Aster & Co.',      initials: 'AC', color: 'rose',   issued: 'Oct 08, 2026', due: 'Oct 24, 2026', amount: 9200,  status: 'Pending', desc: 'Brand system + web refresh',
+      items: [['Brand identity', 'Fixed fee', 6000], ['Website refresh', '32 hrs × $100', 3200]], note: 'Due today. Friendly reminder scheduled for tomorrow morning.' },
+    { id: 'INV-2026-050', client: 'Vela Robotics',    initials: 'VR', color: 'amber',  issued: 'Oct 14, 2026', due: 'Nov 13, 2026', amount: 24600, status: 'Pending', desc: 'MVP engineering sprint',
+      items: [['Full-stack engineering', '160 hrs × $140', 22400], ['DevOps setup', '22 hrs × $100', 2200]], note: 'Net 30 terms. Auto-reminder enabled 3 days before due date.' },
+    { id: 'INV-2026-046', client: 'Kestrel Studio',   initials: 'KS', color: 'violet', issued: 'Sep 18, 2026', due: 'Oct 02, 2026', amount: 12800, status: 'Paid',    desc: 'UX audit & research',
+      items: [['UX audit', 'Fixed fee', 9800], ['User interviews', '30 hrs × $100', 3000]], note: 'Paid in full on Sep 29 via bank transfer. Thank you!' },
+    { id: 'INV-2026-045', client: 'Fieldnote Inc.',   initials: 'FI', color: 'slate',  issued: 'Sep 04, 2026', due: 'Oct 04, 2026', amount: 7450,  status: 'Paid',    desc: 'Maintenance & support — Q3',
+      items: [['Maintenance retainer', 'Fixed fee', 7450]], note: 'Paid on Oct 1 via ACH. Receipt emailed to client.' }
+  ];
+
+  let activeFilter = 'All';
+  let previewState = 'data';
+  let selectedId = null;
+  let toastTimer;
+
+  const money = n => '$' + n.toLocaleString('en-US');
+  const statusClass = s => s.toLowerCase();
+  const $ = id => document.getElementById(id);
+
+  function toast(text) {
+    $('toastText').textContent = text;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+  }
+
+  function renderStats() {
+    const open = invoices.filter(i => i.status !== 'Paid');
+    const overdue = invoices.filter(i => i.status === 'Overdue');
+    const paid = invoices.filter(i => i.status === 'Paid');
+    $('statOutstanding').textContent = money(open.reduce((s,i) => s + i.amount, 0));
+    $('statOverdue').textContent = money(overdue.reduce((s,i) => s + i.amount, 0));
+    $('statPaid').textContent = money(paid.reduce((s,i) => s + i.amount, 0));
+    $('navCount').textContent = invoices.length;
+    $('cntAll').textContent = invoices.length;
+    $('cntOverdue').textContent = overdue.length;
+    $('cntPending').textContent = invoices.filter(i => i.status === 'Pending').length;
+    $('cntPaid').textContent = paid.length;
+    document.querySelector('.stat-note').textContent = `Across ${open.length} open invoice${open.length === 1 ? '' : 's'}`;
+  }
+
+  function filtered() {
+    const q = $('searchInput').value.trim().toLowerCase();
+    return invoices.filter(i => {
+      const matchesStatus = activeFilter === 'All' || i.status === activeFilter;
+      const matchesQuery = !q || (i.id + ' ' + i.client + ' ' + i.desc).toLowerCase().includes(q);
+      return matchesStatus && matchesQuery;
+    });
+  }
+
+  function renderRows() {
+    const list = filtered();
+    $('invoiceRows').innerHTML = list.map(i => `
+      <tr tabindex="0" data-id="${i.id}" aria-label="Open ${i.id} for ${i.client}">
+        <td>
+          <div class="inv-id">${i.id}</div>
+          <div class="inv-desc">${escapeHtml(i.desc)}</div>
+        </td>
+        <td>
+          <div class="client-cell">
+            <div class="avatar ${i.color}">${i.initials}</div>
+            <span class="client-name">${i.client}</span>
+          </div>
+        </td>
+        <td class="date-cell">${i.issued}</td>
+        <td class="date-cell">${i.due}</td>
+        <td class="amount">${money(i.amount)}</td>
+        <td><span class="status ${statusClass(i.status)}"><i></i>${i.status}</span></td>
+        <td class="chev">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+        </td>
+      </tr>`).join('');
+    $('resultCount').textContent = list.length
+      ? `Showing ${list.length} of ${invoices.length} invoice${invoices.length === 1 ? '' : 's'}`
+      : `No matching invoices`;
+    document.querySelectorAll('#invoiceRows tr').forEach(row => {
+      row.addEventListener('click', () => openDrawer(row.dataset.id));
+      row.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(row.dataset.id); }
+      });
+    });
+
+    if (!list.length && previewState === 'data') {
+      $('view-data').querySelector('.table-wrap').style.display = 'none';
+      $('emptyTitle').textContent = 'No matching invoices';
+      $('emptyText').textContent = 'Try a different search term or status filter to find what you are looking for.';
+      showView('empty', false);
+    } else {
+      $('view-data').querySelector('.table-wrap').style.display = '';
+      if (previewState === 'data') showView('data', false);
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function showView(state, syncSwitch = true) {
+    ['loading','empty','error','data'].forEach(s => $('view-' + s).classList.toggle('visible', s === state));
+    if (syncSwitch) {
+      document.querySelectorAll('#stateSwitch button').forEach(b => b.classList.toggle('active', b.dataset.state === state));
+    }
+    if (state === 'empty' && syncSwitch) {
+      $('emptyTitle').textContent = 'No invoices yet';
+      $('emptyText').textContent = 'When you create your first invoice, it will show up here. Get started by adding one now.';
+    }
+  }
+
+  function setState(state) {
+    previewState = state;
+    showView(state);
+    if (state === 'data') renderRows();
+    if (state === 'loading') {
+      $('skeletonRows').innerHTML = Array.from({length: 5}, () => `
+        <div class="skeleton-row">
+          <div class="sk circle"></div>
+          <div class="sk w1"></div><div class="sk w2"></div>
+          <div class="sk w3"></div><div class="sk w3"></div>
+          <div class="sk w4"></div><div class="sk w5"></div><div class="sk w6"></div>
+        </div>`).join('');
+      clearTimeout(setState._t);
+      setState._t = setTimeout(() => {
+        if (previewState === 'loading') { setState('data'); toast('Invoices loaded'); }
+      }, 2200);
+    }
+  }
+
+  // ---------- Drawer ----------
+  function openDrawer(id) {
+    const inv = invoices.find(i => i.id === id);
+    if (!inv) return;
+    selectedId = id;
+    $('dTitle').textContent = inv.id;
+    $('dStatus').outerHTML = `<span class="status ${statusClass(inv.status)}" id="dStatus"><i></i>${inv.status}</span>`;
+    const subtotal = inv.items.reduce((s,it) => s + it[2], 0);
+    const paid = inv.status === 'Paid';
+    $('dBody').innerHTML = `
+      <div class="detail-client">
+        <div class="avatar ${inv.color}">${inv.initials}</div>
+        <div><b>${inv.client}</b><small>billing@${inv.client.toLowerCase().replace(/[^a-z]/g,'')}.com</small></div>
+      </div>
+      <div class="detail-grid">
+        <div><label>Issued</label><span>${inv.issued}</span></div>
+        <div><label>Due date</label><span>${inv.due}</span></div>
+        <div><label>Terms</label><span>Net 30</span></div>
+        <div><label>Payment method</label><span>Bank transfer</span></div>
+      </div>
+      <div class="section-title">Line items</div>
+      ${inv.items.map(it => `
+        <div class="line-item">
+          <div><div class="li-name">${escapeHtml(it[0])}</div><div class="li-sub">${escapeHtml(it[1])}</div></div>
+          <div class="li-amt">${money(it[2])}</div>
+        </div>`).join('')}
+      <div class="totals">
+        <div class="total-line"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+        <div class="total-line"><span>Tax (0%)</span><span>$0</span></div>
+        <div class="total-line grand"><span>Total due</span><span>${money(inv.amount)}</span></div>
+      </div>
+      <div class="section-title">Activity</div>
+      <div class="timeline">
+        <div class="tl-item"><span class="tl-dot done"></span><div><div class="tl-text">Invoice created</div><div class="tl-sub">${inv.issued} · by Sara Kovic</div></div></div>
+        <div class="tl-item"><span class="tl-dot done"></span><div><div class="tl-text">Sent to ${inv.client}</div><div class="tl-sub">${inv.issued} · via email</div></div></div>
+        ${paid
+          ? `<div class="tl-item"><span class="tl-dot done"></span><div><div class="tl-text">Payment received</div><div class="tl-sub">Paid in full · ${money(inv.amount)}</div></div></div>`
+          : inv.status === 'Overdue'
+            ? `<div class="tl-item"><span class="tl-dot warn"></span><div><div class="tl-text">Payment overdue</div><div class="tl-sub">${inv.due} · no payment received</div></div></div>`
+            : `<div class="tl-item"><span class="tl-dot"></span><div><div class="tl-text">Awaiting payment</div><div class="tl-sub">Due ${inv.due}</div></div></div>`}
+      </div>
+      <div class="section-title">Internal note</div>
+      <div class="note-box">${inv.note}</div>`;
+    $('dPay').style.display = paid ? 'none' : '';
+    $('dRemind').textContent = paid ? 'Resend receipt' : 'Send reminder';
+    $('drawer').classList.add('open');
+    $('drawer').setAttribute('aria-hidden', 'false');
+    $('overlay').classList.add('open');
+  }
+
+  function closeDrawer() {
+    $('drawer').classList.remove('open');
+    $('drawer').setAttribute('aria-hidden', 'true');
+    $('overlay').classList.remove('open');
+    selectedId = null;
+  }
+
+  function markPaid() {
+    const inv = invoices.find(i => i.id === selectedId);
+    if (!inv) return;
+    inv.status = 'Paid';
+    inv.note = 'Payment received in full. Receipt sent to client.';
+    renderStats();
+    renderRows();
+    openDrawer(inv.id);
+    toast(`${inv.id} marked as paid`);
+  }
+
+  // ---------- Modal ----------
+  function openModal() {
+    $('modalWrap').classList.add('open');
+    $('fDesc').focus();
+  }
+  function closeModal() {
+    $('modalWrap').classList.remove('open');
+    $('createForm').reset();
+    $('fDue').value = '2026-11-23';
+  }
+
+  $('createForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const client = $('fClient').value;
+    const desc = $('fDesc').value.trim();
+    const amount = Number($('fAmount').value);
+    const dueRaw = $('fDue').value;
+    if (!client || !desc || !amount || !dueRaw) return;
+    const palette = ['violet','rose','teal','amber','blue','slate'];
+    const hex = ['#8d7df6','#f09a9a','#6ccfc0','#f4c46b','#7bb6f3','#9ea8bd'];
+    const initials = client.split(/\s+|&/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+    const dueDate = new Date(dueRaw + 'T00:00:00');
+    const issuedDate = new Date('2026-10-24T00:00:00');
+    const fmt = d => d.toLocaleDateString('en-US', {month:'short', day:'2-digit', year:'numeric'});
+    const nextNum = 51 + invoices.length - 6;
+    const inv = {
+      id: `INV-2026-${String(nextNum).padStart(3,'0')}`,
+      client, initials, color: palette[invoices.length % palette.length],
+      issued: fmt(issuedDate), due: fmt(dueDate), amount, status: 'Pending', desc,
+      items: [[desc, 'Fixed fee', amount]], note: 'New invoice created. Ready to send to the client.'
+    };
+    invoices.unshift(inv);
+    closeModal();
+    setState('data');
+    activeFilter = 'All';
+    document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.filter === 'All'));
+    renderStats();
+    renderRows();
+    toast(`${inv.id} created for ${client}`);
+  });
+
+  // ---------- Events ----------
+  document.querySelectorAll('#stateSwitch button').forEach(b => {
+    b.addEventListener('click', () => setState(b.dataset.state));
+  });
+  document.querySelectorAll('#tabs .tab').forEach(b => {
+    b.addEventListener('click', () => {
+      activeFilter = b.dataset.filter;
+      document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('active', x === b));
+      renderRows();
+    });
+  });
+  $('searchInput').addEventListener('input', () => { if (previewState === 'data') renderRows(); });
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      if (b.dataset.nav !== 'Invoices') toast(`${b.dataset.nav} is not part of this preview`);
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeDrawer(); closeModal(); }
+  });
+
+  renderStats();
+  renderRows();
+</script>
+</body>
+</html>

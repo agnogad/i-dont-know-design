@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Tempo FM — independent, listener-supported ambient and electronic internet radio. Broadcasting 24/7 from Berlin. No ads, ever." />
+<meta name="theme-color" content="#0a0b0d" />
+<title>Tempo FM — Sound for the in-between</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#0a0b0d;
+  --bg-soft:#0e1013;
+  --panel:#13161a;
+  --panel-2:#181c21;
+  --line:rgba(244,242,236,.11);
+  --line-strong:rgba(244,242,236,.22);
+  --text:#f4f2ec;
+  --muted:#9b9ea4;
+  --dim:#6c7077;
+  --lime:#c9f24d;
+  --pink:#ff5f7e;
+  --violet:#8b7cff;
+  --amber:#ffb35c;
+  --sans:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+  --mono:'DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --max:1240px;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--lime);color:#0a0b0d}
+img,svg,canvas{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:2px}
+section{scroll-margin-top:110px}
+
+/* film grain */
+.grain{
+  position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- shared bits ---------- */
+.wrap{width:min(100% - 48px,var(--max));margin-inline:auto}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--lime);margin:0 0 18px;display:flex;align-items:center;gap:12px;
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+.mono{font-family:var(--mono)}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:48px}
+.section-head h2{
+  font-size:clamp(34px,5vw,64px);line-height:.98;letter-spacing:-.045em;font-weight:600;margin:0;
+}
+.section-head p.lead{max-width:390px;margin:0;color:var(--muted);font-size:15px;line-height:1.7}
+.rule{height:1px;background:var(--line)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);display:inline-block;flex:none}
+.dot.pulse{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(201,242,77,.5)}50%{opacity:.65;box-shadow:0 0 0 7px rgba(201,242,77,0)}}
+
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---------- header ---------- */
+.site-header{
+  position:sticky;top:0;z-index:80;height:74px;
+  background:rgba(10,11,13,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{height:100%;display:flex;align-items:center;gap:32px}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.brand-mark{display:flex;align-items:flex-end;gap:3px;height:22px;width:26px}
+.brand-mark i{width:3px;background:var(--lime);border-radius:2px;height:40%;animation:mark 1.1s ease-in-out infinite alternate}
+.brand-mark i:nth-child(2){height:95%;animation-delay:.18s}
+.brand-mark i:nth-child(3){height:62%;animation-delay:.36s}
+.brand-mark i:nth-child(4){height:80%;animation-delay:.54s}
+.brand-mark i:nth-child(5){height:35%;animation-delay:.72s}
+@keyframes mark{from{transform:scaleY(.5)}to{transform:scaleY(1)}}
+.brand-name{font-weight:700;font-size:19px;letter-spacing:-.04em;white-space:nowrap}
+.brand-name span{color:var(--lime)}
+.nav{display:flex;gap:28px;margin-left:auto}
+.nav a{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);transition:color .25s;position:relative;padding:8px 0;
+}
+.nav a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--lime);transition:width .3s var(--ease)}
+.nav a:hover,.nav a.active{color:var(--text)}
+.nav a:hover::after,.nav a.active::after{width:100%}
+.header-live{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted);border-left:1px solid var(--line);padding-left:24px;white-space:nowrap}
+.menu-btn{display:none;background:none;border:1px solid var(--line);width:40px;height:40px;align-items:center;justify-content:center;flex-direction:column;gap:5px;margin-left:auto}
+.menu-btn i{display:block;width:16px;height:1px;background:var(--text);transition:.25s}
+
+/* ticker */
+.ticker{background:var(--lime);color:#0a0b0d;overflow:hidden;border-bottom:1px solid rgba(0,0,0,.2)}
+.ticker-track{display:flex;width:max-content;animation:marquee 34s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-group{display:flex;flex:none}
+.ticker span{
+  font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  line-height:30px;padding:0 22px;white-space:nowrap;
+}
+.ticker span::after{content:"✦";margin-left:44px;font-size:9px;opacity:.55}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding:100px 0 104px;border-bottom:1px solid var(--line)}
+.hero-glow{
+  position:absolute;width:760px;height:760px;border-radius:50%;top:-420px;right:-180px;
+  background:radial-gradient(circle,rgba(139,124,255,.16),transparent 66%);filter:blur(30px);pointer-events:none;
+}
+.hero-grid{
+  position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:60px;align-items:center;
+}
+.hero-copy h1{
+  font-size:clamp(56px,8.4vw,116px);line-height:.88;letter-spacing:-.065em;font-weight:600;margin:0 0 32px;
+}
+.hero-copy h1 em{font-style:normal;color:var(--lime);position:relative;display:inline-block}
+.hero-copy h1 em::after{
+  content:"";position:absolute;left:0;right:0;bottom:-.06em;height:4px;background:var(--lime);
+  transform:rotate(-1.2deg);opacity:.55;border-radius:4px;
+}
+.hero-copy .sub{font-size:17px;line-height:1.75;color:var(--muted);max-width:510px;margin:0 0 38px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 24px;border-radius:2px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid transparent;transition:transform .25s var(--ease),background .25s,color .25s,border-color .25s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--lime);color:#0a0b0d;font-weight:500}
+.btn-primary:hover{background:#dcff7f}
+.btn-ghost{border-color:var(--line-strong);color:var(--text)}
+.btn-ghost:hover{border-color:var(--lime);color:var(--lime)}
+.btn svg{width:13px;height:13px;fill:currentColor}
+.hero-stats{display:flex;flex-wrap:wrap;gap:0;margin-top:64px;border-top:1px solid var(--line);padding-top:24px}
+.hero-stats div{padding-right:30px;margin-right:30px;border-right:1px solid var(--line)}
+.hero-stats div:last-child{border:0;margin:0;padding:0}
+.hero-stats strong{display:block;font-size:22px;letter-spacing:-.03em;font-weight:600}
+.hero-stats span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin-top:5px}
+
+.hero-visual{position:relative;height:480px;display:flex;align-items:center;justify-content:center}
+#heroCanvas{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);opacity:.95}
+.signal{
+  position:relative;width:330px;height:330px;display:flex;align-items:center;justify-content:center;
+}
+.orbit{position:absolute;border:1px solid rgba(244,242,236,.13);border-radius:50%;inset:0}
+.orbit.o2{inset:38px;border-style:dashed;border-color:rgba(201,242,77,.24);animation:spin 46s linear infinite}
+.orbit.o3{inset:78px;border-color:rgba(139,124,255,.3);animation:spin 30s linear reverse infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbit::after{
+  content:"";position:absolute;top:-3px;left:50%;width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);
+}
+.orbit.o3::after{background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.signal-core{
+  width:186px;height:186px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#262b31,#0e1013 72%);
+  border:1px solid rgba(244,242,236,.16);
+  box-shadow:inset 0 0 40px rgba(201,242,77,.07),0 24px 70px rgba(0,0,0,.6);
+  animation:breathe 4s ease-in-out infinite;
+}
+@keyframes breathe{50%{box-shadow:inset 0 0 60px rgba(201,242,77,.13),0 24px 90px rgba(0,0,0,.7)}}
+.signal-core .lbl{font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:var(--lime);display:flex;align-items:center;gap:7px}
+.signal-core .clock{font-size:35px;font-weight:500;letter-spacing:-.05em;margin-top:10px;font-variant-numeric:tabular-nums}
+.signal-core .tz{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--dim);margin-top:8px}
+
+/* ---------- live ---------- */
+.live{padding:100px 0;border-bottom:1px solid var(--line);background:var(--bg-soft)}
+.channels{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.channel{
+  position:relative;background:var(--panel);border:1px solid var(--line);padding:26px;
+  transition:border-color .35s,background .35s,transform .4s var(--ease);overflow:hidden;
+}
+.channel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(circle at 10% 0%,rgba(201,242,77,.08),transparent 55%);
+}
+.channel:hover{transform:translateY(-3px);border-color:var(--line-strong)}
+.channel.is-playing{border-color:rgba(201,242,77,.45)}
+.channel.is-playing::before{opacity:1}
+.channel-top{display:flex;align-items:center;justify-content:space-between;position:relative;margin-bottom:28px}
+.channel-id{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim)}
+.channel-status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
+.channel.is-playing .channel-status{color:var(--lime)}
+.channel-main{display:flex;gap:24px;align-items:center;position:relative}
+.channel-art{
+  width:124px;height:124px;flex:none;position:relative;border-radius:2px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.art-1{background:radial-gradient(circle at 70% 20%,#3b4a2a,#151a13 70%)}
+.art-2{background:radial-gradient(circle at 30% 80%,#39253f,#17121b 70%)}
+.channel-art::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 45%);pointer-events:none;
+}
+.disc{
+  width:88px;height:88px;border-radius:50%;
+  background:conic-gradient(from 0deg,#c9f24d,#587a22,#0e110c,#c9f24d,#3c5219,#0e110c,#c9f24d);
+  box-shadow:0 8px 26px rgba(0,0,0,.55);position:relative;
+  animation:spin 9s linear infinite;animation-play-state:paused;
+}
+.art-2 .disc{background:conic-gradient(from 0deg,#ff5f7e,#6d2c48,#100b10,#8b7cff,#402d70,#100b10,#ff5f7e)}
+.channel.is-playing .disc{animation-play-state:running}
+.disc::after{
+  content:"";position:absolute;inset:35%;border-radius:50%;background:#0e1013;border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 0 0 4px rgba(0,0,0,.25);
+}
+.channel-info{min-width:0}
+.channel-info .now{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-bottom:9px}
+.channel-info h3{font-size:clamp(22px,2.5vw,30px);line-height:1.05;letter-spacing:-.04em;font-weight:600;margin:0 0 8px}
+.channel-info .host{color:var(--muted);font-size:14px;margin:0 0 12px}
+.channel-info .host strong{color:var(--text);font-weight:500}
+.channel-info .tags{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.channel-controls{display:flex;align-items:center;gap:18px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line);position:relative}
+.play-btn{
+  width:50px;height:50px;border-radius:50%;flex:none;border:1px solid var(--line-strong);background:transparent;
+  display:flex;align-items:center;justify-content:center;transition:.3s var(--ease);
+}
+.play-btn:hover{background:var(--lime);color:#0a0b0d;border-color:var(--lime);transform:scale(1.06)}
+.channel.is-playing .play-btn{background:var(--lime);color:#0a0b0d;border-color:var(--lime)}
+.play-btn svg{width:16px;height:16px;fill:currentColor}
+.play-btn .icon-pause{display:none}
+.channel.is-playing .play-btn .icon-play{display:none}
+.channel.is-playing .play-btn .icon-pause{display:block}
+.wave{display:flex;align-items:center;gap:3px;height:34px;flex:1;overflow:hidden}
+.wave i{width:2px;min-width:2px;border-radius:2px;height:4px;background:var(--lime);opacity:.3;transition:opacity .3s}
+.channel.is-playing .wave i{opacity:.85;animation:eq .72s ease-in-out infinite alternate}
+@keyframes eq{from{height:4px}to{height:calc(4px + var(--i) * 1.15px)}}
+.channel-time{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);white-space:nowrap}
+.live-note{margin-top:24px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.live-note::before{content:"";height:1px;width:40px;background:var(--line-strong)}
+
+/* ---------- schedule ---------- */
+.schedule{padding:100px 0;border-bottom:1px solid var(--line)}
+.schedule-list{border-top:1px solid var(--line)}
+.slot{
+  display:grid;grid-template-columns:110px 130px 1fr 230px 74px;gap:20px;align-items:center;
+  padding:24px 14px;border-bottom:1px solid var(--line);transition:background .3s,padding .3s var(--ease);position:relative;
+}
+.slot:hover{background:var(--panel);padding-left:22px}
+.slot.today{background:linear-gradient(90deg,rgba(201,242,77,.075),transparent 70%)}
+.slot.today::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--lime)}
+.slot-day{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted);display:flex;align-items:center;gap:9px}
+.slot.today .slot-day{color:var(--lime)}
+.today-badge{font-family:var(--mono);font-size:8px;background:var(--lime);color:#0a0b0d;padding:3px 5px;letter-spacing:.08em;display:none}
+.slot.today .today-badge{display:inline-block}
+.slot-time{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.slot-show h4{font-size:21px;font-weight:500;letter-spacing:-.03em;margin:0 0 5px}
+.slot-show p{margin:0;font-size:13px;color:var(--muted)}
+.slot-genre{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);line-height:1.9}
+.slot-genre b{display:block;color:var(--muted);font-weight:400}
+.slot-icon{justify-self:end;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.3s}
+.slot:hover .slot-icon{border-color:var(--lime);color:var(--lime);transform:rotate(90deg)}
+.slot-icon svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.6}
+.schedule-foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:28px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+
+/* ---------- archive ---------- */
+.archive{padding:100px 0;border-bottom:1px solid var(--line);background:var(--bg-soft)}
+.mixes{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.mix{border:1px solid var(--line);background:var(--panel);transition:border-color .3s}
+.mix:hover{border-color:var(--line-strong)}
+.mix-top{display:flex;gap:22px;padding:22px}
+.mix-cover{width:112px;height:112px;flex:none;position:relative;overflow:hidden;border-radius:2px}
+.mix-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 50%)}
+.cover-a{background:radial-gradient(circle at 25% 75%,#7da63a,#1a2415 67%)}
+.cover-b{background:radial-gradient(circle at 75% 25%,#a3559e,#1c1220 68%)}
+.cover-c{background:radial-gradient(circle at 30% 30%,#3f7ea8,#101a24 68%)}
+.cover-d{background:radial-gradient(circle at 70% 75%,#c8763c,#22160f 68%)}
+.mix-cover .ring{position:absolute;border:1px solid rgba(255,255,255,.28);border-radius:50%;width:90px;height:90px;top:11px;left:11px}
+.mix-cover .ring:nth-child(2){width:58px;height:58px;top:27px;left:27px;opacity:.6}
+.mix-cover .num{position:absolute;bottom:8px;right:10px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.75)}
+.mix-meta{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.mix-meta .ep{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--lime);margin-bottom:9px}
+.mix-meta h3{font-size:21px;line-height:1.1;letter-spacing:-.035em;margin:0 0 8px;font-weight:600}
+.mix-meta .by{font-size:13px;color:var(--muted);margin:0 0 14px}
+.mix-meta .by strong{color:var(--text);font-weight:500}
+.mix-facts{display:flex;gap:14px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.mix-facts span+span{border-left:1px solid var(--line);padding-left:14px}
+.mix-bottom{border-top:1px solid var(--line);padding:0 22px}
+.mix-toggle{
+  width:100%;background:none;border:0;padding:16px 0;display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);transition:color .25s;
+}
+.mix-toggle:hover{color:var(--lime)}
+.mix-toggle .plus{font-size:16px;line-height:1;transition:transform .35s var(--ease);color:var(--lime)}
+.mix.open .mix-toggle .plus{transform:rotate(45deg)}
+.tracklist{max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+.mix.open .tracklist{max-height:400px}
+.tracklist-inner{padding:0 22px 20px;border-top:1px dashed var(--line)}
+.track{display:grid;grid-template-columns:26px 1fr auto;gap:12px;padding:9px 0;font-size:12px;color:var(--muted);border-bottom:1px solid rgba(244,242,236,.05)}
+.track:last-child{border:0}
+.track .n{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.track .t{color:var(--text)}
+.track .d{font-family:var(--mono);font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+/* ---------- membership ---------- */
+.membership{padding:100px 0 110px;position:relative;overflow:hidden}
+.membership::before{
+  content:"";position:absolute;left:50%;top:-300px;transform:translateX(-50%);width:900px;height:600px;
+  background:radial-gradient(ellipse,rgba(201,242,77,.07),transparent 65%);pointer-events:none;
+}
+.membership .section-head{position:relative}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:20px;position:relative}
+.tier{border:1px solid var(--line);background:var(--panel);padding:36px;display:flex;flex-direction:column;position:relative;transition:transform .4s var(--ease),border-color .3s}
+.tier:hover{transform:translateY(-4px)}
+.tier.featured{border-color:rgba(201,242,77,.4);background:linear-gradient(160deg,rgba(201,242,77,.07),var(--panel) 45%)}
+.tier-badge{position:absolute;top:-1px;right:28px;background:var(--lime);color:#0a0b0d;font-family:var(--mono);font-size:9px;letter-spacing:.16em;padding:7px 11px}
+.tier h3{font-size:26px;letter-spacing:-.04em;margin:0 0 4px;font-weight:600}
+.tier .pitch{color:var(--muted);font-size:14px;margin:0 0 28px;min-height:42px}
+.price{font-size:64px;letter-spacing:-.06em;font-weight:600;line-height:1;margin-bottom:32px}
+.price span{font-family:var(--mono);font-size:13px;letter-spacing:.05em;color:var(--muted);font-weight:400}
+.tier ul{list-style:none;margin:0 0 36px;padding:0;flex:1}
+.tier li{padding:13px 0 13px 28px;position:relative;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.tier li::before{content:"↗";position:absolute;left:0;top:13px;color:var(--lime);font-family:var(--mono);font-size:13px}
+.tier li:last-child{border:0}
+.tier .btn{width:100%}
+.tier.featured .btn{background:var(--lime);color:#0a0b0d}
+.no-ads{
+  margin-top:34px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:20px;padding:30px 0;flex-wrap:wrap;
+}
+.no-ads .claim{font-size:clamp(30px,5.2vw,68px);letter-spacing:-.055em;font-weight:600;line-height:1}
+.no-ads .claim em{font-style:normal;color:var(--lime)}
+.no-ads p{max-width:280px;font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);line-height:2;margin:0}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:56px 0 40px;background:var(--bg-soft)}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;margin-bottom:56px}
+.foot-brand p{color:var(--muted);font-size:14px;line-height:1.7;max-width:290px;margin:18px 0 0}
+.foot-col h5{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin:0 0 18px}
+.foot-col a{display:block;font-size:14px;color:var(--muted);padding:6px 0;transition:color .25s}
+.foot-col a:hover{color:var(--lime)}
+.foot-bottom{border-top:1px solid var(--line);padding-top:24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+/* ---------- mini player ---------- */
+.mini-player{
+  position:fixed;left:24px;right:24px;bottom:24px;z-index:90;max-width:920px;margin-inline:auto;
+  background:rgba(20,23,27,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(201,242,77,.35);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  display:flex;align-items:center;gap:20px;padding:14px 18px;
+  transform:translateY(150%);opacity:0;pointer-events:none;transition:transform .5s var(--ease),opacity .4s;
+}
+.mini-player.show{transform:none;opacity:1;pointer-events:auto}
+.mini-eq{display:flex;align-items:center;gap:3px;height:30px;width:46px;flex:none;justify-content:center}
+.mini-eq i{width:3px;height:5px;background:var(--lime);border-radius:2px;animation:eq .7s ease-in-out infinite alternate}
+.mini-info{flex:1;min-width:0}
+.mini-info .mini-label{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--lime);text-transform:uppercase}
+.mini-info .mini-title{font-size:15px;font-weight:500;letter-spacing:-.02em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-vol{display:flex;align-items:center;gap:10px;color:var(--dim)}
+.mini-vol svg{width:16px;height:16px;fill:currentColor}
+.mini-vol input{width:100px;accent-color:var(--lime);cursor:pointer}
+.mini-ctrl{display:flex;gap:8px}
+.mini-ctrl button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);background:transparent;display:flex;align-items:center;justify-content:center;transition:.25s}
+.mini-ctrl button:hover{border-color:var(--lime);color:var(--lime)}
+.mini-ctrl svg{width:13px;height:13px;fill:currentColor;stroke:currentColor}
+.mini-ctrl .mp-play{display:none}
+.mini-player.paused .mp-pause{display:none}
+.mini-player.paused .mp-play{display:block}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:32px;transform:translate(-50%,30px);z-index:120;
+  background:var(--lime);color:#0a0b0d;padding:14px 22px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;opacity:0;pointer-events:none;transition:.35s var(--ease);box-shadow:0 16px 40px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero-visual{height:380px;order:-1}
+  .signal{width:270px;height:270px}
+  .signal-core{width:160px;height:160px}
+  .orbit.o2{inset:30px}.orbit.o3{inset:62px}
+  .slot{grid-template-columns:90px 110px 1fr 60px}
+  .slot-genre{display:none}
+}
+@media (max-width:760px){
+  .wrap{width:min(100% - 32px,var(--max))}
+  .site-header{height:64px}
+  .nav{
+    position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;
+    background:rgba(10,11,13,.97);border-bottom:1px solid var(--line);padding:8px 16px 16px;
+    display:none;
+  }
+  .nav.open{display:flex}
+  .nav a{padding:13px 0;border-bottom:1px solid var(--line)}
+  .menu-btn{display:flex}
+  .header-live{margin-left:14px;padding-left:14px;font-size:9px}
+  .hero{padding:56px 0 70px}
+  .hero-copy h1{font-size:clamp(48px,13vw,78px)}
+  .hero-stats{margin-top:44px;gap:18px 0}
+  .hero-stats div{padding-right:16px;margin-right:16px}
+  .hero-stats strong{font-size:18px}
+  .live,.schedule,.archive,.membership{padding:72px 0}
+  .section-head{flex-direction:column;align-items:flex-start;gap:18px;margin-bottom:36px}
+  .channels,.mixes,.tiers,.foot-grid{grid-template-columns:1fr}
+  .channel-main{align-items:flex-start}
+  .slot{grid-template-columns:76px 1fr 38px;gap:12px;padding:18px 6px}
+  .slot-time{font-size:11px}
+  .slot-show h4{font-size:18px}
+  .slot-day{font-size:10px}
+  .mix-top{gap:16px}
+  .mix-cover{width:92px;height:92px}
+  .mini-player{left:12px;right:12px;bottom:12px;gap:12px;padding:11px 12px}
+  .mini-vol{display:none}
+  .no-ads .claim{font-size:38px}
+}
+@media (max-width:420px){
+  .channel-main{flex-direction:column}
+  .channel-art{width:100%;height:100px}
+  .brand-name{font-size:17px}
+  .header-live{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Tempo FM home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">tempo<span>.</span>fm</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="#live">Live</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#archive">Archive</a>
+      <a href="#membership">Membership</a>
+    </nav>
+    <div class="header-live"><span class="dot pulse"></span> ON AIR · BERLIN</div>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <div class="ticker-group">
+      <span>Independent radio</span><span>Broadcasting 24/7 from Berlin</span><span>No ads, ever</span><span>Listener supported</span><span>Ambient &amp; electronic</span>
+    </div>
+    <div class="ticker-group">
+      <span>Independent radio</span><span>Broadcasting 24/7 from Berlin</span><span>No ads, ever</span><span>Listener supported</span><span>Ambient &amp; electronic</span>
+    </div>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">Independent internet radio · Berlin</p>
+        <h1>Sound for the <em>in-between.</em></h1>
+        <p class="sub">Ambient and electronic transmissions, streaming nonstop since 2019. No ads, no algorithms — just a signal that stays on, wherever you are.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#live">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+            Listen live
+          </a>
+          <a class="btn btn-ghost" href="#schedule">See this week's shows</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>24/7</strong><span>Broadcast</span></div>
+          <div><strong>02</strong><span>Live channels</span></div>
+          <div><strong>00</strong><span>Ads. Ever.</span></div>
+          <div><strong>DE</strong><span>Berlin</span></div>
+        </div>
+      </div>
+      <div class="hero-visual reveal" aria-hidden="true">
+        <canvas id="heroCanvas"></canvas>
+        <div class="signal">
+          <div class="orbit o1"></div>
+          <div class="orbit o2"></div>
+          <div class="orbit o3"></div>
+          <div class="signal-core">
+            <span class="lbl"><span class="dot pulse"></span> On air</span>
+            <span class="clock" id="clock">00:00:00</span>
+            <span class="tz">Berlin time</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section class="live" id="live">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">01 / On air now</p>
+          <h2>Two channels.<br>One continuous signal.</h2>
+        </div>
+        <p class="lead">Pick a frequency. Channel 1 drifts through ambient tape music, Channel 2 digs into dub and low-end. Press play and stay a while.</p>
+      </div>
+
+      <div class="channels reveal">
+        <article class="channel" data-channel="1" data-title="Nocturne Tape 04 — with Maren Lind">
+          <div class="channel-top">
+            <span class="channel-id">CHANNEL 01 · 88.1</span>
+            <span class="channel-status"><span class="dot"></span><span class="status-text">On air</span></span>
+          </div>
+          <div class="channel-main">
+            <div class="channel-art art-1" aria-hidden="true"><div class="disc"></div></div>
+            <div class="channel-info">
+              <p class="now">Now playing</p>
+              <h3>Nocturne Tape 04</h3>
+              <p class="host">with <strong>Maren Lind</strong></p>
+              <p class="tags">Ambient · Tape loops · Slow drift</p>
+            </div>
+          </div>
+          <div class="channel-controls">
+            <button class="play-btn" aria-label="Play Channel 1" aria-pressed="false">
+              <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+              <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+            </button>
+            <div class="wave" aria-hidden="true"></div>
+            <span class="channel-time">LIVE · 24/7</span>
+          </div>
+        </article>
+
+        <article class="channel" data-channel="2" data-title="Subterranean Dub — with Kenji Sato">
+          <div class="channel-top">
+            <span class="channel-id">CHANNEL 02 · 91.4</span>
+            <span class="channel-status"><span class="dot"></span><span class="status-text">On air</span></span>
+          </div>
+          <div class="channel-main">
+            <div class="channel-art art-2" aria-hidden="true"><div class="disc"></div></div>
+            <div class="channel-info">
+              <p class="now">Now playing</p>
+              <h3>Subterranean Dub</h3>
+              <p class="host">with <strong>Kenji Sato</strong></p>
+              <p class="tags">Dub · Bass · Late-night selections</p>
+            </div>
+          </div>
+          <div class="channel-controls">
+            <button class="play-btn" aria-label="Play Channel 2" aria-pressed="false">
+              <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+              <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+            </button>
+            <div class="wave" aria-hidden="true"></div>
+            <span class="channel-time">LIVE · 24/7</span>
+          </div>
+        </article>
+      </div>
+      <p class="live-note reveal">Switching channels pauses the previous one · No login required</p>
+    </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section class="schedule" id="schedule">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">02 / Weekly transmission</p>
+          <h2>The weekly<br>programme.</h2>
+        </div>
+        <p class="lead">Live shows every day, with automated transmissions from the Tempo FM library filling the hours in between. All times Berlin (CET/CEST).</p>
+      </div>
+
+      <div class="schedule-list reveal">
+        <div class="slot" data-day="Mon">
+          <div class="slot-day">MON <span class="today-badge">TODAY</span></div>
+          <div class="slot-time">19:00–21:00</div>
+          <div class="slot-show"><h4>Night Shift</h4><p>with Elias Voss</p></div>
+          <div class="slot-genre"><b>Slow techno</b><b>Dub</b></div>
+          <div class="slot-icon"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+        </div>
+        <div class="slot" data-day="Tue">
+          <div class="slot-day">TUE <span class="today-badge">TODAY</span></div>
+          <div class="slot-time">20:00–22:00</div>
+          <div class="slot-show"><h4>Tape Studies</h4><p>with Maren Lind</p></div>
+          <div class="slot-genre"><b>Ambient</b><b>Tape loops</b></div>
+          <div class="slot-icon"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+        </div>
+        <div class="slot" data-day="Wed">
+          <div class="slot-day">WED <span class="today-badge">TODAY</span></div>
+          <div class="slot-time">18:30–20:30</div>
+          <div class="slot-show"><h4>Subterranean Dub</h4><p>with Kenji Sato</p></div>
+          <div class="slot-genre"><b>Dub</b><b>Bass</b></div>
+          <div class="slot-icon"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+        </div>
+        <div class="slot" data-day="Thu">
+          <div class="slot-day">THU <span class="today-badge">TODAY</span></div>
+          <div class="slot-time">21:00–23:00</div>
+          <div class="slot-show"><h4>Room Tone</h4><p>with Lior Ben-Ami</p></div>
+          <div class="slot-genre"><b>Field recordings</b><b>Drone</b></div>
+          <div class="slot-icon"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+        </div>
+        <div class="slot" data-day="Fri">
+          <div class="slot-day">FRI <span class="today-badge">TODAY</span></div>
+          <div class="slot-time">22:00–00:00</div>
+          <div class="slot-show"><h4>Nocturne Tape 04</h4><p>with Maren Lind</p></div>
+          <div class="slot-genre"><b>Ambient</b><b>Tape</b></div>
+          <div class="slot-icon"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+        </div>
+        <div class="slot" data-day="Sat">
+          <div class="slot-day">SAT <span class="today-badge">TODAY</span></div>
+          <div class="slot-time">16:00–18:00</div>
+          <div class="slot-show"><h4>Sunroom</h4><p>with Anja Petri</p></div>
+          <div class="slot-genre"><b>Balearic</b><b>Electronic</b></div>
+          <div class="slot-icon"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+        </div>
+        <div class="slot" data-day="Sun">
+          <div class="slot-day">SUN <span class="today-badge">TODAY</span></div>
+          <div class="slot-time">11:00–13:00</div>
+          <div class="slot-show"><h4>Soft Reset</h4><p>with Kenji Sato</p></div>
+          <div class="slot-genre"><b>Downtempo</b><b>Ambient</b></div>
+          <div class="slot-icon"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div>
+        </div>
+      </div>
+      <div class="schedule-foot reveal"><span>Outside live hours · Automated library transmission</span><span>Missing a show? Everything lives on in the archive ↓</span></div>
+    </div>
+  </section>
+
+  <!-- ARCHIVE -->
+  <section class="archive" id="archive">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">03 / From the archive</p>
+          <h2>Past transmissions,<br>kept close.</h2>
+        </div>
+        <p class="lead">Four recent mixes from the Tempo FM rotation. Open a tracklist to see what went into them. Available to members in full.</p>
+      </div>
+
+      <div class="mixes">
+        <article class="mix reveal">
+          <div class="mix-top">
+            <div class="mix-cover cover-a" aria-hidden="true"><div class="ring"></div><div class="ring"></div><span class="num">001</span></div>
+            <div class="mix-meta">
+              <span class="ep">EPISODE 041 · 18.10.2026</span>
+              <h3>Low Tide Frequencies</h3>
+              <p class="by">mixed by <strong>Maren Lind</strong></p>
+              <div class="mix-facts"><span>64 min</span><span>12 tracks</span><span>Ambient</span></div>
+            </div>
+          </div>
+          <div class="mix-bottom">
+            <button class="mix-toggle" aria-expanded="false">Tracklist preview <span class="plus">+</span></button>
+            <div class="tracklist"><div class="tracklist-inner">
+              <div class="track"><span class="n">01</span><span class="t">Maren Lind — Salt Air (Opening)</span><span class="d">06:12</span></div>
+              <div class="track"><span class="n">02</span><span class="t">Aster Thome — Slow Water</span><span class="d">05:48</span></div>
+              <div class="track"><span class="n">03</span><span class="t">Grouper — Holding</span><span class="d">07:31</span></div>
+              <div class="track"><span class="n">04</span><span class="t">Maren Lind — Nocturne Fragment</span><span class="d">08:04</span></div>
+              <div class="track"><span class="n">05</span><span class="t">Elias Voss — Low Tide (Reprise)</span><span class="d">09:17</span></div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="mix reveal">
+          <div class="mix-top">
+            <div class="mix-cover cover-b" aria-hidden="true"><div class="ring"></div><div class="ring"></div><span class="num">002</span></div>
+            <div class="mix-meta">
+              <span class="ep">EPISODE 042 · 02.11.2026</span>
+              <h3>Concrete Garden</h3>
+              <p class="by">mixed by <strong>Kenji Sato</strong></p>
+              <div class="mix-facts"><span>51 min</span><span>09 tracks</span><span>Dub / Bass</span></div>
+            </div>
+          </div>
+          <div class="mix-bottom">
+            <button class="mix-toggle" aria-expanded="false">Tracklist preview <span class="plus">+</span></button>
+            <div class="tracklist"><div class="tracklist-inner">
+              <div class="track"><span class="n">01</span><span class="t">Kenji Sato — Concrete Garden</span><span class="d">05:22</span></div>
+              <div class="track"><span class="n">02</span><span class="t">Basic Channel — Untitled (excerpt)</span><span class="d">07:45</span></div>
+              <div class="track"><span class="n">03</span><span class="t">Ryohei N. — Basement Dub</span><span class="d">06:09</span></div>
+              <div class="track"><span class="n">04</span><span class="t">Lior Ben-Ami — Night Soil</span><span class="d">08:53</span></div>
+              <div class="track"><span class="n">05</span><span class="t">Kenji Sato — Subterranean (Version)</span><span class="d">10:11</span></div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="mix reveal">
+          <div class="mix-top">
+            <div class="mix-cover cover-c" aria-hidden="true"><div class="ring"></div><div class="ring"></div><span class="num">003</span></div>
+            <div class="mix-meta">
+              <span class="ep">EPISODE 043 · 16.11.2026</span>
+              <h3>Night Bus, No Destination</h3>
+              <p class="by">mixed by <strong>Elias Voss</strong></p>
+              <div class="mix-facts"><span>73 min</span><span>14 tracks</span><span>Slow techno</span></div>
+            </div>
+          </div>
+          <div class="mix-bottom">
+            <button class="mix-toggle" aria-expanded="false">Tracklist preview <span class="plus">+</span></button>
+            <div class="tracklist"><div class="tracklist-inner">
+              <div class="track"><span class="n">01</span><span class="t">Elias Voss — Last Stop</span><span class="d">04:58</span></div>
+              <div class="track"><span class="n">02</span><span class="t">Anja Petri — Window Lights</span><span class="d">06:36</span></div>
+              <div class="track"><span class="n">03</span><span class="t">Porter Ricks — Nardis (edit)</span><span class="d">08:20</span></div>
+              <div class="track"><span class="n">04</span><span class="t">Elias Voss — Empty Carriage</span><span class="d">07:02</span></div>
+              <div class="track"><span class="n">05</span><span class="t">Kenji Sato — Underpass</span><span class="d">09:44</span></div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="mix reveal">
+          <div class="mix-top">
+            <div class="mix-cover cover-d" aria-hidden="true"><div class="ring"></div><div class="ring"></div><span class="num">004</span></div>
+            <div class="mix-meta">
+              <span class="ep">EPISODE 044 · 27.11.2026</span>
+              <h3>Hiss &amp; Hum</h3>
+              <p class="by">mixed by <strong>Anja Petri</strong></p>
+              <div class="mix-facts"><span>47 min</span><span>10 tracks</span><span>Downtempo</span></div>
+            </div>
+          </div>
+          <div class="mix-bottom">
+            <button class="mix-toggle" aria-expanded="false">Tracklist preview <span class="plus">+</span></button>
+            <div class="tracklist"><div class="tracklist-inner">
+              <div class="track"><span class="n">01</span><span class="t">Anja Petri — Tape Hiss Ritual</span><span class="d">05:41</span></div>
+              <div class="track"><span class="n">02</span><span class="t">Maren Lind — Hum</span><span class="d">07:26</span></div>
+              <div class="track"><span class="n">03</span><span class="t">Lior Ben-Ami — Warm Static</span><span class="d">06:18</span></div>
+              <div class="track"><span class="n">04</span><span class="t">Anja Petri — Sunroom (Night Edit)</span><span class="d">08:07</span></div>
+              <div class="track"><span class="n">05</span><span class="t">Elias Voss — Soft Reset</span><span class="d">07:55</span></div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBERSHIP -->
+  <section class="membership" id="membership">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">04 / Membership</p>
+          <h2>Keep the signal<br>alive.</h2>
+        </div>
+        <p class="lead">Tempo FM is funded by the people who listen. Your monthly contribution keeps the streams up, the shows independent, and the airwaves commercial-free.</p>
+      </div>
+
+      <div class="tiers reveal">
+        <article class="tier">
+          <h3>Supporter</h3>
+          <p class="pitch">For the regular listener who wants the station to keep running.</p>
+          <div class="price">€5<span> / month</span></div>
+          <ul>
+            <li>Unlimited listening to both live channels</li>
+            <li>Full access to the mix archive</li>
+            <li>Monthly member newsletter</li>
+            <li>No ads, ever</li>
+          </ul>
+          <button class="btn btn-ghost join-btn" data-tier="Supporter">Become a Supporter</button>
+        </article>
+
+        <article class="tier featured">
+          <span class="tier-badge">MOST CHOSEN</span>
+          <h3>Patron</h3>
+          <p class="pitch">For the devoted listener who wants a little more from the signal.</p>
+          <div class="price">€12<span> / month</span></div>
+          <ul>
+            <li>Everything in Supporter</li>
+            <li>Early access to new mixes and live shows</li>
+            <li>Exclusive monthly bonus mix</li>
+            <li>Your name in the quarterly credits</li>
+            <li>No ads, ever</li>
+          </ul>
+          <button class="btn btn-primary join-btn" data-tier="Patron">Become a Patron</button>
+        </article>
+      </div>
+
+      <div class="no-ads reveal">
+        <div class="claim">No ads.<br><em>Ever.</em></div>
+        <p>We answer to listeners, not advertisers. Join 1,400+ members keeping independent radio independent.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="brand-name">tempo<span>.</span>fm</span>
+        </a>
+        <p>Independent ambient and electronic internet radio. Broadcasting 24 hours a day from Berlin, Germany.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Explore</h5>
+        <a href="#live">Listen live</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#archive">Archive</a>
+        <a href="#membership">Membership</a>
+      </div>
+      <div class="foot-col">
+        <h5>Elsewhere</h5>
+        <a href="#live">Bandcamp ↗</a>
+        <a href="#live">Instagram ↗</a>
+        <a href="#live">SoundCloud ↗</a>
+        <a href="#membership">Contact ↗</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Tempo FM · Made in Berlin</span>
+      <span>Listener supported · Ads-free since 2019</span>
+    </div>
+  </div>
+</footer>
+
+<!-- sticky mini player -->
+<div class="mini-player" id="miniPlayer" role="status" aria-live="polite">
+  <div class="mini-eq" aria-hidden="true"></div>
+  <div class="mini-info">
+    <div class="mini-label" id="miniLabel">Channel 01 · Live</div>
+    <div class="mini-title" id="miniTitle">Nocturne Tape 04</div>
+  </div>
+  <div class="mini-vol">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2.5 4 5.5H1.5v5H4L7 13.5zM10 5.5a4 4 0 0 1 0 5M12 3.5a7 7 0 0 1 0 9"/></svg>
+    <input type="range" min="0" max="100" value="72" id="volume" aria-label="Volume" />
+  </div>
+  <div class="mini-ctrl">
+    <button id="miniToggle" aria-label="Pause">
+      <svg class="mp-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+      <svg class="mp-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+    </button>
+    <button id="miniClose" aria-label="Stop playback">
+      <svg viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  document.documentElement.classList.add('js');
+
+  /* ---------- Berlin clock ---------- */
+  var clock = document.getElementById('clock');
+  function tick(){
+    try{
+      clock.textContent = new Intl.DateTimeFormat('en-GB',{
+        timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
+      }).format(new Date());
+    }catch(e){ clock.textContent = new Date().toTimeString().slice(0,8); }
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ---------- highlight today in schedule (Berlin weekday) ---------- */
+  try{
+    var berlinDay = new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Berlin',weekday:'short'}).format(new Date());
+    var slot = document.querySelector('.slot[data-day="'+berlinDay+'"]');
+    if(slot) slot.classList.add('today');
+  }catch(e){}
+
+  /* ---------- waveform bars ---------- */
+  document.querySelectorAll('.wave').forEach(function(wave){
+    for(var i=0;i<26;i++){
+      var bar = document.createElement('i');
+      bar.style.setProperty('--i', i);
+      bar.style.animationDelay = (i * 0.037) + 's';
+      wave.appendChild(bar);
+    }
+  });
+  document.querySelectorAll('.mini-eq').forEach(function(eq){
+    for(var j=0;j<7;j++){
+      var b = document.createElement('i');
+      b.style.setProperty('--i', 2 + (j % 4) * 2);
+      b.style.animationDelay = (j * 0.11) + 's';
+      eq.appendChild(b);
+    }
+  });
+
+  /* ---------- channel playback ---------- */
+  var channels = Array.prototype.slice.call(document.querySelectorAll('.channel'));
+  var mini = document.getElementById('miniPlayer');
+  var miniTitle = document.getElementById('miniTitle');
+  var miniLabel = document.getElementById('miniLabel');
+  var miniToggle = document.getElementById('miniToggle');
+  var active = null;
+
+  function syncMini(){
+    if(!active){ mini.classList.remove('show'); return; }
+    mini.classList.add('show');
+    var playing = active.classList.contains('is-playing');
+    mini.classList.toggle('paused', !playing);
+    miniTitle.textContent = active.dataset.title;
+    miniLabel.textContent = 'Channel ' + active.dataset.channel + ' · ' + (playing ? 'Live' : 'Paused');
+    miniToggle.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
+
+  function stopAll(){
+    channels.forEach(function(c){
+      c.classList.remove('is-playing');
+      var b = c.querySelector('.play-btn');
+      b.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-label','Play Channel ' + c.dataset.channel);
+      c.querySelector('.status-text').textContent = 'On air';
+    });
+    active = null;
+    syncMini();
+  }
+
+  channels.forEach(function(channel){
+    var btn = channel.querySelector('.play-btn');
+    btn.addEventListener('click', function(){
+      var wasPlaying = channel.classList.contains('is-playing');
+      stopAll();
+      if(!wasPlaying){
+        channel.classList.add('is-playing');
+        btn.setAttribute('aria-pressed','true');
+        btn.setAttribute('aria-label','Pause Channel ' + channel.dataset.channel);
+        channel.querySelector('.status-text').textContent = 'Playing';
+        active = channel;
+      }
+      syncMini();
+    });
+  });
+
+  miniToggle.addEventListener('click', function(){
+    if(!active) return;
+    var playing = active.classList.toggle('is-playing');
+    var btn = active.querySelector('.play-btn');
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.setAttribute('aria-label', (playing?'Pause':'Play') + ' Channel ' + active.dataset.channel);
+    active.querySelector('.status-text').textContent = playing ? 'Playing' : 'On air';
+    syncMini();
+  });
+  document.getElementById('miniClose').addEventListener('click', stopAll);
+  document.getElementById('volume').addEventListener('input', function(e){
+    this.setAttribute('aria-label','Volume ' + e.target.value + ' percent');
+  });
+
+  /* ---------- archive tracklists ---------- */
+  document.querySelectorAll('.mix-toggle').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var mix = btn.closest('.mix');
+      var open = mix.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.firstChild.textContent = open ? 'Hide tracklist ' : 'Tracklist preview ';
+    });
+  });
+
+  /* ---------- membership buttons ---------- */
+  var toast = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 3200);
+  }
+  document.querySelectorAll('.join-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      showToast(btn.dataset.tier + ' membership — signup opens soon. Thanks for keeping the signal on.');
+    });
+  });
+
+  /* ---------- mobile nav ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var nav = document.getElementById('nav');
+  menuBtn.addEventListener('click', function(){
+    var open = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  nav.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); });
+  });
+
+  /* ---------- scroll reveal ---------- */
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('in'); obs.unobserve(entry.target); }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -30px 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el){ obs.observe(el); });
+  }else{
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- active nav link ---------- */
+  var sections = ['live','schedule','archive','membership'];
+  if('IntersectionObserver' in window){
+    var navObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting) return;
+        document.querySelectorAll('.nav a').forEach(function(a){
+          a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    sections.forEach(function(id){ var s = document.getElementById(id); if(s) navObs.observe(s); });
+  }
+
+  /* ---------- hero canvas: ambient signal waves ---------- */
+  var canvas = document.getElementById('heroCanvas');
+  if(canvas && canvas.getContext){
+    var ctx = canvas.getContext('2d');
+    var w = 0, h = 0, dpr = 1;
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = Math.max(1, w * dpr); canvas.height = Math.max(1, h * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var lines = [
+      {color:'rgba(201,242,77,0.42)',  amp:0.105, freq:1.55, speed:0.00042, phase:0,   y:0.50, width:1.4},
+      {color:'rgba(139,124,255,0.34)', amp:0.14,  freq:1.15, speed:-0.00031,phase:1.8, y:0.55, width:1.2},
+      {color:'rgba(255,95,126,0.20)',  amp:0.08,  freq:2.1,  speed:0.00055, phase:3.4, y:0.44, width:1},
+      {color:'rgba(244,242,236,0.10)', amp:0.17,  freq:0.85, speed:0.00024, phase:5.1, y:0.62, width:1}
+    ];
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function draw(t){
+      ctx.clearRect(0,0,w,h);
+      lines.forEach(function(line){
+        ctx.beginPath();
+        for(var x=0; x<=w; x+=4){
+          var p = x / w;
+          var y = h * line.y
+            + Math.sin(p * Math.PI * 2 * line.freq + t * line.speed + line.phase) * h * line.amp
+            + Math.sin(p * Math.PI * 2 * (line.freq * 2.3) - t * line.speed * 1.7) * h * line.amp * 0.28;
+          if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.strokeStyle = line.color;
+        ctx.lineWidth = line.width;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = line.color;
+        ctx.stroke();
+      });
+      ctx.shadowBlur = 0;
+      if(!reduced) requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+})();
+</script>
+</body>
+</html>

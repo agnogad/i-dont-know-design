@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solis Architecture — Residential and timber studio in Zurich</title>
+<meta name="description" content="Solis is an independent residential and timber architecture studio in Zurich, founded in 2019. Four completed projects built between 2022 and 2025.">
+<style>
+  :root {
+    color-scheme: light dark;
+
+    /* World: Swiss Grid */
+    --paper: oklch(98% 0.003 90);
+    --surface: oklch(94% 0.004 90);
+    --ink: oklch(15% 0.005 90);
+    --ink-muted: oklch(46% 0.006 90);
+    --accent: oklch(54% 0.22 28);
+    --accent-ink: oklch(98% 0.003 90);
+    --rule: oklch(15% 0.005 90 / 0.16);
+    --rule-soft: oklch(15% 0.005 90 / 0.08);
+    --ink-faint: oklch(15% 0.005 90 / 0.42);
+
+    /* Material tokens: the actual materials named for each project */
+    --mat-timber: oklch(52% 0.09 62);
+    --mat-limestone: oklch(87% 0.012 85);
+    --mat-brick: oklch(53% 0.11 40);
+    --mat-oak: oklch(72% 0.09 75);
+    --mat-larch: oklch(70% 0.09 70);
+    --mat-larch-pale: oklch(84% 0.045 75);
+    --mat-plaster: oklch(90% 0.008 90);
+    --mat-plaster-shade: oklch(80% 0.01 90);
+
+    --ground-lakehouse: oklch(94% 0.012 85);
+    --ground-atelier: oklch(94% 0.014 55);
+    --ground-pavilion: oklch(95% 0.012 80);
+    --ground-townhouse: oklch(96% 0.006 90);
+
+    --font-sans: "Archivo", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --s-1: 0.25rem;
+    --s-2: 0.5rem;
+    --s-3: 0.75rem;
+    --s-4: 1rem;
+    --s-5: 1.25rem;
+    --s-6: 1.5rem;
+    --s-8: 2rem;
+    --s-10: 2.5rem;
+    --s-12: 3rem;
+    --s-16: 4rem;
+    --s-20: 5rem;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+    --max: 88rem;
+    --radius: 2px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: oklch(16% 0.004 90);
+      --surface: oklch(21% 0.005 90);
+      --ink: oklch(94% 0.004 90);
+      --ink-muted: oklch(74% 0.006 90);
+      --rule: oklch(94% 0.004 90 / 0.18);
+      --rule-soft: oklch(94% 0.004 90 / 0.09);
+      --ink-faint: oklch(94% 0.004 90 / 0.45);
+      --ground-lakehouse: oklch(24% 0.012 85);
+      --ground-atelier: oklch(24% 0.014 55);
+      --ground-pavilion: oklch(25% 0.012 80);
+      --ground-townhouse: oklch(25% 0.006 90);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { overflow-x: clip; }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p, figure, dl, dd { margin: 0; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  a { color: inherit; }
+  address { font-style: normal; }
+
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  h1, h2, h3 { overflow-wrap: break-word; min-width: 0; }
+  p { text-wrap: pretty; }
+
+  .shell {
+    width: 100%;
+    max-width: var(--max);
+    margin-inline: auto;
+    padding-inline: max(var(--gutter), env(safe-area-inset-left));
+    padding-inline-end: max(var(--gutter), env(safe-area-inset-right));
+  }
+
+  .skip {
+    position: absolute;
+    z-index: 20;
+    inset-block-start: -4rem;
+    inset-inline-start: var(--s-4);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--s-2) var(--s-4);
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-decoration: none;
+  }
+  .skip:focus { inset-block-start: var(--s-3); }
+
+  .masthead { border-block-end: 1px solid var(--rule); }
+  .masthead__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 4.5rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+  .brand__sub {
+    font-weight: 400;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+  .nav { display: flex; gap: var(--s-1); }
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--s-3);
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    transition: color 140ms var(--ease), background-color 140ms var(--ease);
+  }
+  .nav a:hover { color: var(--ink); background: var(--surface); }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-areas: "intro figure" "below figure";
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+  .hero__intro { grid-area: intro; }
+  .hero__figure { grid-area: figure; min-width: 0; }
+  .hero__below { grid-area: below; align-self: end; }
+  .hero__context {
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    margin-block-end: var(--s-4);
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+    line-height: 1.03;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    max-width: 15ch;
+    text-wrap: balance;
+  }
+  .hero__lede {
+    margin-block-start: var(--s-8);
+    max-width: 42ch;
+    color: var(--ink-muted);
+    font-size: clamp(1rem, 1.1vw, 1.125rem);
+  }
+  .hero__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    margin-block-start: var(--s-6);
+    padding: var(--s-3) var(--s-5);
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 1px solid var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .hero__action:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  .hero__figure figcaption {
+    margin-block-start: var(--s-3);
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+  }
+
+  /* Material study plates: honest graphic studies, not photographs. */
+  .plate {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    aspect-ratio: 16 / 11;
+    background-color: var(--plate-ground, var(--surface));
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .plate::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--rule-soft) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--rule-soft) 1px, transparent 1px);
+    background-size: 25% 25%, 25% 25%;
+  }
+  .plate__block {
+    position: absolute;
+    z-index: 1;
+    display: block;
+  }
+  .plate__block--primary { inset: 16% 26% 30% 8%; background: var(--mat-primary); }
+  .plate__block--secondary {
+    inset: 44% 8% 14% 58%;
+    background: var(--mat-secondary);
+    border: 3px solid var(--plate-ground, var(--surface));
+  }
+  .plate__label {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: var(--s-4);
+    inset-inline-start: var(--s-4);
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+  .plate__index {
+    position: absolute;
+    z-index: 2;
+    inset-inline-start: var(--s-4);
+    inset-block-end: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .plate__tags {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: var(--s-4);
+    inset-block-end: var(--s-4);
+    max-width: 42%;
+    text-align: end;
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+  .hero__teaser { display: block; text-decoration: none; }
+  .hero__teaser .plate { transition: border-color 140ms var(--ease); }
+  .hero__teaser:hover .plate { border-color: var(--ink); }
+  .hero__teaser:hover figcaption { color: var(--ink); }
+
+  .plate--lakehouse {
+    --plate-ground: var(--ground-lakehouse);
+    --mat-primary: var(--mat-timber);
+    --mat-secondary: var(--mat-limestone);
+  }
+  .plate--lakehouse .plate__block--primary { inset: 18% 24% 32% 8%; }
+  .plate--lakehouse .plate__block--secondary { inset: 46% 8% 16% 60%; }
+
+  .plate--atelier {
+    --plate-ground: var(--ground-atelier);
+    --mat-primary: var(--mat-brick);
+    --mat-secondary: var(--mat-oak);
+  }
+  .plate--atelier .plate__block--primary { inset: 12% 8% 40% 30%; }
+  .plate--atelier .plate__block--secondary { inset: 46% 10% 16% 8%; }
+
+  .plate--pavilion {
+    --plate-ground: var(--ground-pavilion);
+    --mat-primary: var(--mat-larch);
+    --mat-secondary: var(--mat-larch-pale);
+  }
+  .plate--pavilion .plate__block--primary { inset: 16% 12% 26% 22%; }
+  .plate--pavilion .plate__block--secondary { inset: 52% 8% 16% 62%; }
+
+  .plate--townhouse {
+    --plate-ground: var(--ground-townhouse);
+    --mat-primary: var(--mat-plaster);
+    --mat-secondary: var(--mat-plaster-shade);
+  }
+  .plate--townhouse .plate__block--primary { inset: 20% 10% 18% 10%; }
+  .plate--townhouse .plate__block--secondary { inset: 34% 56% 16% 38%; }
+
+  .work {
+    padding-block: var(--s-16) var(--s-20);
+    border-block-start: 1px solid var(--rule);
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+  .section-head h2, .studio h2, .contact h2 {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .section-head__note {
+    margin-block-start: var(--s-2);
+    color: var(--ink-muted);
+  }
+  .section-head__aside {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-block: var(--s-8) var(--s-6);
+  }
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.75rem;
+    padding: var(--s-2) var(--s-4);
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 140ms var(--ease), background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .filter:hover { color: var(--ink); border-color: var(--ink); }
+  .filter.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .filter__count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    opacity: 0.8;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .projects { border-block-start: 1px solid var(--rule); }
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    border-block-end: 1px solid var(--rule);
+  }
+  .project[hidden] { display: none; }
+  .project__plate { min-width: 0; }
+  .project__body { min-width: 0; }
+  .project__type { font-size: 0.8125rem; color: var(--ink-muted); }
+  .project__title {
+    margin-block-start: var(--s-2);
+    font-size: clamp(1.375rem, 2.4vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .project__facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-6);
+    row-gap: var(--s-3);
+    margin-block-start: var(--s-5);
+  }
+  .project__facts > div { display: flex; flex-direction: column; gap: var(--s-1); }
+  .project__facts dt { font-size: 0.75rem; color: var(--ink-muted); }
+  .project__facts dd { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .project__facts .mono { font-family: var(--font-mono); }
+  .project__index {
+    align-self: start;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .empty {
+    padding-block: var(--s-10);
+    color: var(--ink-muted);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    padding-block: var(--s-20);
+    border-block-start: 1px solid var(--rule);
+  }
+  .studio__statement {
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    max-width: 34ch;
+    text-wrap: balance;
+  }
+  .studio__body {
+    margin-block-start: var(--s-6);
+    max-width: 60ch;
+    color: var(--ink-muted);
+  }
+
+  .contact { background: var(--accent); color: var(--accent-ink); }
+  .contact__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+  }
+  .contact__details { display: grid; gap: var(--s-4); align-content: start; }
+  .contact__email {
+    display: inline-block;
+    align-self: start;
+    font-size: clamp(1.25rem, 3vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    min-height: 2.75rem;
+  }
+  .contact__email:hover { text-decoration-thickness: 2px; }
+  .contact address { font-size: 1.125rem; line-height: 1.5; }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-6);
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+    border-block-start: 1px solid var(--rule);
+  }
+  .footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "intro" "figure" "below";
+      row-gap: var(--s-6);
+    }
+    .hero__lede { margin-block-start: var(--s-4); }
+    .hero h1 { max-width: 22ch; }
+    .project { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+    .project__index { display: none; }
+    .studio, .contact__inner { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .masthead__inner { min-height: 4rem; }
+    .brand__sub { display: none; }
+    .nav a { padding-inline: var(--s-2); font-size: 0.875rem; }
+    .plate__tags { font-size: 0.75rem; }
+    .hero { grid-template-areas: "intro" "below" "figure"; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body id="top">
+  <a class="skip" href="#work">Skip to work</a>
+
+  <header class="masthead">
+    <div class="shell masthead__inner">
+      <a class="brand" href="#top" aria-label="Solis Architecture, back to top">
+        <span>Solis</span><span class="brand__sub">Architecture</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#studio">Studio</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero__intro">
+        <p class="hero__context">Independent architecture studio in Zurich, founded 2019</p>
+        <h1 id="hero-title">Residential and timber architecture from Zurich</h1>
+      </div>
+
+      <figure class="hero__figure">
+        <a class="hero__teaser" href="#work">
+          <div class="plate plate--lakehouse" role="img" aria-label="Lakehouse Weggis, 2025: material study in timber and limestone. Go to the work index">
+            <span class="plate__label" aria-hidden="true">Lakehouse Weggis / 2025</span>
+            <span class="plate__block plate__block--primary" aria-hidden="true"></span>
+            <span class="plate__block plate__block--secondary" aria-hidden="true"></span>
+            <span class="plate__index" aria-hidden="true">01</span>
+            <span class="plate__tags" aria-hidden="true">Timber / Limestone</span>
+          </div>
+          <figcaption>Lakehouse Weggis, 2025 — material study</figcaption>
+        </a>
+      </figure>
+
+      <div class="hero__below">
+        <p class="hero__lede">We design houses and small cultural buildings with a short list of honest materials, detailed carefully and built to last.</p>
+        <a class="hero__action" href="#work">View the four projects</a>
+      </div>
+    </section>
+
+    <section class="work shell" id="work" aria-labelledby="work-title">
+      <div class="section-head">
+        <div>
+          <h2 id="work-title">Work</h2>
+          <p class="section-head__note">Four completed projects, 2022 to 2025.</p>
+        </div>
+        <p class="section-head__aside" id="filter-status" role="status" aria-live="polite">Showing 4 of 4 projects</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter projects by type">
+        <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All <span class="filter__count">4</span></button>
+        <button type="button" class="filter" data-filter="residential" aria-pressed="false">Residential <span class="filter__count">2</span></button>
+        <button type="button" class="filter" data-filter="cultural" aria-pressed="false">Cultural <span class="filter__count">2</span></button>
+      </div>
+
+      <ul class="projects" id="projects">
+        <li class="project" data-type="residential">
+          <div class="project__plate">
+            <div class="plate plate--lakehouse" role="img" aria-label="Material study for Lakehouse Weggis: timber and limestone">
+              <span class="plate__block plate__block--primary" aria-hidden="true"></span>
+              <span class="plate__block plate__block--secondary" aria-hidden="true"></span>
+              <span class="plate__index" aria-hidden="true">01</span>
+              <span class="plate__tags" aria-hidden="true">Timber / Limestone</span>
+            </div>
+          </div>
+          <div class="project__body">
+            <p class="project__type">Residential</p>
+            <h3 class="project__title">Lakehouse Weggis</h3>
+            <dl class="project__facts">
+              <div><dt>Year</dt><dd class="mono">2025</dd></div>
+              <div><dt>Area</dt><dd class="mono">240 m²</dd></div>
+              <div><dt>Materials</dt><dd>Timber &amp; limestone</dd></div>
+            </dl>
+          </div>
+          <p class="project__index" aria-hidden="true">01</p>
+        </li>
+
+        <li class="project" data-type="cultural">
+          <div class="project__plate">
+            <div class="plate plate--atelier" role="img" aria-label="Material study for Courtyard Atelier Basel: brick and oak">
+              <span class="plate__block plate__block--primary" aria-hidden="true"></span>
+              <span class="plate__block plate__block--secondary" aria-hidden="true"></span>
+              <span class="plate__index" aria-hidden="true">02</span>
+              <span class="plate__tags" aria-hidden="true">Brick / Oak</span>
+            </div>
+          </div>
+          <div class="project__body">
+            <p class="project__type">Cultural</p>
+            <h3 class="project__title">Courtyard Atelier Basel</h3>
+            <dl class="project__facts">
+              <div><dt>Year</dt><dd class="mono">2024</dd></div>
+              <div><dt>Area</dt><dd class="mono">180 m²</dd></div>
+              <div><dt>Materials</dt><dd>Brick &amp; oak</dd></div>
+            </dl>
+          </div>
+          <p class="project__index" aria-hidden="true">02</p>
+        </li>
+
+        <li class="project" data-type="cultural">
+          <div class="project__plate">
+            <div class="plate plate--pavilion" role="img" aria-label="Material study for Alpine Reading Pavilion: larch">
+              <span class="plate__block plate__block--primary" aria-hidden="true"></span>
+              <span class="plate__block plate__block--secondary" aria-hidden="true"></span>
+              <span class="plate__index" aria-hidden="true">03</span>
+              <span class="plate__tags" aria-hidden="true">Larch</span>
+            </div>
+          </div>
+          <div class="project__body">
+            <p class="project__type">Cultural</p>
+            <h3 class="project__title">Alpine Reading Pavilion</h3>
+            <dl class="project__facts">
+              <div><dt>Year</dt><dd class="mono">2023</dd></div>
+              <div><dt>Area</dt><dd class="mono">95 m²</dd></div>
+              <div><dt>Materials</dt><dd>Larch</dd></div>
+            </dl>
+          </div>
+          <p class="project__index" aria-hidden="true">03</p>
+        </li>
+
+        <li class="project" data-type="residential">
+          <div class="project__plate">
+            <div class="plate plate--townhouse" role="img" aria-label="Material study for Lindenhof Townhouse: lime plaster">
+              <span class="plate__block plate__block--primary" aria-hidden="true"></span>
+              <span class="plate__block plate__block--secondary" aria-hidden="true"></span>
+              <span class="plate__index" aria-hidden="true">04</span>
+              <span class="plate__tags" aria-hidden="true">Lime plaster</span>
+            </div>
+          </div>
+          <div class="project__body">
+            <p class="project__type">Residential</p>
+            <h3 class="project__title">Lindenhof Townhouse</h3>
+            <dl class="project__facts">
+              <div><dt>Year</dt><dd class="mono">2022</dd></div>
+              <div><dt>Area</dt><dd class="mono">310 m²</dd></div>
+              <div><dt>Materials</dt><dd>Lime plaster</dd></div>
+            </dl>
+          </div>
+          <p class="project__index" aria-hidden="true">04</p>
+        </li>
+      </ul>
+
+      <p class="empty" id="empty" hidden>No projects in this category yet. Choose another filter above.</p>
+    </section>
+
+    <section class="studio shell" id="studio" aria-labelledby="studio-title">
+      <h2 id="studio-title">Studio</h2>
+      <div>
+        <p class="studio__statement">Solis is an independent residential and timber architecture studio based in Zurich, founded in 2019.</p>
+        <p class="studio__body">We work on houses and small cultural buildings. Each project begins with the site and a short list of materials — timber, stone, brick or lime plaster — and stays with the details through completion. We are a small practice, and the four buildings shown here are all complete.</p>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="shell contact__inner">
+        <h2 id="contact-title">Contact</h2>
+        <div class="contact__details">
+          <a class="contact__email" href="mailto:studio@solis-arch.example">studio@solis-arch.example</a>
+          <address>Talstrasse 64<br>8001 Zurich</address>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer shell">
+    <p>Solis Architecture</p>
+    <p>Zurich, founded 2019</p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <script>
+    (function () {
+      var list = document.getElementById("projects");
+      var items = Array.prototype.slice.call(list.querySelectorAll(".project"));
+      var buttons = Array.prototype.slice.call(document.querySelectorAll(".filter"));
+      var status = document.getElementById("filter-status");
+      var empty = document.getElementById("empty");
+      var valid = { all: true, residential: true, cultural: true };
+
+      function apply(type) {
+        if (!valid[type]) type = "all";
+        var shown = 0;
+        items.forEach(function (item) {
+          var visible = type === "all" || item.getAttribute("data-type") === type;
+          item.hidden = !visible;
+          if (visible) shown += 1;
+        });
+        buttons.forEach(function (button) {
+          var active = button.getAttribute("data-filter") === type;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        status.textContent = "Showing " + shown + " of " + items.length + " projects";
+        empty.hidden = shown !== 0;
+      }
+
+      function fromHash() {
+        var match = /^#filter=(all|residential|cultural)$/.exec(window.location.hash);
+        if (match) apply(match[1]);
+      }
+
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          var type = button.getAttribute("data-filter");
+          var target = "#filter=" + type;
+          if (window.location.hash === target) {
+            apply(type);
+          } else {
+            window.location.hash = target;
+          }
+        });
+      });
+
+      window.addEventListener("hashchange", fromHash);
+      fromHash();
+    })();
+  </script>
+</body>
+</html>

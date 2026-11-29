@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Solis — an independent residential and timber architecture studio in Zurich, founded 2019. Selected works, practice and contact." />
+<meta name="theme-color" content="#f5f2eb" />
+<title>Solis — Architecture Studio, Zurich</title>
+<style>
+  /* ---------- Tokens ---------- */
+  :root{
+    --paper:#f5f2eb;
+    --paper-2:#efebe1;
+    --paper-3:#e9e3d6;
+    --ink:#1d1c19;
+    --ink-soft:#4c4840;
+    --muted:#8b8578;
+    --line:#d9d3c6;
+    --accent:#a75e38;
+    --accent-2:#c79a72;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+    --sans:"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif;
+    --ease:cubic-bezier(.22,.72,.2,1);
+    --pad:clamp(20px,4.4vw,64px);
+  }
+
+  /* ---------- Reset ---------- */
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body.locked{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  img,svg{display:block;max-width:100%}
+  h1,h2,h3,h4,p{margin:0}
+  [hidden]{display:none !important}
+  ::selection{background:var(--accent);color:#fff}
+
+  /* fine paper grain */
+  body::after{
+    content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Helpers ---------- */
+  .container{width:min(100% - (var(--pad) * 2),1280px);margin-inline:auto}
+  .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .rule{height:1px;background:var(--line);width:100%}
+  .focus:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+
+  /* progress */
+  #progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:100%;transform:scaleX(0);transform-origin:0 50%;z-index:100}
+
+  /* ---------- Header ---------- */
+  header.site{
+    position:sticky;top:0;z-index:60;
+    background:color-mix(in srgb,var(--paper) 86%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:76px}
+  .brand{display:flex;align-items:center;gap:12px;font-size:17px;letter-spacing:.28em;font-weight:600;text-transform:uppercase}
+  .brand svg{width:22px;height:22px;flex:none}
+  .brand small{font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:500;text-transform:uppercase;margin-left:2px;align-self:flex-end;padding-bottom:3px}
+  .nav-links{display:flex;align-items:center;gap:clamp(18px,3vw,40px)}
+  .nav-links a{font-size:13px;letter-spacing:.06em;color:var(--ink-soft);position:relative;padding:6px 0;transition:color .3s}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--ease)}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a:hover::after{transform:scaleX(1)}
+  .nav-meta{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:clamp(56px,9vw,120px) 0 clamp(48px,7vw,96px)}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .82fr;gap:clamp(36px,6vw,90px);align-items:center}
+  .hero-kicker{display:flex;align-items:center;gap:14px;margin-bottom:clamp(26px,4vw,44px)}
+  .hero-kicker > span:first-child{width:44px;height:1px;flex:none;background:var(--accent)}
+  h1.title{
+    font-weight:400;letter-spacing:-.045em;line-height:.98;
+    font-size:clamp(3.1rem,6.6vw,6.4rem);
+  }
+  h1.title em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.02em;color:var(--accent)}
+  .hero-sub{max-width:39ch;margin-top:clamp(28px,4vw,44px);font-size:clamp(15px,1.25vw,17px);line-height:1.75;color:var(--ink-soft)}
+  .hero-actions{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-top:36px}
+  .btn{
+    display:inline-flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--ink);
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;transition:gap .35s var(--ease),color .3s,border-color .3s;
+  }
+  .btn:hover{gap:22px;color:var(--accent);border-color:var(--accent)}
+  .btn .arr{font-size:16px;line-height:1}
+  .btn-text{font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .hero-art{position:relative}
+  .hero-art .frame{aspect-ratio:4/5;overflow:hidden;background:var(--paper-3);position:relative}
+  .hero-art svg{width:100%;height:100%;object-fit:cover}
+  .hero-art .caption{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .hero-art .badge{
+    position:absolute;left:-18px;bottom:64px;background:var(--paper);border:1px solid var(--line);
+    padding:12px 16px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+    box-shadow:0 12px 30px rgba(30,25,18,.07);
+  }
+
+  /* ---------- Section frame ---------- */
+  section{padding-block:clamp(64px,9vw,132px)}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-bottom:clamp(32px,5vw,56px)}
+  .sec-head h2{font-weight:400;letter-spacing:-.035em;line-height:1;font-size:clamp(2.2rem,4.6vw,4.1rem)}
+  .sec-head h2 em{font-family:var(--serif);font-style:italic;color:var(--accent);font-weight:400}
+  .sec-label{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .sec-label i{font-style:normal;color:var(--accent);font-size:11px;letter-spacing:.1em}
+  .sec-label b{height:1px;width:34px;background:var(--line)}
+  .sec-note{max-width:34ch;font-size:13px;line-height:1.7;color:var(--muted)}
+
+  /* ---------- Filters ---------- */
+  .filters{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:18px 0;margin-bottom:clamp(28px,4vw,44px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .filter-list{display:flex;gap:clamp(18px,3vw,34px);flex-wrap:wrap}
+  .filter{position:relative;padding:6px 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:color .3s}
+  .filter::before{content:"";position:absolute;left:-11px;top:50%;width:4px;height:4px;border-radius:50%;background:var(--accent);transform:translateY(-50%) scale(0);transition:transform .35s var(--ease)}
+  .filter:hover{color:var(--ink)}
+  .filter[aria-pressed="true"]{color:var(--ink);font-weight:600}
+  .filter[aria-pressed="true"]::before{transform:translateY(-50%) scale(1)}
+  .count{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- Projects ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,5vw,72px) clamp(22px,4vw,56px)}
+  .project{transition:opacity .28s ease,transform .28s ease;min-width:0}
+  .project.is-hiding{opacity:0;transform:translateY(12px) scale(.985);pointer-events:none}
+  .project-btn{display:block;width:100%;text-align:left;padding:0}
+  .project .visual{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--paper-3)}
+  .project .visual svg{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease),filter .6s}
+  .project-btn:hover .visual svg{transform:scale(1.055)}
+  .visual .veil{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,17,12,.34),transparent 42%);opacity:0;transition:opacity .5s ease}
+  .project-btn:hover .veil{opacity:1}
+  .visual .view{position:absolute;right:18px;bottom:18px;background:var(--paper);color:var(--ink);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:11px 14px;transform:translateY(10px);opacity:0;transition:opacity .4s ease,transform .4s var(--ease)}
+  .project-btn:hover .view{opacity:1;transform:none}
+  .visual .index{position:absolute;top:16px;left:18px;font-size:10px;letter-spacing:.14em;color:#fff;mix-blend-mode:difference;font-weight:600}
+  .project .info{padding-top:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+  .project h3{font-weight:400;font-size:clamp(1.25rem,2vw,1.75rem);letter-spacing:-.025em;line-height:1.15}
+  .project .meta{margin-top:9px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+  .project .meta span:not(:last-child)::after{content:"·";margin-left:10px;color:var(--accent)}
+  .project .tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);border:1px solid var(--line);padding:6px 10px;white-space:nowrap;margin-top:4px}
+  .project .arrow{font-size:20px;line-height:1;color:var(--accent);transition:transform .4s var(--ease)}
+  .project-btn:hover .arrow{transform:translate(4px,-4px)}
+
+  /* ---------- Studio ---------- */
+  .studio{background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .studio-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(36px,7vw,110px)}
+  .studio h2{font-weight:400;font-size:clamp(2rem,3.8vw,3.4rem);line-height:1.1;letter-spacing:-.035em}
+  .studio h2 em{font-family:var(--serif);font-style:italic;color:var(--accent)}
+  .studio .lead{font-family:var(--serif);font-size:clamp(1.25rem,2.1vw,1.85rem);line-height:1.5;letter-spacing:-.01em;color:var(--ink)}
+  .studio .body{margin-top:28px;max-width:60ch;color:var(--ink-soft);font-size:15px;line-height:1.85}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:clamp(44px,6vw,72px);padding-top:32px;border-top:1px solid var(--line)}
+  .fact .n{font-family:var(--serif);font-size:2.4rem;line-height:1;color:var(--accent);letter-spacing:-.02em}
+  .fact p{margin-top:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.6}
+
+  /* ---------- Contact ---------- */
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,90px)}
+  .contact-mail{font-family:var(--serif);font-size:clamp(1.5rem,3.4vw,3rem);letter-spacing:-.025em;line-height:1.2;display:inline-block;border-bottom:1px solid var(--line);padding-bottom:6px;transition:color .3s,border-color .3s}
+  .contact-mail:hover{color:var(--accent);border-color:var(--accent)}
+  .contact-block{margin-top:clamp(32px,5vw,52px)}
+  .contact-block .eyebrow{margin-bottom:14px}
+  .contact-block address{font-style:normal;font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.7;color:var(--ink-soft)}
+  .contact-aside{display:flex;align-items:flex-end;justify-content:flex-end}
+  .sun-mark{width:min(100%,260px);color:var(--accent-2);opacity:.85}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line);padding:28px 0 34px}
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .foot a:hover{color:var(--ink)}
+  .foot .right{display:flex;gap:26px;flex-wrap:wrap}
+
+  /* ---------- Modal ---------- */
+  .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:clamp(14px,3vw,36px)}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(24,20,15,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s ease}
+  .modal.open .modal-backdrop{opacity:1}
+  .dialog{
+    position:relative;width:min(100%,1060px);max-height:min(92vh,860px);display:grid;grid-template-columns:1fr 1fr;
+    background:var(--paper);border:1px solid var(--line);box-shadow:0 30px 90px rgba(20,15,10,.28);
+    opacity:0;transform:translateY(18px) scale(.985);transition:opacity .4s var(--ease),transform .4s var(--ease);overflow:hidden;
+  }
+  .modal.open .dialog{opacity:1;transform:none}
+  .dialog-art{background:var(--paper-3);min-height:420px;overflow:hidden}
+  .dialog-art svg{width:100%;height:100%;object-fit:cover}
+  .dialog-body{padding:clamp(28px,4vw,52px);overflow-y:auto;display:flex;flex-direction:column}
+  .dialog-close{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:18px;transition:background .3s,color .3s}
+  .dialog-close:hover{background:var(--ink);color:var(--paper)}
+  .dialog .kicker{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .dialog h3{font-weight:400;font-size:clamp(1.9rem,3.4vw,3rem);letter-spacing:-.035em;line-height:1.05;margin-top:20px}
+  .dialog .desc{font-family:var(--serif);font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.6;color:var(--ink-soft);margin-top:22px}
+  .specs{margin-top:auto;padding-top:34px;display:grid;gap:0}
+  .spec{display:flex;justify-content:space-between;gap:18px;padding:13px 0;border-top:1px solid var(--line);font-size:12px;letter-spacing:.06em}
+  .spec dt{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-size:10px}
+  .spec dd{margin:0;text-align:right;color:var(--ink)}
+
+  /* ---------- Reveal ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1000px){
+    .hero-grid,.studio-grid,.contact-grid{grid-template-columns:1fr}
+    .hero-art{max-width:560px}
+    .studio-grid{gap:36px}
+    .contact-aside{justify-content:flex-start}
+    .dialog{grid-template-columns:1fr;max-height:92vh;overflow-y:auto}
+    .dialog-art{min-height:0;aspect-ratio:16/10}
+    .dialog-art svg{object-fit:cover}
+  }
+  @media (max-width:700px){
+    .nav-meta{display:none}
+    .nav{min-height:66px}
+    .brand{font-size:15px;letter-spacing:.22em}
+    .brand small{display:none}
+    .sec-head{align-items:flex-start;flex-direction:column;gap:18px}
+    .grid{grid-template-columns:1fr}
+    .facts{grid-template-columns:1fr 1fr}
+    .hero-art .badge{left:12px;bottom:48px}
+    .foot{flex-direction:column;align-items:flex-start}
+  }
+  @media (max-width:440px){
+    .nav-links{gap:14px}
+    .nav-links a{font-size:12px}
+    .filter-list{gap:16px}
+    .filter{font-size:11px}
+    .count{width:100%}
+    .facts{grid-template-columns:1fr}
+    .project .info{gap:10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition-duration:.001ms !important;animation-duration:.001ms !important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="progress" aria-hidden="true"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="site">
+  <div class="container nav">
+    <a class="brand focus" href="#top" aria-label="Solis, back to top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 1.6v3M12 19.4v3M1.6 12h3M19.4 12h3M4.7 4.7l2.1 2.1M17.2 17.2l2.1 2.1M19.3 4.7l-2.1 2.1M6.8 17.2l-2.1 2.1"/>
+      </svg>
+      <span>Solis</span><small>Architektur</small>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#studio">Studio</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-meta"><span class="dot"></span> Zurich · CH</div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="container hero-grid">
+      <div class="hero-copy reveal in">
+        <div class="hero-kicker"><span></span><span class="eyebrow">Independent studio · Est. 2019</span></div>
+        <h1 class="title" id="heroTitle">Homes for<br>light, timber &amp;<br><em>quiet living.</em></h1>
+        <p class="hero-sub">Solis is a residential and timber architecture studio in Zurich. We make considered buildings that belong to their site, age with grace, and give everyday life room to breathe.</p>
+        <div class="hero-actions">
+          <a class="btn focus" href="#work">View selected work <span class="arr" aria-hidden="true">↗</span></a>
+          <span class="btn-text">Zurich, Switzerland</span>
+        </div>
+      </div>
+
+      <div class="hero-art reveal in">
+        <div class="frame">
+          <!-- Stylised hero composition: timber house in afternoon light -->
+          <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a timber house in warm afternoon light">
+            <defs>
+              <linearGradient id="hr-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e7cfae"/><stop offset=".55" stop-color="#f2e3cb"/><stop offset="1" stop-color="#f7efe0"/>
+              </linearGradient>
+              <linearGradient id="hr-grass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#b7ae8c"/><stop offset="1" stop-color="#8d8767"/>
+              </linearGradient>
+              <linearGradient id="hr-wood" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c79a6b"/><stop offset="1" stop-color="#9d6b45"/>
+              </linearGradient>
+              <linearGradient id="hr-glass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#8fa4a0"/><stop offset="1" stop-color="#4d5d59"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="1000" fill="url(#hr-sky)"/>
+            <circle cx="596" cy="236" r="92" fill="#efc08a" opacity=".9"/>
+            <circle cx="596" cy="236" r="150" fill="none" stroke="#e9c39a" stroke-width="1" opacity=".5"/>
+            <circle cx="596" cy="236" r="212" fill="none" stroke="#e9c39a" stroke-width="1" opacity=".32"/>
+            <!-- distant hills -->
+            <path d="M0 470 Q120 415 240 452 T500 440 T800 458 V640 H0Z" fill="#c8c1a9" opacity=".55"/>
+            <path d="M0 520 Q160 470 320 505 T620 495 T800 512 V660 H0Z" fill="#b5ae93" opacity=".6"/>
+            <!-- ground -->
+            <rect y="650" width="800" height="350" fill="url(#hr-grass)"/>
+            <path d="M0 650 H800" stroke="#7d7760" stroke-width="2" opacity=".5"/>
+            <!-- long cast shadow -->
+            <path d="M188 690 L690 690 L392 880 L0 880 Z" fill="#6e6850" opacity=".28"/>
+            <!-- house -->
+            <g>
+              <rect x="150" y="520" width="500" height="14" fill="#3f3a32"/>
+              <rect x="158" y="534" width="484" height="156" fill="url(#hr-wood)"/>
+              <!-- slats -->
+              <g stroke="#7f5639" stroke-width="2" opacity=".45">
+                <path d="M158 552H642 M158 570H642 M158 588H642 M158 606H642 M158 624H642 M158 642H642 M158 660H642 M158 678H642"/>
+              </g>
+              <!-- glazing -->
+              <rect x="300" y="556" width="300" height="112" fill="url(#hr-glass)"/>
+              <g stroke="#d8c6a9" stroke-width="4" opacity=".85">
+                <path d="M375 556V668 M450 556V668 M525 556V668 M600 556V668"/>
+              </g>
+              <path d="M300 556 L600 668" stroke="#f7ead4" stroke-width="18" opacity=".1"/>
+              <!-- entry recess -->
+              <rect x="196" y="580" width="70" height="110" fill="#4b3a2c"/>
+              <rect x="204" y="588" width="54" height="102" fill="#2e2822"/>
+              <circle cx="250" cy="644" r="3" fill="#d7b486"/>
+              <!-- plinth -->
+              <rect x="150" y="690" width="500" height="20" fill="#b9b0a0"/>
+              <path d="M150 690H650" stroke="#8d8577" stroke-width="2"/>
+            </g>
+            <!-- tree -->
+            <g>
+              <rect x="690" y="520" width="9" height="150" fill="#6d5a44"/>
+              <path d="M694 520 L640 470 M694 500 L748 458 M694 552 L742 512" stroke="#6d5a44" stroke-width="5" fill="none"/>
+              <circle cx="640" cy="466" r="42" fill="#7f8762" opacity=".92"/>
+              <circle cx="694" cy="444" r="52" fill="#8d956d" opacity=".92"/>
+              <circle cx="752" cy="470" r="40" fill="#79825d" opacity=".92"/>
+            </g>
+            <!-- meadow strokes -->
+            <g stroke="#6f6a50" stroke-width="2" opacity=".5" fill="none">
+              <path d="M40 780q20-40 10-70 M90 800q24-46 14-82 M150 820q18-38 8-72 M660 830q20-44 12-78 M720 850q18-40 8-70 M770 820q22-42 12-76"/>
+            </g>
+            <rect width="800" height="1000" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="badge">01 / Solis House Study</div>
+        <div class="caption"><span>Timber, light, place</span><span>Zürich, 47°22′ N</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORK ================= -->
+  <section id="work" aria-labelledby="workTitle">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-label"><i>01</i><b></b><span class="eyebrow">Selected work</span></div>
+          <h2 id="workTitle">Four buildings,<br><em>one quiet language.</em></h2>
+        </div>
+        <p class="sec-note">A small portfolio of completed homes and one pavilion — each shaped by its climate, its material and the way its occupants live.</p>
+      </div>
+
+      <div class="filters reveal" role="group" aria-label="Filter projects by type">
+        <div class="filter-list">
+          <button class="filter focus" data-filter="all" aria-pressed="true">All <span aria-hidden="true">(4)</span></button>
+          <button class="filter focus" data-filter="residential" aria-pressed="false">Residential <span aria-hidden="true">(3)</span></button>
+          <button class="filter focus" data-filter="cultural" aria-pressed="false">Cultural <span aria-hidden="true">(1)</span></button>
+        </div>
+        <span class="count" id="count" aria-live="polite">Showing 4 projects</span>
+      </div>
+
+      <div class="grid" id="projectGrid">
+
+        <!-- 01 — Lakehouse Weggis -->
+        <article class="project reveal" data-type="residential"
+          data-title="Lakehouse Weggis" data-year="2025" data-size="240 m²"
+          data-material="Timber &amp; limestone" data-type-label="Residential" data-place="Weggis, Lake Lucerne"
+          data-desc="A long timber volume settles into the slope above the lake. Horizontal cladding and a limestone plinth anchor the house, while a continuous band of glazing holds the water and the Rigi in a single frame.">
+          <button class="project-btn focus" type="button" aria-label="Open details for Lakehouse Weggis">
+            <div class="visual">
+              <span class="index">01 / 04</span>
+              <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Timber lakehouse above water with mountains beyond">
+                <defs>
+                  <linearGradient id="l1-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4d5c2"/><stop offset=".6" stop-color="#f1e6d5"/><stop offset="1" stop-color="#f7efe4"/></linearGradient>
+                  <linearGradient id="l1-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9badab"/><stop offset="1" stop-color="#6f8585"/></linearGradient>
+                  <linearGradient id="l1-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98a5c"/><stop offset="1" stop-color="#95663f"/></linearGradient>
+                </defs>
+                <rect width="800" height="1000" fill="url(#l1-sky)"/>
+                <circle cx="618" cy="210" r="66" fill="#edc391" opacity=".85"/>
+                <!-- mountains -->
+                <path d="M0 430 L120 300 L215 392 L330 268 L470 420 L585 330 L800 455 V560 H0Z" fill="#bcbfb6" opacity=".7"/>
+                <path d="M120 300 L165 348 L215 392 L330 268 L385 342 L470 420 Z" fill="#d8d8cd" opacity=".85"/>
+                <path d="M0 470 Q180 430 360 466 T800 458 V560 H0Z" fill="#a8b0a3" opacity=".8"/>
+                <!-- water -->
+                <rect y="560" width="800" height="180" fill="url(#l1-water)"/>
+                <g stroke="#e7eee7" stroke-width="2" opacity=".35">
+                  <path d="M40 600H250 M330 618H560 M610 596H780 M90 660H300 M420 676H700 M170 710H420 M520 720H760"/>
+                </g>
+                <path d="M320 570 L660 570 L560 680 L250 680 Z" fill="#d8c6a8" opacity=".18"/>
+                <!-- house -->
+                <g>
+                  <rect x="96" y="512" width="608" height="16" fill="#37352f"/>
+                  <rect x="104" y="528" width="220" height="150" fill="url(#l1-wood)"/>
+                  <g stroke="#7a5538" stroke-width="2.4" opacity=".5"><path d="M104 546H324 M104 564H324 M104 582H324 M104 600H324 M104 618H324 M104 636H324 M104 654H324 M104 672H324"/></g>
+                  <rect x="324" y="540" width="356" height="126" fill="#5d6f6d"/>
+                  <path d="M324 540 L680 666" stroke="#f6ecd9" stroke-width="22" opacity=".12"/>
+                  <g stroke="#dccdb2" stroke-width="5"><path d="M413 540V666 M502 540V666 M591 540V666"/></g>
+                  <rect x="96" y="678" width="608" height="18" fill="#bdb4a3"/>
+                  <path d="M96 678H704" stroke="#8b8376" stroke-width="2"/>
+                  <rect x="140" y="580" width="56" height="98" fill="#3a3229"/>
+                </g>
+                <!-- reflection -->
+                <g opacity=".3">
+                  <rect x="104" y="700" width="220" height="52" fill="#8a6a4a"/>
+                  <rect x="324" y="700" width="356" height="52" fill="#5d6f6d"/>
+                  <g stroke="#cfd9d3" stroke-width="3"><path d="M130 712H300 M350 724H650 M120 738H330 M360 746H690"/></g>
+                </g>
+                <!-- foreground bank -->
+                <path d="M0 742 Q220 716 430 748 T800 738 V1000 H0Z" fill="#77765a"/>
+                <g stroke="#55553f" stroke-width="2.5" fill="none" opacity=".7">
+                  <path d="M58 782q16-56 6-96 M92 800q22-60 12-108 M126 790q14-50 4-88 M690 790q18-58 8-102 M726 806q20-62 10-110 M762 792q14-52 4-92"/>
+                </g>
+              </svg>
+              <div class="veil"></div><span class="view">View project ↗</span>
+            </div>
+            <div class="info">
+              <div><h3>Lakehouse Weggis</h3><div class="meta"><span>2025</span><span>240 m²</span><span>Timber &amp; limestone</span></div></div>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </div>
+          </button>
+        </article>
+
+        <!-- 02 — Courtyard Atelier Basel -->
+        <article class="project reveal" data-type="residential"
+          data-title="Courtyard Atelier Basel" data-year="2024" data-size="180 m²"
+          data-material="Brick &amp; oak" data-type-label="Residential" data-place="Basel, Switzerland"
+          data-desc="A brick courtyard in one of Basel's quieter quarters, organised around a mature oak. Deep reveals, oak joinery and a sheltered loggia make a workplace that keeps the scale and warmth of a home.">
+          <button class="project-btn focus" type="button" aria-label="Open details for Courtyard Atelier Basel">
+            <div class="visual">
+              <span class="index">02 / 04</span>
+              <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Brick courtyard with an oak tree and arched opening">
+                <defs>
+                  <linearGradient id="l2-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead5b8"/><stop offset="1" stop-color="#f6ecda"/></linearGradient>
+                  <linearGradient id="l2-brick" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b5714f"/><stop offset="1" stop-color="#8d5039"/></linearGradient>
+                  <linearGradient id="l2-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4c6ad"/><stop offset="1" stop-color="#b7a588"/></linearGradient>
+                </defs>
+                <rect width="800" height="1000" fill="url(#l2-sky)"/>
+                <!-- back brick wall -->
+                <rect x="0" y="200" width="800" height="470" fill="url(#l2-brick)"/>
+                <g stroke="#75432f" stroke-width="1.6" opacity=".35">
+                  <path d="M0 244H800 M0 288H800 M0 332H800 M0 376H800 M0 420H800 M0 464H800 M0 508H800 M0 552H800 M0 596H800 M0 640H800"/>
+                </g>
+                <!-- arched doorway -->
+                <path d="M300 670V470a100 100 0 0 1 200 0V670Z" fill="#4a3428"/>
+                <path d="M322 670V472a78 78 0 0 1 156 0V670Z" fill="#2e2620"/>
+                <path d="M322 472a78 78 0 0 1 156 0" fill="none" stroke="#d3a982" stroke-width="4" opacity=".55"/>
+                <!-- windows -->
+                <rect x="80" y="360" width="110" height="150" fill="#3c4a47"/><rect x="74" y="352" width="122" height="158" fill="none" stroke="#d8b38d" stroke-width="6"/>
+                <path d="M135 352V510 M74 430H196" stroke="#d8b38d" stroke-width="5"/>
+                <rect x="610" y="360" width="110" height="150" fill="#3c4a47"/><rect x="604" y="352" width="122" height="158" fill="none" stroke="#d8b38d" stroke-width="6"/>
+                <path d="M665 352V510 M604 430H726" stroke="#d8b38d" stroke-width="5"/>
+                <!-- side wall -->
+                <path d="M0 200 L150 270 V690 L0 670Z" fill="#9c5c3f"/>
+                <path d="M800 200 L650 270 V690 L800 670Z" fill="#7d4834"/>
+                <!-- courtyard floor -->
+                <path d="M0 670 L800 670 V1000 H0Z" fill="url(#l2-floor)"/>
+                <g stroke="#9c8d72" stroke-width="1.6" opacity=".6">
+                  <path d="M0 720H800 M0 780H800 M0 852H800 M0 936H800 M150 670L60 1000 M650 670L740 1000 M400 670V1000"/>
+                </g>
+                <!-- oak -->
+                <g>
+                  <path d="M556 686 Q548 560 540 470" stroke="#6a4a30" stroke-width="20" fill="none"/>
+                  <path d="M544 540 L470 470 M544 500 L618 438 M540 580 L480 520" stroke="#6a4a30" stroke-width="9" fill="none"/>
+                  <circle cx="466" cy="466" r="74" fill="#7e8a5c" opacity=".95"/>
+                  <circle cx="546" cy="420" r="92" fill="#8e9a68" opacity=".95"/>
+                  <circle cx="630" cy="464" r="72" fill="#76835a" opacity=".95"/>
+                  <circle cx="520" cy="490" r="58" fill="#838f60" opacity=".9"/>
+                </g>
+                <path d="M540 690 L250 860 L430 860 Z" fill="#6b5d48" opacity=".22"/>
+                <!-- loggia shadow -->
+                <rect x="300" y="620" width="200" height="50" fill="#3d2c22" opacity=".25"/>
+              </svg>
+              <div class="veil"></div><span class="view">View project ↗</span>
+            </div>
+            <div class="info">
+              <div><h3>Courtyard Atelier Basel</h3><div class="meta"><span>2024</span><span>180 m²</span><span>Brick &amp; oak</span></div></div>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </div>
+          </button>
+        </article>
+
+        <!-- 03 — Alpine Reading Pavilion -->
+        <article class="project reveal" data-type="cultural"
+          data-title="Alpine Reading Pavilion" data-year="2023" data-size="95 m²"
+          data-material="Larch" data-type-label="Cultural" data-place="Central Alps, Switzerland"
+          data-desc="A small larch pavilion in the central Alps, lifted on slender posts. One warm room for reading and looking out — timber underfoot, mountain light on every side, and almost nothing else.">
+          <button class="project-btn focus" type="button" aria-label="Open details for Alpine Reading Pavilion">
+            <div class="visual">
+              <span class="index">03 / 04</span>
+              <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Small larch pavilion in an alpine landscape">
+                <defs>
+                  <linearGradient id="l3-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d9cf"/><stop offset="1" stop-color="#f3ead9"/></linearGradient>
+                  <linearGradient id="l3-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c79a"/><stop offset="1" stop-color="#a97c4f"/></linearGradient>
+                </defs>
+                <rect width="800" height="1000" fill="url(#l3-sky)"/>
+                <circle cx="170" cy="180" r="54" fill="#f0d8ae" opacity=".8"/>
+                <!-- peaks -->
+                <path d="M0 470 L160 250 L285 430 L420 210 L580 440 L700 300 L800 420 V620 H0Z" fill="#aeb5b1"/>
+                <path d="M160 250 L205 315 L250 370 L285 430 L420 210 L470 300 L520 372 L580 440 Z" fill="#e7e5dc"/>
+                <path d="M420 210 L470 300 L452 288 L438 268 L426 250 L414 236 Z" fill="#f4f1e8"/>
+                <path d="M0 520 Q200 472 400 512 T800 500 V640 H0Z" fill="#99a396" opacity=".85"/>
+                <!-- larch trees -->
+                <g fill="#5f6f57">
+                  <path d="M70 650 L38 560 H62 L36 490 H84 L58 560 H82Z"/><rect x="56" y="650" width="8" height="80" fill="#574733"/>
+                  <path d="M730 660 L698 568 H722 L696 496 H744 L718 568 H742Z"/><rect x="716" y="660" width="8" height="80" fill="#574733"/>
+                  <path d="M660 640 L636 566 H656 L634 508 H680 L658 566 H678Z"/><rect x="648" y="640" width="7" height="70" fill="#574733"/>
+                </g>
+                <!-- meadow -->
+                <path d="M0 640 Q220 610 440 646 T800 632 V1000 H0Z" fill="#8e9672"/>
+                <g stroke="#6c7454" stroke-width="2" opacity=".65" fill="none">
+                  <path d="M60 760q18-50 8-88 M130 790q20-54 10-96 M240 810q18-48 8-86 M560 800q18-52 8-92 M640 780q20-56 10-98 M760 806q18-48 8-86"/>
+                </g>
+                <!-- pavilion on stilts -->
+                <g>
+                  <g stroke="#7a5a3c" stroke-width="10"><path d="M250 700V800 M360 700V800 M480 700V800 M590 700V800"/></g>
+                  <rect x="228" y="700" width="396" height="18" fill="#6d5238"/>
+                  <!-- roof -->
+                  <path d="M200 700 L426 566 L652 700 Z" fill="#7d5b3d"/>
+                  <path d="M200 700 L426 566 L652 700" fill="none" stroke="#58412c" stroke-width="6"/>
+                  <path d="M222 692 L426 578 L630 692 Z" fill="#a37c54" opacity=".6"/>
+                  <!-- glass body -->
+                  <rect x="250" y="704" width="352" height="96" fill="url(#l3-glass)"/>
+                  <g stroke="#5b442f" stroke-width="7"><path d="M338 704V800 M426 704V800 M514 704V800"/></g>
+                  <path d="M250 704 L602 800" stroke="#f6e6c8" stroke-width="16" opacity=".14"/>
+                  <rect x="250" y="800" width="352" height="12" fill="#8c6b48"/>
+                  <!-- bench inside -->
+                  <rect x="300" y="776" width="120" height="8" fill="#5d4630"/>
+                </g>
+                <!-- stone steps -->
+                <path d="M280 812 H560 L600 850 H240Z" fill="#b3ac9a"/>
+                <path d="M240 850 H600 L640 886 H200Z" fill="#a39c89"/>
+              </svg>
+              <div class="veil"></div><span class="view">View project ↗</span>
+            </div>
+            <div class="info">
+              <div><h3>Alpine Reading Pavilion</h3><div class="meta"><span>2023</span><span>95 m²</span><span>Larch</span></div></div>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </div>
+          </button>
+        </article>
+
+        <!-- 04 — Lindenhof Townhouse -->
+        <article class="project reveal" data-type="residential"
+          data-title="Lindenhof Townhouse" data-year="2022" data-size="310 m²"
+          data-material="Lime plaster" data-type-label="Residential" data-place="Lindenhof, Zurich"
+          data-desc="A careful renovation of a listed townhouse above the Limmat. Lime plaster, repaired shutters and a new timber stair bring the rooms back to daylight without erasing the marks of their age.">
+          <button class="project-btn focus" type="button" aria-label="Open details for Lindenhof Townhouse">
+            <div class="visual">
+              <span class="index">04 / 04</span>
+              <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Lime-plastered townhouse facade in Zurich's old town">
+                <defs>
+                  <linearGradient id="l4-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcd7c9"/><stop offset="1" stop-color="#f3ecdd"/></linearGradient>
+                  <linearGradient id="l4-plaster" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9dfc9"/><stop offset="1" stop-color="#cfc2a8"/></linearGradient>
+                  <linearGradient id="l4-neigh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9ad99"/><stop offset="1" stop-color="#9d907e"/></linearGradient>
+                </defs>
+                <rect width="800" height="1000" fill="url(#l4-sky)"/>
+                <!-- neighbours -->
+                <rect x="0" y="240" width="170" height="640" fill="url(#l4-neigh)"/>
+                <rect x="640" y="200" width="160" height="680" fill="#a89a85"/>
+                <path d="M0 240 L85 190 L170 240Z" fill="#7a6c5b"/>
+                <path d="M640 200 L720 152 L800 200Z" fill="#746656"/>
+                <!-- main facade -->
+                <rect x="170" y="210" width="470" height="670" fill="url(#l4-plaster)"/>
+                <path d="M170 210 L405 130 L640 210Z" fill="#8d7b63"/>
+                <path d="M170 210 L405 130 L640 210" fill="none" stroke="#6d5c4c" stroke-width="5"/>
+                <!-- dormers -->
+                <rect x="232" y="234" width="80" height="72" fill="#d7cbb2"/><path d="M228 234 L272 204 L316 234Z" fill="#7c6a55"/>
+                <rect x="488" y="234" width="80" height="72" fill="#d7cbb2"/><path d="M484 234 L528 204 L572 234Z" fill="#7c6a55"/>
+                <rect x="250" y="248" width="44" height="52" fill="#4e5b56"/><rect x="506" y="248" width="44" height="52" fill="#4e5b56"/>
+                <!-- windows -->
+                <g>
+                  <rect x="222" y="360" width="112" height="150" fill="#4c5a55"/><rect x="214" y="352" width="128" height="166" fill="none" stroke="#c2b295" stroke-width="8"/>
+                  <rect x="466" y="360" width="112" height="150" fill="#4c5a55"/><rect x="458" y="352" width="128" height="166" fill="none" stroke="#c2b295" stroke-width="8"/>
+                  <rect x="222" y="570" width="112" height="150" fill="#4c5a55"/><rect x="214" y="562" width="128" height="166" fill="none" stroke="#c2b295" stroke-width="8"/>
+                  <rect x="466" y="570" width="112" height="150" fill="#4c5a55"/><rect x="458" y="562" width="128" height="166" fill="none" stroke="#c2b295" stroke-width="8"/>
+                </g>
+                <!-- shutters -->
+                <g fill="#6b7d72" opacity=".9">
+                  <rect x="188" y="356" width="26" height="158"/><rect x="342" y="356" width="26" height="158"/>
+                  <rect x="432" y="356" width="26" height="158"/><rect x="586" y="356" width="26" height="158"/>
+                  <rect x="188" y="566" width="26" height="158"/><rect x="342" y="566" width="26" height="158"/>
+                  <rect x="432" y="566" width="26" height="158"/><rect x="586" y="566" width="26" height="158"/>
+                </g>
+                <!-- door -->
+                <path d="M346 880V744a54 54 0 0 1 108 0V880Z" fill="#5a4632"/>
+                <path d="M358 880V746a42 42 0 0 1 84 0V880Z" fill="#3e3124"/>
+                <circle cx="432" cy="812" r="4" fill="#cdae7d"/>
+                <!-- stone base -->
+                <rect y="880" width="800" height="120" fill="#9c9383"/>
+                <g stroke="#817868" stroke-width="2" opacity=".6"><path d="M0 916H800 M0 956H800 M140 880V916 M330 916V956 M540 880V916 M690 916V956"/></g>
+                <!-- afternoon shadow across facade -->
+                <path d="M640 210 L640 880 L470 880 L470 210Z" fill="#6a5c4a" opacity=".12"/>
+              </svg>
+              <div class="veil"></div><span class="view">View project ↗</span>
+            </div>
+            <div class="info">
+              <div><h3>Lindenhof Townhouse</h3><div class="meta"><span>2022</span><span>310 m²</span><span>Lime plaster</span></div></div>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </div>
+          </button>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STUDIO ================= -->
+  <section class="studio" id="studio" aria-labelledby="studioTitle">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-label"><i>02</i><b></b><span class="eyebrow">The practice</span></div>
+          <h2 id="studioTitle">A small studio,<br><em>a long view.</em></h2>
+        </div>
+      </div>
+      <div class="studio-grid">
+        <div class="reveal">
+          <p class="lead">We believe the best buildings are the ones that feel inevitable — as though they had always belonged to their place.</p>
+          <p class="body">Founded in Zurich in 2019, Solis works on homes and small cultural buildings. Timber is our first material, not for novelty but for what it gives: warmth, precision, a record of its own making. We design slowly, work closely with craftspeople, and stay involved from the first sketch to the final joint. The result is quiet architecture that becomes more itself with time.</p>
+        </div>
+        <div class="reveal">
+          <div class="rule"></div>
+          <div class="facts">
+            <div class="fact"><div class="n">2019</div><p>Founded in<br>Zurich</p></div>
+            <div class="fact"><div class="n">04</div><p>Completed<br>projects</p></div>
+            <div class="fact"><div class="n">100%</div><p>Designed in<br>house</p></div>
+          </div>
+          <div class="rule" style="margin-top:34px"></div>
+          <p class="body" style="margin-top:24px">Residential and cultural work · Timber and traditional materials · Switzerland and beyond</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" aria-labelledby="contactTitle">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-label"><i>03</i><b></b><span class="eyebrow">Get in touch</span></div>
+          <h2 id="contactTitle">Let's begin<br><em>a conversation.</em></h2>
+        </div>
+        <p class="sec-note">We take on a handful of projects each year. Notes about sites, materials or a first idea are always welcome.</p>
+      </div>
+      <div class="contact-grid">
+        <div class="reveal">
+          <p class="eyebrow" style="margin-bottom:16px">Email</p>
+          <a class="contact-mail focus" href="mailto:studio@solis-arch.example">studio@solis-arch.example</a>
+          <div class="contact-block">
+            <p class="eyebrow">Studio</p>
+            <address>Talstrasse 64<br>8001 Zurich<br>Switzerland</address>
+          </div>
+        </div>
+        <div class="contact-aside reveal" aria-hidden="true">
+          <svg class="sun-mark" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1">
+            <circle cx="100" cy="100" r="38"/>
+            <circle cx="100" cy="100" r="60" stroke-dasharray="2 8"/>
+            <circle cx="100" cy="100" r="82" stroke-dasharray="1 11"/>
+            <path d="M100 4v22M100 174v22M4 100h22M174 100h22M32 32l16 16M152 152l16 16M168 32l-16 16M48 152l-16 16"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container foot">
+    <span>© <span id="year">2026</span> Solis Architektur — Zurich</span>
+    <div class="right">
+      <span>Residential &amp; timber architecture</span>
+      <a class="focus" href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= PROJECT MODAL ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="dialog" role="document">
+    <button class="dialog-close focus" type="button" data-close aria-label="Close project details">×</button>
+    <div class="dialog-art" id="mArt"></div>
+    <div class="dialog-body">
+      <div class="kicker"><span id="mType"></span><span>·</span><span id="mPlace"></span></div>
+      <h3 id="mTitle"></h3>
+      <p class="desc" id="mDesc"></p>
+      <dl class="specs">
+        <div class="spec"><dt>Year</dt><dd id="mYear"></dd></div>
+        <div class="spec"><dt>Area</dt><dd id="mSize"></dd></div>
+        <div class="spec"><dt>Materials</dt><dd id="mMaterial"></dd></div>
+        <div class="spec"><dt>Typology</dt><dd id="mType2"></dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- Year in footer ---- */
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---- Scroll progress ---- */
+  const progress = document.getElementById('progress');
+  let ticking = false;
+  function updateProgress() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const p = max > 0 ? h.scrollTop / max : 0;
+    progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, p)) + ')';
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { window.requestAnimationFrame(updateProgress); ticking = true; }
+  }, { passive: true });
+  updateProgress();
+
+  /* ---- Reveal on scroll ---- */
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal:not(.in)'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    reveals.forEach(function (el, i) {
+      el.style.transitionDelay = Math.min(i % 4, 3) * 70 + 'ms';
+      io.observe(el);
+    });
+  }
+
+  /* ---- Filtering ---- */
+  const cards = Array.prototype.slice.call(document.querySelectorAll('.project'));
+  const filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  const count = document.getElementById('count');
+  let token = 0;
+
+  filters.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const type = btn.dataset.filter;
+      const current = ++token;
+      filters.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+
+      let shown = 0;
+      cards.forEach(function (card) {
+        const match = type === 'all' || card.dataset.type === type;
+        if (match) {
+          shown++;
+          card.hidden = false;
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () { card.classList.remove('is-hiding'); });
+          });
+        } else {
+          card.classList.add('is-hiding');
+          window.setTimeout(function () { if (current === token) card.hidden = true; }, reduce ? 0 : 280);
+        }
+      });
+      count.textContent = 'Showing ' + shown + ' ' + (shown === 1 ? 'project' : 'projects');
+    });
+  });
+
+  /* ---- Project modal ---- */
+  const modal = document.getElementById('modal');
+  const dialog = modal.querySelector('.dialog');
+  const art = document.getElementById('mArt');
+  let lastFocus = null;
+
+  function setId(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value || '';
+  }
+
+  function openModal(card) {
+    const d = card.dataset;
+    lastFocus = document.activeElement;
+    setId('mTitle', d.title);
+    setId('mDesc', d.desc);
+    setId('mYear', d.year);
+    setId('mSize', d.size);
+    setId('mMaterial', d.material);
+    setId('mType', d.typeLabel);
+    setId('mType2', d.typeLabel);
+    setId('mPlace', d.place);
+
+    const source = card.querySelector('.visual svg');
+    art.replaceChildren();
+    if (source) {
+      let clone = source.cloneNode(true);
+      try {
+        const suffix = '-m';
+        clone.querySelectorAll('[id]').forEach(function (el) { el.id = el.id + suffix; });
+        clone.innerHTML = clone.innerHTML.replace(/url\(#([\w-]+)\)/g, function (m, id) { return 'url(#' + id + suffix + ')'; });
+      } catch (err) { /* keep original ids if rewriting fails */ }
+      clone.removeAttribute('role');
+      art.appendChild(clone);
+    }
+
+    modal.hidden = false;
+    document.body.classList.add('locked');
+    window.requestAnimationFrame(function () {
+      modal.classList.add('open');
+      modal.querySelector('.dialog-close').focus();
+    });
+  }
+
+  function closeModal() {
+    if (modal.hidden) return;
+    modal.classList.remove('open');
+    document.body.classList.remove('locked');
+    const delay = reduce ? 0 : 380;
+    window.setTimeout(function () {
+      modal.hidden = true;
+      art.replaceChildren();
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }, delay);
+  }
+
+  cards.forEach(function (card) {
+    const btn = card.querySelector('.project-btn');
+    if (btn) btn.addEventListener('click', function () { openModal(card); });
+  });
+
+  modal.querySelectorAll('[data-close]').forEach(function (el) {
+    el.addEventListener('click', closeModal);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Tab' && !modal.hidden) {
+      const focusables = Array.prototype.slice.call(dialog.querySelectorAll('a[href], button:not([disabled])'));
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

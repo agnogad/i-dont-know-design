@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kova checks your HTTP endpoints every 30 seconds from four regions and alerts your team within 15 seconds of a failure.">
+  <title>Kova — uptime and incident status for small engineering teams</title>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Palette from the Graphite Studio world — the only color source */
+      --paper: oklch(16% 0.006 255);
+      --surface: oklch(20% 0.007 255);
+      --surface-2: oklch(23% 0.008 255);
+      --ink: oklch(94% 0.006 255);
+      --ink-secondary: oklch(82% 0.007 255);
+      --ink-muted: oklch(70% 0.008 255);
+      --accent: oklch(72% 0.16 158);
+      --accent-ink: oklch(16% 0.015 158);
+      --accent-quiet: oklch(72% 0.16 158 / 0.12);
+      --rule: oklch(94% 0.006 255 / 0.09);
+      --rule-strong: oklch(94% 0.006 255 / 0.16);
+      --edge-light: oklch(100% 0 0 / 0.07);
+
+      --state-up: oklch(78% 0.14 158);
+      --state-degraded: oklch(84% 0.13 88);
+      --state-down: oklch(76% 0.15 25);
+      --state-up-soft: oklch(78% 0.14 158 / 0.12);
+      --state-down-soft: oklch(76% 0.15 25 / 0.12);
+
+      /* Type voice */
+      --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Spacing scale, 4px base */
+      --s-1: 4px;
+      --s-2: 8px;
+      --s-3: 12px;
+      --s-4: 16px;
+      --s-5: 20px;
+      --s-6: 24px;
+      --s-8: 32px;
+      --s-10: 40px;
+      --s-12: 48px;
+      --s-16: 64px;
+      --s-20: 80px;
+      --s-24: 96px;
+
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --page: 1200px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --paper: oklch(97% 0.004 255);
+        --surface: oklch(94% 0.005 255);
+        --surface-2: oklch(91% 0.006 255);
+        --ink: oklch(21% 0.012 255);
+        --ink-secondary: oklch(33% 0.011 255);
+        --ink-muted: oklch(46% 0.01 255);
+        --accent: oklch(46% 0.12 158);
+        --accent-ink: oklch(98% 0.002 158);
+        --accent-quiet: oklch(46% 0.12 158 / 0.1);
+        --rule: oklch(21% 0.012 255 / 0.12);
+        --rule-strong: oklch(21% 0.012 255 / 0.2);
+        --edge-light: oklch(100% 0 0 / 0.9);
+        --state-up: oklch(45% 0.13 158);
+        --state-degraded: oklch(46% 0.12 82);
+        --state-down: oklch(50% 0.18 25);
+        --state-up-soft: oklch(45% 0.13 158 / 0.1);
+        --state-down-soft: oklch(50% 0.18 25 / 0.1);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: var(--s-20);
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    caret-color: var(--accent);
+    accent-color: var(--accent);
+    scrollbar-color: var(--rule-strong) var(--paper);
+
+    h1, h2, h3, p, ul, ol, figure, table { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    p { text-wrap: pretty; }
+
+    a { color: inherit; }
+    code, .num { font-variant-numeric: tabular-nums; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: var(--s-4);
+      top: var(--s-2);
+      z-index: 50;
+      padding: var(--s-2) var(--s-4);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--ink);
+      transform: translateY(-200%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--page);
+      margin-inline: auto;
+      padding-inline: var(--s-6);
+    }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-6);
+      flex-wrap: wrap;
+      min-height: 72px;
+      padding-block: var(--s-3);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .brand svg { display: block; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--s-1) var(--s-5);
+    }
+
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--ink-secondary);
+      font-size: 0.9375rem;
+      text-decoration: none;
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s-2);
+      min-height: 48px;
+      padding: var(--s-2) var(--s-5);
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-primary:hover { background: var(--state-up); }
+
+    .btn-secondary {
+      border-color: var(--rule-strong);
+      color: var(--ink);
+    }
+    .btn-secondary:hover { border-color: var(--ink-muted); background: var(--surface); }
+
+    .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      padding-block: var(--s-16) var(--s-16);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+      gap: var(--s-12) var(--s-16);
+      align-items: center;
+    }
+
+    .hero-kicker {
+      color: var(--ink-muted);
+      font-size: 0.9375rem;
+      margin-bottom: var(--s-5);
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 4.6vw, 4rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+    }
+
+    .lede {
+      margin-top: var(--s-5);
+      max-width: 42ch;
+      color: var(--ink-secondary);
+      font-size: 1.0625rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-3);
+      margin-top: var(--s-8);
+    }
+
+    .cmd-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
+      margin-top: var(--s-8);
+      padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: inset 0 1px 0 var(--edge-light);
+      max-width: 27rem;
+    }
+
+    .cmd-line code {
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      flex: none;
+      min-width: 64px;
+      min-height: 44px;
+      padding: var(--s-2) var(--s-3);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .copy-btn:hover { color: var(--ink); background: var(--accent-quiet); }
+    .copy-btn.is-copied { color: var(--state-up); border-color: var(--state-up); }
+    .copy-btn.is-error { color: var(--state-down); border-color: var(--state-down); }
+
+    .cmd-note {
+      margin-top: var(--s-3);
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+    }
+
+    /* ---------- Status panel (the one bright moment) ---------- */
+    .status-panel {
+      padding: var(--s-6);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: inset 0 1px 0 var(--edge-light);
+    }
+
+    .status-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding-bottom: var(--s-5);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .panel-title { font-weight: 600; font-size: 0.9375rem; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 var(--s-2);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding-top: var(--s-5);
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+
+    .signal-dot {
+      flex: none;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--state-up);
+      animation: signal 2.4s var(--ease) infinite;
+    }
+
+    @keyframes signal {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .status-meta {
+      padding-top: var(--s-2);
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+    }
+
+    .region-table {
+      width: 100%;
+      margin-top: var(--s-5);
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .region-table th,
+    .region-table td {
+      padding-block: var(--s-2);
+      text-align: start;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .region-table thead th {
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .region-table tbody th { font-weight: 500; }
+    .region-table td:last-child,
+    .region-table th:last-child { text-align: end; }
+
+    .state { color: var(--state-up); }
+
+    .status-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-2) var(--s-3);
+      padding-top: var(--s-5);
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+    }
+
+    .panel-incident {
+      margin-top: var(--s-4);
+      padding-top: var(--s-4);
+      border-top: 1px solid var(--rule);
+    }
+
+    .incident-head { color: var(--ink-muted); font-size: 0.75rem; }
+
+    .incident-list { margin-top: var(--s-2); }
+
+    .incident-list li {
+      display: flex;
+      gap: var(--s-3);
+      padding-block: 2px;
+      font-size: 0.75rem;
+    }
+
+    .incident-list time {
+      flex: none;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+    }
+
+    .incident-list span { color: var(--ink-secondary); }
+
+    /* ---------- Sections ---------- */
+    .section {
+      padding-block: var(--s-20);
+      border-top: 1px solid var(--rule);
+    }
+
+    .section-tint {
+      border-top: 1px solid var(--rule);
+      background: var(--surface);
+    }
+
+    .section-head { max-width: 62ch; margin-bottom: var(--s-10); }
+
+    h2 {
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin-top: var(--s-4);
+      color: var(--ink-secondary);
+      font-size: 1.0625rem;
+    }
+
+    .region-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--rule);
+    }
+
+    .region-strip li {
+      padding: var(--s-5);
+      background: var(--paper);
+    }
+
+    .region-name { font-weight: 600; font-size: 1rem; }
+    .region-note { margin-top: var(--s-1); color: var(--ink-muted); font-size: 0.8125rem; }
+
+    .strap-note {
+      margin-top: var(--s-5);
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+    }
+
+    /* Alerts */
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--s-12) var(--s-16);
+      align-items: start;
+    }
+
+    .alert-preview {
+      padding: var(--s-5);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: inset 0 1px 0 var(--edge-light);
+    }
+
+    .alert-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding-bottom: var(--s-4);
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-muted);
+      font-size: 0.8125rem;
+    }
+
+    .alert-body { padding-top: var(--s-4); }
+    .alert-body strong { font-weight: 600; }
+    .alert-body p { margin-top: var(--s-2); color: var(--ink-secondary); font-size: 0.9375rem; }
+    .alert-time { margin-top: var(--s-4); color: var(--ink-muted); font-size: 0.75rem; }
+
+    .channel-list li {
+      display: grid;
+      grid-template-columns: 8rem minmax(0, 1fr);
+      gap: var(--s-5);
+      padding-block: var(--s-4);
+      border-bottom: 1px solid var(--rule);
+    }
+    .channel-list li:first-child { padding-top: 0; }
+    .channel-list strong { font-weight: 600; }
+    .channel-list span { color: var(--ink-secondary); font-size: 0.9375rem; }
+
+    /* Status page preview + timeline */
+    .page-preview {
+      padding: var(--s-5);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: inset 0 1px 0 var(--edge-light);
+    }
+
+    .url-line {
+      display: block;
+      padding-bottom: var(--s-4);
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+
+    .page-state {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding-top: var(--s-5);
+      font-weight: 600;
+    }
+
+    .page-caption { margin-top: var(--s-2); color: var(--ink-muted); font-size: 0.875rem; }
+
+    .timeline li {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: var(--s-5);
+      padding-block: var(--s-4);
+      border-bottom: 1px solid var(--rule);
+    }
+    .timeline li:last-child { border-bottom: 0; }
+    .timeline time {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+    .timeline strong { font-weight: 600; font-size: 0.9375rem; }
+    .timeline p { margin-top: var(--s-1); color: var(--ink-secondary); font-size: 0.875rem; }
+
+    /* Pricing */
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+
+    .plan {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+      padding: var(--s-6);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+
+    .plan-featured {
+      border-color: var(--accent);
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    .plan-name { font-size: 1.0625rem; font-weight: 600; }
+    .plan-hint { margin-top: var(--s-1); color: var(--ink-muted); font-size: 0.8125rem; }
+    .price { font-size: 2.25rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+    .price small { font-size: 0.875rem; font-weight: 400; color: var(--ink-muted); letter-spacing: 0; }
+    .allowance { color: var(--ink-secondary); font-size: 0.9375rem; }
+    .plan .btn { margin-top: auto; width: 100%; }
+
+    .included {
+      margin-top: var(--s-6);
+      padding-top: var(--s-5);
+      border-top: 1px solid var(--rule);
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+    }
+
+    /* FAQ */
+    .faq { max-width: 760px; }
+    .faq details { border-bottom: 1px solid var(--rule); }
+    .faq summary {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      padding-block: var(--s-3);
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .faq summary:hover { color: var(--state-up); }
+    .faq summary::after {
+      content: "+";
+      flex: none;
+      margin-inline-start: auto;
+      padding-inline-start: var(--s-4);
+      color: var(--ink-muted);
+      font-size: 1.25rem;
+      font-weight: 400;
+      line-height: 1;
+    }
+    .faq details[open] summary::after { content: "\2212"; }
+    .faq details p {
+      padding-bottom: var(--s-5);
+      color: var(--ink-secondary);
+      font-size: 0.9375rem;
+      max-width: 62ch;
+    }
+    .faq code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      color: var(--ink);
+    }
+
+    /* Final call */
+    .final {
+      padding-block: var(--s-20);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface);
+    }
+
+    .final-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--s-8) var(--s-12);
+      align-items: center;
+    }
+
+    .final p { margin-top: var(--s-4); color: var(--ink-secondary); max-width: 48ch; }
+    .final .cmd-line { margin-top: 0; width: min(100%, 25rem); }
+
+    /* Footer */
+    .site-footer { padding-block: var(--s-10); }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-5);
+    }
+    .footer-inner p { color: var(--ink-muted); font-size: 0.875rem; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+    .footer-links a { color: var(--ink-secondary); font-size: 0.875rem; text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .split, .final-grid { grid-template-columns: minmax(0, 1fr); }
+      .hero { padding-block: var(--s-12) var(--s-12); }
+      h1 { max-width: 20ch; }
+      .status-panel { max-width: 34rem; }
+      .region-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { padding-inline: var(--s-4); }
+      .nav {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--s-2) var(--s-3);
+        min-height: 0;
+        padding-block: var(--s-2);
+      }
+      .nav > .btn { grid-column: 2; grid-row: 1; }
+      .nav-links {
+        grid-column: 1 / -1;
+        flex-wrap: nowrap;
+        gap: var(--s-4);
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: var(--s-1);
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-links a { flex: none; min-height: 44px; }
+      .plans { grid-template-columns: minmax(0, 1fr); }
+      .channel-list li, .timeline li { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+      .region-strip { grid-template-columns: minmax(0, 1fr); }
+      .section, .section-tint, .final { padding-block: var(--s-16); }
+      .final .cmd-line { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .signal-dot { animation: none; }
+      .btn, .copy-btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="Kova home">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="24" height="24" rx="7" stroke="currentColor" stroke-opacity="0.35"></rect>
+          <path d="M4 14h4l2.5-5 3 9 2.5-6 2 2h4" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>Kova</span>
+      </a>
+      <div class="nav-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#alerts">Alerts</a>
+        <a href="#status-page">Status page</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a class="btn btn-primary" href="#quickstart">Start free</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">Uptime and incident status for small engineering teams</p>
+          <h1 id="hero-title">Your endpoints, checked every 30 seconds.</h1>
+          <p class="lede">Kova checks from four regions and alerts your team within 15 seconds of a failure.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quickstart">Start free monitoring</a>
+            <a class="btn btn-secondary" href="#how-it-works">See how checks work</a>
+          </div>
+          <div class="cmd-line">
+            <code id="hero-command">npx kova init</code>
+            <button class="copy-btn" type="button" data-copy="npx kova init" aria-label="Copy quickstart command npx kova init">
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <p class="cmd-note">One command creates your first monitor.</p>
+        </div>
+
+        <div class="status-panel" aria-label="Example Kova status view">
+          <div class="status-panel-head">
+            <span class="panel-title">Kova status</span>
+            <span class="tag">Sample view</span>
+          </div>
+          <p class="status-line">
+            <span class="signal-dot" aria-hidden="true"></span>
+            All monitors operational
+          </p>
+          <p class="status-meta">Last check 30 seconds ago across 4 regions</p>
+          <table class="region-table">
+            <caption class="sr-only">Sample check results by region and response time</caption>
+            <thead>
+              <tr>
+                <th scope="col">Region</th>
+                <th scope="col">Status</th>
+                <th scope="col">Response</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Frankfurt</th>
+                <td><span class="state">Operational</span></td>
+                <td class="num">38 ms</td>
+              </tr>
+              <tr>
+                <th scope="row">Virginia</th>
+                <td><span class="state">Operational</span></td>
+                <td class="num">96 ms</td>
+              </tr>
+              <tr>
+                <th scope="row">Singapore</th>
+                <td><span class="state">Operational</span></td>
+                <td class="num">142 ms</td>
+              </tr>
+              <tr>
+                <th scope="row">São Paulo</th>
+                <td><span class="state">Operational</span></td>
+                <td class="num">181 ms</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="panel-incident">
+            <p class="incident-head">Sample incident · api.example.com</p>
+            <ol class="incident-list">
+              <li><time datetime="14:02:03">14:02:03</time><span>Check failed in Frankfurt</span></li>
+              <li><time datetime="14:02:18">14:02:18</time><span>Alert sent to Slack</span></li>
+              <li><time datetime="14:11:40">14:11:40</time><span>Endpoint recovered</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title">Checks run from four regions, every 30 seconds</h2>
+          <p>Kova requests your HTTP endpoint on a 30-second cycle from each location below. A failed check is a failure you hear about, not a line in a log.</p>
+        </div>
+        <ul class="region-strip">
+          <li>
+            <p class="region-name">Frankfurt</p>
+            <p class="region-note">30-second checks</p>
+          </li>
+          <li>
+            <p class="region-name">Virginia</p>
+            <p class="region-note">30-second checks</p>
+          </li>
+          <li>
+            <p class="region-name">Singapore</p>
+            <p class="region-note">30-second checks</p>
+          </li>
+          <li>
+            <p class="region-name">São Paulo</p>
+            <p class="region-note">30-second checks</p>
+          </li>
+        </ul>
+        <p class="strap-note">Four vantage points mean you see a regional outage even when the rest of the world stays up.</p>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="alerts" aria-labelledby="alerts-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="alerts-title">Alerts land where your team already is</h2>
+          <p>When a check fails, Kova sends a notice within 15 seconds. Pick the destination that fits how your team works.</p>
+        </div>
+        <div class="split">
+          <figure class="alert-preview">
+            <figcaption class="alert-preview-head">
+              <span>Slack alert</span>
+              <span class="tag">Sample alert</span>
+            </figcaption>
+            <div class="alert-body">
+              <strong>Kova</strong>
+              <p>api.example.com failed a check from Frankfurt. The endpoint is not responding.</p>
+              <p class="alert-time">Sent 15 seconds after the failed check · 14:02 UTC</p>
+            </div>
+          </figure>
+          <ul class="channel-list">
+            <li><strong>Slack</strong><span>Post into the channel your team watches during the day.</span></li>
+            <li><strong>Discord</strong><span>Send the same alert to a server channel.</span></li>
+            <li><strong>PagerDuty</strong><span>Route a failure into your on-call incident flow.</span></li>
+            <li><strong>Email</strong><span>A plain message to any inbox, with no extra app to install.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="status-page" aria-labelledby="status-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="status-title">A public status page and incident timeline, ready to share</h2>
+          <p>Give customers a link they can check themselves. When something breaks, the timeline shows what happened and when it cleared.</p>
+        </div>
+        <div class="split">
+          <div class="page-preview">
+            <span class="url-line">status.yourdomain.com</span>
+            <p class="page-state">
+              <span class="signal-dot" aria-hidden="true"></span>
+              All systems operational
+            </p>
+            <p class="page-caption">Sample status page · your domain and monitors go here</p>
+          </div>
+          <div>
+            <p class="panel-title">Sample incident timeline</p>
+            <ol class="timeline">
+              <li>
+                <time>14:02:03</time>
+                <div>
+                  <strong>Check failed in Frankfurt</strong>
+                  <p>api.example.com stopped responding to the scheduled check.</p>
+                </div>
+              </li>
+              <li>
+                <time>14:02:18</time>
+                <div>
+                  <strong>Alert delivered to Slack</strong>
+                  <p>Notice sent 15 seconds after the failed check.</p>
+                </div>
+              </li>
+              <li>
+                <time>14:11:40</time>
+                <div>
+                  <strong>Endpoint recovered</strong>
+                  <p>Checks passed again and the incident was marked resolved.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="pricing" aria-labelledby="pricing-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="pricing-title">Start free. Pay when you need more monitors.</h2>
+          <p>Every plan includes 30-second checks, four regions, alerts, a public status page, and incident timelines.</p>
+        </div>
+        <div class="plans">
+          <div class="plan">
+            <div>
+              <p class="plan-name">Free</p>
+              <p class="plan-hint">For a first project</p>
+            </div>
+            <p class="price">$0</p>
+            <p class="allowance">5 monitors</p>
+            <a class="btn btn-secondary" href="#quickstart">Start with 5 monitors</a>
+          </div>
+          <div class="plan plan-featured">
+            <div>
+              <p class="plan-name">Team</p>
+              <p class="plan-hint">Most teams start here</p>
+            </div>
+            <p class="price">$19 <small>per month</small></p>
+            <p class="allowance">50 monitors</p>
+            <a class="btn btn-primary" href="#quickstart">Start with 50 monitors</a>
+          </div>
+          <div class="plan">
+            <div>
+              <p class="plan-name">Scale</p>
+              <p class="plan-hint">For a growing stack</p>
+            </div>
+            <p class="price">$49 <small>per month</small></p>
+            <p class="allowance">250 monitors</p>
+            <a class="btn btn-secondary" href="#quickstart">Start with 250 monitors</a>
+          </div>
+        </div>
+        <p class="included">All prices in USD. Change plans whenever your monitor count outgrows your current one.</p>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="faq-title">Questions teams ask before they start</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>How quickly will I know something is down?</summary>
+            <p>A failed check triggers an alert within 15 seconds, delivered to Slack, Discord, PagerDuty, or email.</p>
+          </details>
+          <details>
+            <summary>Where do the checks run from?</summary>
+            <p>Frankfurt, Virginia, Singapore, and São Paulo. Each endpoint is checked from all four regions every 30 seconds.</p>
+          </details>
+          <details>
+            <summary>Can I try it before paying?</summary>
+            <p>Yes. The Free plan covers 5 monitors at $0, so you can put a real endpoint under monitoring first.</p>
+          </details>
+          <details>
+            <summary>Do I need to install anything?</summary>
+            <p>No. Run <code>npx kova init</code> in your terminal to create your first monitor.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final" id="quickstart" aria-labelledby="quickstart-title">
+      <div class="wrap final-grid">
+        <div>
+          <h2 id="quickstart-title">One command to your first monitor</h2>
+          <p>Run this in your terminal, then point Kova at an endpoint. The Free plan covers 5 monitors.</p>
+        </div>
+        <div class="cmd-line">
+          <code id="final-command">npx kova init</code>
+          <button class="copy-btn" type="button" data-copy="npx kova init" aria-label="Copy quickstart command npx kova init">
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Kova — uptime and incident status for small engineering teams.</p>
+      <div class="footer-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#alerts">Alerts</a>
+        <a href="#status-page">Status page</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
+
+  <script>
+    (function () {
+      var statusRegion = document.getElementById("copy-status");
+
+      function announce(message) {
+        statusRegion.textContent = message;
+      }
+
+      function selectCode(code) {
+        var selection = window.getSelection();
+        var range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+
+      async function copyCommand(button) {
+        var command = button.getAttribute("data-copy");
+        var label = button.querySelector(".copy-label");
+        var code = button.parentElement.querySelector("code");
+        var succeeded = false;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(command);
+            succeeded = true;
+          } catch (error) {
+            succeeded = false;
+          }
+        }
+
+        if (!succeeded) {
+          var helper = document.createElement("textarea");
+          helper.value = command;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          try {
+            succeeded = document.execCommand("copy");
+          } catch (error) {
+            succeeded = false;
+          }
+          document.body.removeChild(helper);
+        }
+
+        button.classList.remove("is-copied", "is-error");
+
+        if (succeeded) {
+          label.textContent = "Copied";
+          button.classList.add("is-copied");
+          announce("Quickstart command copied to clipboard.");
+        } else {
+          label.textContent = "Select to copy";
+          button.classList.add("is-error");
+          selectCode(code);
+          announce("Could not copy automatically. The command is selected so you can copy it yourself.");
+        }
+
+        window.setTimeout(function () {
+          label.textContent = "Copy";
+          button.classList.remove("is-copied", "is-error");
+        }, 2400);
+      }
+
+      document.querySelectorAll("[data-copy]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          copyCommand(button);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

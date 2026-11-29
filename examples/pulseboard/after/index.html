@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pulseboard — a invoice queue and payment tracker for a small software agency">
+<title>Invoices · Pulseboard</title>
+<style>
+  :root {
+    color-scheme: light dark;
+
+    /* Ledger world tokens, tuned so every text role clears 4.5:1 on its surface */
+    --paper: oklch(98.5% 0.004 220);
+    --surface: oklch(95.5% 0.006 220);
+    --surface-hover: oklch(92% 0.006 220);
+    --surface-tint: oklch(94% 0.02 195);
+    --ink: oklch(19% 0.012 230);
+    --ink-muted: oklch(44% 0.014 225);
+    --accent: oklch(46% 0.12 195);
+    --accent-hover: oklch(40% 0.12 195);
+    --accent-ink: oklch(98% 0.004 220);
+    --rule: oklch(19% 0.012 230 / 0.10);
+    --rule-strong: oklch(19% 0.012 230 / 0.20);
+    --scrim: oklch(19% 0.012 230 / 0.45);
+    --shadow: 0 8px 24px oklch(19% 0.012 230 / 0.08);
+
+    --overdue-bg: oklch(96% 0.018 30);
+    --overdue-ink: oklch(43% 0.15 25);
+    --pending-bg: oklch(96% 0.018 80);
+    --pending-ink: oklch(40% 0.09 75);
+    --paid-bg: oklch(95% 0.02 160);
+    --paid-ink: oklch(38% 0.10 155);
+
+    --font-ui: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-num: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    --sp-10: 48px;
+    --sp-12: 64px;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 140ms;
+    --dur-mid: 220ms;
+    --dur-enter: 320ms;
+    --sidebar-w: 248px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: oklch(17% 0.008 230);
+      --surface: oklch(21% 0.008 230);
+      --surface-hover: oklch(26% 0.008 230);
+      --surface-tint: oklch(27% 0.035 195);
+      --ink: oklch(94% 0.006 230);
+      --ink-muted: oklch(76% 0.012 225);
+      --accent: oklch(76% 0.11 190);
+      --accent-hover: oklch(83% 0.10 190);
+      --accent-ink: oklch(16% 0.01 220);
+      --rule: oklch(94% 0.006 230 / 0.12);
+      --rule-strong: oklch(94% 0.006 230 / 0.24);
+      --scrim: oklch(8% 0.008 230 / 0.65);
+      --shadow: 0 8px 24px oklch(0% 0 0 / 0.35);
+
+      --overdue-bg: oklch(28% 0.06 25);
+      --overdue-ink: oklch(86% 0.08 25);
+      --pending-bg: oklch(28% 0.05 75);
+      --pending-ink: oklch(87% 0.06 80);
+      --paid-bg: oklch(26% 0.05 155);
+      --paid-ink: oklch(85% 0.07 155);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body { overflow-x: clip; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :root { accent-color: var(--accent); scrollbar-color: var(--rule-strong) transparent; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  input, textarea, select, button { font: inherit; }
+  input { caret-color: var(--accent); }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    z-index: 100;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    padding: 10px 14px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius-sm);
+    transform: translateY(-160%);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .skip-link:focus { transform: translateY(0); }
+
+  /* App shell: quiet chrome, content leads */
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    padding: var(--sp-6) var(--sp-4);
+    background: var(--surface);
+    border-inline-end: 1px solid var(--rule);
+  }
+
+  .brand { display: flex; align-items: center; gap: var(--sp-2); padding-inline: var(--sp-2); }
+  .brand-mark { display: inline-flex; color: var(--accent); }
+  .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+
+  .workspace-note {
+    padding-inline: var(--sp-2);
+    margin-block-start: calc(-1 * var(--sp-5));
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .nav { display: flex; flex-direction: column; gap: var(--sp-1); }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: 40px;
+    padding: var(--sp-2) var(--sp-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .nav-item svg { flex: none; }
+  .nav-item:hover { background: var(--surface-hover); color: var(--ink); }
+  .nav-item.is-active {
+    background: var(--surface-tint);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .nav-count {
+    margin-inline-start: auto;
+    min-width: 22px;
+    padding-inline: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .sidebar-foot { margin-block-start: auto; padding-inline: var(--sp-2); }
+  .sidebar-foot p { margin: 0; font-size: 12px; color: var(--ink-muted); }
+
+  .content { min-width: 0; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    min-height: 56px;
+    padding-inline: clamp(var(--sp-5), 4vw, var(--sp-10));
+    background: var(--paper);
+    border-block-end: 1px solid var(--rule);
+  }
+  .breadcrumb { font-size: 13px; color: var(--ink-muted); }
+  .breadcrumb strong { color: var(--ink); font-weight: 600; }
+  .topbar-end { display: flex; align-items: center; gap: var(--sp-3); }
+
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: var(--sp-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .icon-button:hover { background: var(--surface-hover); color: var(--ink); }
+
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  main {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: var(--sp-8) clamp(var(--sp-5), 4vw, var(--sp-10)) var(--sp-12);
+  }
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+    margin-block-end: var(--sp-6);
+  }
+  h1 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+  .page-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
+    margin: var(--sp-2) 0 0;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+  .summary-item { display: inline-flex; align-items: center; gap: var(--sp-3); font-variant-numeric: tabular-nums; }
+  .summary-item + .summary-item { border-inline-start: 1px solid var(--rule-strong); padding-inline-start: var(--sp-3); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-height: 40px;
+    padding-inline: var(--sp-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-secondary { background: transparent; border-color: var(--rule-strong); color: var(--ink); }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+  }
+
+  .search-field { position: relative; flex: 1 1 280px; max-width: 360px; }
+  .search-field > svg {
+    position: absolute;
+    inset-inline-start: var(--sp-3);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+  .search-field input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 40px 0 38px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .search-field input::placeholder { color: var(--ink-muted); }
+  .search-field input:hover { border-color: var(--ink-muted); }
+  .search-clear {
+    position: absolute;
+    inset-inline-end: var(--sp-1);
+    top: 50%;
+    transform: translateY(-50%);
+    min-width: 32px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .search-clear:hover { background: var(--surface-hover); color: var(--ink); }
+  [hidden] { display: none !important; }
+
+  .tabs { display: flex; gap: var(--sp-1); border-block-end: 1px solid var(--rule); }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 40px;
+    padding-inline: var(--sp-3);
+    border: 0;
+    border-block-end: 2px solid transparent;
+    margin-block-end: -1px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-block-end-color: var(--accent); }
+  .tab-count { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+
+  .state-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    margin-block: var(--sp-5) var(--sp-2);
+  }
+  .state-label { font-size: 13px; color: var(--ink-muted); }
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .segment {
+    min-height: 32px;
+    padding-inline: var(--sp-3);
+    border: 0;
+    border-inline-end: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .segment:last-child { border-inline-end: 0; }
+  .segment:hover { background: var(--surface-hover); color: var(--ink); }
+  .segment[aria-pressed="true"] {
+    background: var(--surface-tint);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  /* Borderless, horizontal-rule table — the ledger signature */
+  .invoice-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .invoice-table thead th {
+    padding: var(--sp-3) var(--sp-2);
+    border-block-end: 1px solid var(--rule-strong);
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: start;
+    white-space: nowrap;
+  }
+  .invoice-table tbody tr {
+    border-block-end: 1px solid var(--rule);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .invoice-table tbody tr:hover { background: var(--surface); }
+  .invoice-table tbody tr:last-child { border-block-end: 0; }
+  .invoice-table th, .invoice-table td { padding: var(--sp-3) var(--sp-2); text-align: start; font-weight: 400; }
+  .invoice-table th[scope="row"] { white-space: nowrap; }
+  .invoice-table .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .invoice-table .amount { font-family: var(--font-num); font-size: 13px; }
+  .invoice-table .date { color: var(--ink-muted); white-space: nowrap; }
+  .invoice-table .client-name { color: var(--ink); }
+
+  .invoice-link {
+    padding: 0;
+    border: 0;
+    border-block-end: 1px solid var(--rule-strong);
+    background: transparent;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .invoice-link:hover { color: var(--accent); border-block-end-color: var(--accent); }
+  .open-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .open-detail:hover { background: var(--surface-hover); color: var(--ink); }
+  .open-detail-cell { text-align: end; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .badge-overdue { background: var(--overdue-bg); color: var(--overdue-ink); }
+  .badge-pending { background: var(--pending-bg); color: var(--pending-ink); }
+  .badge-paid { background: var(--paid-bg); color: var(--paid-ink); }
+
+  /* State panels: loading, empty, error, no matches */
+  .skeleton { height: 12px; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--surface) 25%, var(--surface-hover) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+  .skeleton.wide { width: 80%; }
+  .skeleton.short { width: 45%; }
+  .skeleton-cell { padding: var(--sp-3) var(--sp-2); border-block-end: 1px solid var(--rule); }
+
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @keyframes drawer-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .state-panel {
+    padding: var(--sp-10) var(--sp-6);
+    border-block: 1px solid var(--rule);
+    text-align: center;
+  }
+  .state-panel svg { color: var(--ink-muted); }
+  .state-panel h2 { margin: var(--sp-3) 0 var(--sp-2); font-size: 18px; font-weight: 600; }
+  .state-panel p { max-width: 46ch; margin: 0 auto var(--sp-5); color: var(--ink-muted); font-size: 14px; text-wrap: pretty; }
+  .state-panel .btn { margin-inline: auto; }
+
+  .secondary-view h1 { margin-block-end: var(--sp-2); }
+  .secondary-view p { color: var(--ink-muted); max-width: 52ch; text-wrap: pretty; }
+
+  /* Dialogs */
+  dialog { color: var(--ink); background: var(--paper); }
+  dialog::backdrop { background: var(--scrim); }
+
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(440px, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: var(--shadow);
+  }
+  .drawer[open] { animation: drawer-in var(--dur-mid) var(--ease-out); }
+
+  .drawer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--sp-5) var(--sp-6);
+    border-block-end: 1px solid var(--rule);
+  }
+  .drawer-kicker { margin: 0; color: var(--ink-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .drawer-head h2 { margin: var(--sp-1) 0 0; font-size: 20px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+  .drawer-body { padding: var(--sp-6); overflow-y: auto; max-height: calc(100vh - 168px); }
+  .drawer-status { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-block-end: var(--sp-6); }
+  .drawer-status .due { font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .detail-meta { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin: 0 0 var(--sp-6); }
+  .detail-meta div { min-width: 0; }
+  .detail-meta dt { color: var(--ink-muted); font-size: 12px; }
+  .detail-meta dd { margin: 2px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+  .drawer-body h3 { margin: var(--sp-6) 0 var(--sp-2); font-size: 14px; font-weight: 600; }
+  .line-items { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .line-items td { padding: var(--sp-2) 0; border-block-end: 1px solid var(--rule); }
+  .line-items td:last-child { text-align: end; font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .line-detail { display: block; color: var(--ink-muted); font-size: 12px; }
+  .totals { display: flex; justify-content: space-between; gap: var(--sp-4); padding-block-start: var(--sp-3); font-size: 14px; font-weight: 600; }
+  .totals .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+  .detail-note { margin: var(--sp-5) 0 0; padding: var(--sp-3); border-inline-start: 2px solid var(--accent); background: var(--surface); color: var(--ink-muted); font-size: 13px; }
+  .drawer-foot { display: flex; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) var(--sp-6); border-block-start: 1px solid var(--rule); }
+
+  .modal {
+    width: min(480px, calc(100% - var(--sp-8)));
+    max-width: none;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+  .modal[open] { animation: pop-in var(--dur-mid) var(--ease-out); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-5) var(--sp-6) 0; }
+  .modal-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  .modal-body { padding: var(--sp-5) var(--sp-6); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+  .field { min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { display: block; margin-block-end: var(--sp-1); font-size: 13px; font-weight: 500; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .field textarea { min-height: 72px; resize: vertical; }
+  .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink-muted); }
+  .field input[type="number"] { font-variant-numeric: tabular-nums; }
+  .form-hint { margin: var(--sp-3) 0 0; color: var(--ink-muted); font-size: 12px; }
+  .form-error { margin: var(--sp-3) 0 0; color: var(--overdue-ink); font-size: 13px; font-weight: 500; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) var(--sp-6); border-block-start: 1px solid var(--rule); }
+
+  .toast {
+    position: fixed;
+    z-index: 60;
+    inset-inline-start: 50%;
+    inset-block-end: var(--sp-6);
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    max-width: calc(100% - var(--sp-8));
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--radius-md);
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: var(--shadow);
+    font-size: 14px;
+  }
+  .toast button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--paper);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; overflow: visible; padding: var(--sp-4); gap: var(--sp-3); border-block-end: 1px solid var(--rule); }
+    .brand { padding: 0; }
+    .workspace-note { margin-block-start: 0; padding-inline: 0; }
+    .nav { flex-direction: row; flex-wrap: wrap; gap: var(--sp-2); }
+    .nav-item { width: auto; min-height: 40px; }
+    .nav-count { display: none; }
+    .sidebar-foot { display: none; }
+  }
+
+  @media (max-width: 720px) {
+    .invoice-table thead { display: none; }
+    .invoice-table, .invoice-table tbody { display: block; width: 100%; }
+    .invoice-table tbody tr { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) 0; }
+    .invoice-table tbody th, .invoice-table tbody td { padding: 0; border: 0; }
+    .invoice-table tbody th { grid-column: 1; }
+    .invoice-table tbody td.open-detail-cell { grid-column: 2; grid-row: 1; }
+    .invoice-table tbody td[data-label]::before { content: attr(data-label); display: block; margin-block-start: var(--sp-2); color: var(--ink-muted); font-size: 12px; font-weight: 400; }
+    .invoice-table .num, .invoice-table .amount { text-align: start; }
+    .invoice-table tbody td[data-label="Amount"] { grid-column: 1; }
+    .form-grid { grid-template-columns: 1fr; }
+    .detail-meta { gap: var(--sp-3); }
+  }
+
+  @media (pointer: coarse) {
+    .btn, .nav-item, .tab, .segment, .icon-button, .search-clear, .open-detail { min-height: 44px; }
+    .segment { min-width: 64px; }
+    .open-detail { width: 44px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to invoices</a>
+
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Workspace">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 5 14 3-7h5"/></svg>
+      </span>
+      <span class="brand-name">Pulseboard</span>
+    </div>
+    <p class="workspace-note">Billing for a 12-person studio</p>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a class="nav-item is-active" href="#invoices" data-view="invoices" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>
+        <span>Invoices</span>
+        <span class="nav-count" id="nav-count">6</span>
+      </a>
+      <a class="nav-item" href="#clients" data-view="clients">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5M18 20c0-2 1-3.5 3-4"/></svg>
+        <span>Clients</span>
+      </a>
+      <a class="nav-item" href="#payouts" data-view="payouts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H5a2 2 0 0 1-2-2z"/><path d="M3 8V6a2 2 0 0 1 2-2h11"/><circle cx="16" cy="13" r="1"/></svg>
+        <span>Payouts</span>
+      </a>
+      <a class="nav-item" href="#settings" data-view="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21H9v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L3.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H2v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L3.2 7 6 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L20.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H22v4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p>Invoice data in this preview is sample data.</p>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="breadcrumb">Workspace / Billing / <strong id="breadcrumb-current">Invoices</strong></div>
+      <div class="topbar-end">
+        <button class="icon-button" type="button" id="about-button" aria-label="About this preview" title="About this preview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        </button>
+        <span class="avatar" title="Signed in as studio admin">SA</span>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section id="invoices" aria-labelledby="page-title">
+        <div class="page-head">
+          <div>
+            <h1 id="page-title">Invoices</h1>
+            <p class="page-sub" id="page-summary"></p>
+          </div>
+          <button class="btn btn-primary" type="button" id="create-button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Create invoice
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-field">
+            <label class="sr-only" for="search-input">Search invoices by number or client</label>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+            <input id="search-input" type="search" placeholder="Search by invoice or client" autocomplete="off">
+            <button class="search-clear" type="button" id="search-clear" aria-label="Clear search" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Filter invoices by status">
+            <button class="tab" type="button" role="tab" id="tab-all" data-status="all" aria-selected="true" aria-controls="result-region" tabindex="0">All <span class="tab-count" data-count="all"></span></button>
+            <button class="tab" type="button" role="tab" id="tab-overdue" data-status="overdue" aria-selected="false" aria-controls="result-region" tabindex="-1">Overdue <span class="tab-count" data-count="overdue"></span></button>
+            <button class="tab" type="button" role="tab" id="tab-pending" data-status="pending" aria-selected="false" aria-controls="result-region" tabindex="-1">Pending <span class="tab-count" data-count="pending"></span></button>
+            <button class="tab" type="button" role="tab" id="tab-paid" data-status="paid" aria-selected="false" aria-controls="result-region" tabindex="-1">Paid <span class="tab-count" data-count="paid"></span></button>
+          </div>
+        </div>
+
+        <div class="state-bar">
+          <span class="state-label" id="state-label">Preview state</span>
+          <div class="segmented" role="group" aria-labelledby="state-label">
+            <button class="segment" type="button" data-preview="full" aria-pressed="true">Full data</button>
+            <button class="segment" type="button" data-preview="loading" aria-pressed="false">Loading</button>
+            <button class="segment" type="button" data-preview="empty" aria-pressed="false">Empty</button>
+            <button class="segment" type="button" data-preview="error" aria-pressed="false">Error</button>
+          </div>
+        </div>
+
+        <div id="result-region" role="tabpanel" aria-labelledby="tab-all" aria-busy="false"></div>
+        <p class="sr-only" id="result-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="secondary-view" id="secondary-view" aria-labelledby="secondary-title" hidden>
+        <h1 id="secondary-title"></h1>
+        <p id="secondary-copy"></p>
+        <button class="btn btn-secondary" type="button" id="back-to-invoices">Back to invoices</button>
+      </section>
+    </main>
+  </div>
+</div>
+
+<dialog class="drawer" id="detail-dialog" aria-labelledby="detail-title">
+  <div class="drawer-head">
+    <div>
+      <p class="drawer-kicker" id="detail-number"></p>
+      <h2 id="detail-title"></h2>
+    </div>
+    <button class="icon-button" type="button" id="detail-close" aria-label="Close invoice details">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="detail-body"></div>
+  <div class="drawer-foot">
+    <button class="btn btn-secondary" type="button" id="copy-link">Copy invoice link</button>
+    <button class="btn btn-primary" type="button" id="mark-paid">Mark as paid</button>
+  </div>
+</dialog>
+
+<dialog class="modal" id="create-dialog" aria-labelledby="create-title">
+  <form id="create-form" novalidate>
+    <div class="modal-head">
+      <h2 id="create-title">Create invoice</h2>
+      <button class="icon-button" type="button" id="create-close" aria-label="Close create invoice form">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="form-client">Client</label>
+          <input id="form-client" name="client" type="text" placeholder="e.g. Northstar Labs" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="form-number">Invoice number</label>
+          <input id="form-number" name="number" type="text" required>
+        </div>
+        <div class="field">
+          <label for="form-amount">Amount (USD)</label>
+          <input id="form-amount" name="amount" type="number" min="1" step="1" placeholder="0" required>
+        </div>
+        <div class="field">
+          <label for="form-issued">Issue date</label>
+          <input id="form-issued" name="issued" type="date" required>
+        </div>
+        <div class="field">
+          <label for="form-due">Due date</label>
+          <input id="form-due" name="due" type="date" required>
+        </div>
+        <div class="field full">
+          <label for="form-status">Status</label>
+          <select id="form-status" name="status">
+            <option value="Pending" selected>Pending</option>
+            <option value="Overdue">Overdue</option>
+            <option value="Paid">Paid</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="form-note">Note (optional)</label>
+          <textarea id="form-note" name="note" placeholder="Payment terms or context for the client"></textarea>
+        </div>
+      </div>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <p class="form-hint">Adds to this preview queue only. Nothing is sent to a client.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" type="button" id="create-cancel">Cancel</button>
+      <button class="btn btn-primary" type="submit">Add to queue</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+  const invoices = [
+    {
+      id: "INV-2048", client: "Northstar Labs", issued: "2026-09-12", due: "2026-10-12", amount: 18400, status: "Overdue", terms: "Net 30",
+      note: "Second follow-up sent to the client on Oct 24.",
+      items: [
+        { label: "Discovery and UX sprint", detail: "2 weeks", amount: 7200 },
+        { label: "Design system build", detail: "Component library", amount: 8000 },
+        { label: "QA handoff", detail: "Testing and fixes", amount: 3200 }
+      ]
+    },
+    {
+      id: "INV-2047", client: "Fieldnote Studio", issued: "2026-09-18", due: "2026-10-18", amount: 9600, status: "Overdue", terms: "Net 30",
+      note: "Awaiting approved purchase order from the client.",
+      items: [
+        { label: "Frontend milestone 2", detail: "Dashboard screens", amount: 6400 },
+        { label: "Bug-fix block", detail: "16 hours", amount: 3200 }
+      ]
+    },
+    {
+      id: "INV-2046", client: "Vela Health", issued: "2026-11-04", due: "2026-12-04", amount: 12750, status: "Pending", terms: "Net 30",
+      note: "Payment is scheduled with the client's finance team.",
+      items: [
+        { label: "Platform architecture", detail: "Technical design", amount: 7650 },
+        { label: "API integration", detail: "Three services", amount: 5100 }
+      ]
+    },
+    {
+      id: "INV-2045", client: "Brightline Retail", issued: "2026-11-12", due: "2026-12-12", amount: 6450, status: "Pending", terms: "Net 30",
+      note: "Deposit received; balance due at milestone sign-off.",
+      items: [
+        { label: "Mobile onboarding UI", detail: "iOS and Android", amount: 4200 },
+        { label: "Analytics wiring", detail: "Event tracking", amount: 2250 }
+      ]
+    },
+    {
+      id: "INV-2044", client: "Orbital Freight", issued: "2026-10-12", due: "2026-11-11", amount: 7200, status: "Paid", terms: "Net 30",
+      note: "Paid in full on Nov 6.",
+      items: [
+        { label: "Data migration", detail: "Legacy to new schema", amount: 4800 },
+        { label: "Deployment support", detail: "Launch week", amount: 2400 }
+      ]
+    },
+    {
+      id: "INV-2043", client: "Kite and Compass", issued: "2026-10-05", due: "2026-11-04", amount: 14800, status: "Paid", terms: "Net 30",
+      note: "Paid in full on Oct 29.",
+      items: [
+        { label: "Q4 product build", detail: "Feature scope", amount: 11100 },
+        { label: "Accessibility pass", detail: "Audit and fixes", amount: 3700 }
+      ]
+    }
+  ];
+
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const state = { status: "all", query: "", preview: "full", view: "invoices" };
+  let nextNumber = 2049;
+  let activeId = null;
+  let lastFocus = null;
+  let toastTimer = null;
+
+  const el = (id) => document.getElementById(id);
+  const region = el("result-region");
+  const detailDialog = el("detail-dialog");
+  const createDialog = el("create-dialog");
+
+  function formatDate(iso) {
+    return new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+
+  function statusClass(status) {
+    return "badge badge-" + status.toLowerCase();
+  }
+
+  function badge(status) {
+    return '<span class="' + statusClass(status) + '">' + escapeHtml(status) + "</span>";
+  }
+
+  function chevronIcon() {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  }
+
+  function readUrl() {
+    const params = new URL(window.location.href).searchParams;
+    const status = (params.get("status") || "all").toLowerCase();
+    state.status = ["all", "overdue", "pending", "paid"].includes(status) ? status : "all";
+    state.query = params.get("q") || "";
+    const preview = (params.get("state") || "full").toLowerCase();
+    state.preview = ["full", "loading", "empty", "error"].includes(preview) ? preview : "full";
+    const hash = window.location.hash.replace("#", "");
+    if (["clients", "payouts", "settings"].includes(hash)) state.view = hash;
+  }
+
+  function writeUrl() {
+    try {
+      const url = new URL(window.location.href);
+      if (state.status === "all") url.searchParams.delete("status"); else url.searchParams.set("status", state.status);
+      if (state.query) url.searchParams.set("q", state.query); else url.searchParams.delete("q");
+      if (state.preview === "full") url.searchParams.delete("state"); else url.searchParams.set("state", state.preview);
+      window.history.replaceState(null, "", url);
+    } catch (error) {
+      // File URLs can refuse history writes; the in-page state still works.
+    }
+  }
+
+  function counts() {
+    return {
+      all: invoices.length,
+      overdue: invoices.filter((invoice) => invoice.status === "Overdue").length,
+      pending: invoices.filter((invoice) => invoice.status === "Pending").length,
+      paid: invoices.filter((invoice) => invoice.status === "Paid").length
+    };
+  }
+
+  function renderSummary() {
+    if (state.preview !== "full") {
+      const previewCopy = { loading: "Loading invoice queue", empty: "No invoices in this queue", error: "Invoice queue unavailable" };
+      el("page-summary").textContent = previewCopy[state.preview];
+      el("nav-count").textContent = "—";
+      document.querySelectorAll(".tab-count").forEach((node) => { node.textContent = "—"; });
+      return;
+    }
+
+    const unpaid = invoices.filter((invoice) => invoice.status !== "Paid");
+    const total = unpaid.reduce((sum, invoice) => sum + invoice.amount, 0);
+    const overdueCount = invoices.filter((invoice) => invoice.status === "Overdue").length;
+    el("page-summary").innerHTML =
+      '<span class="summary-item">' + invoices.length + " in queue</span>" +
+      '<span class="summary-item">' + money.format(total) + " unpaid</span>" +
+      '<span class="summary-item">' + overdueCount + " overdue</span>";
+    el("nav-count").textContent = invoices.length;
+
+    const byStatus = counts();
+    document.querySelectorAll(".tab-count").forEach((node) => {
+      node.textContent = byStatus[node.dataset.count];
+    });
+  }
+
+  function renderControls() {
+    document.querySelectorAll(".tab").forEach((tab) => {
+      const active = tab.dataset.status === state.status;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    region.setAttribute("aria-labelledby", "tab-" + state.status);
+    document.querySelectorAll(".segment").forEach((segment) => {
+      segment.setAttribute("aria-pressed", String(segment.dataset.preview === state.preview));
+    });
+    const searchInput = el("search-input");
+    if (searchInput.value !== state.query) searchInput.value = state.query;
+    el("search-clear").hidden = state.query.length === 0;
+  }
+
+  function announce(message) {
+    const status = el("result-status");
+    if (status.textContent !== message) status.textContent = message;
+  }
+
+  function filteredInvoices() {
+    const query = state.query.trim().toLowerCase();
+    return invoices.filter((invoice) => {
+      const matchesStatus = state.status === "all" || invoice.status.toLowerCase() === state.status;
+      const matchesQuery = !query || invoice.id.toLowerCase().includes(query) || invoice.client.toLowerCase().includes(query);
+      return matchesStatus && matchesQuery;
+    });
+  }
+
+  function skeletonTable() {
+    let rows = "";
+    for (let i = 0; i < 5; i += 1) {
+      rows +=
+        '<tr aria-hidden="true">' +
+        '<td class="skeleton-cell"><div class="skeleton"></div></td>' +
+        '<td class="skeleton-cell"><div class="skeleton wide"></div></td>' +
+        '<td class="skeleton-cell"><div class="skeleton short"></div></td>' +
+        '<td class="skeleton-cell"><div class="skeleton short"></div></td>' +
+        '<td class="skeleton-cell"><div class="skeleton short"></div></td>' +
+        '<td class="skeleton-cell"><div class="skeleton"></div></td>' +
+        '<td class="skeleton-cell"></td>' +
+        "</tr>";
+    }
+    return '<table class="invoice-table"><caption class="sr-only">Loading invoice queue</caption>' +
+      "<thead><tr><th scope=\"col\">Invoice</th><th scope=\"col\">Client</th><th scope=\"col\">Issued</th><th scope=\"col\">Due</th><th scope=\"col\" class=\"num\">Amount</th><th scope=\"col\">Status</th><th scope=\"col\"><span class=\"sr-only\">Details</span></th></tr></thead>" +
+      "<tbody>" + rows + "</tbody></table>";
+  }
+
+  function statePanel(icon, heading, copy, buttonLabel, action) {
+    return '<div class="state-panel">' + icon +
+      "<h2>" + heading + "</h2><p>" + copy + "</p>" +
+      '<button class="btn btn-secondary" type="button" data-action="' + action + '">' + buttonLabel + "</button></div>";
+  }
+
+  const inboxIcon = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg>';
+  const warningIcon = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>';
+  const searchIcon = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>';
+
+  function table(invoiceList) {
+    const rows = invoiceList.map((invoice) =>
+      '<tr data-id="' + escapeHtml(invoice.id) + '">' +
+      '<th scope="row"><button class="invoice-link" type="button" data-open="' + escapeHtml(invoice.id) + '">' + escapeHtml(invoice.id) + "</button></th>" +
+      '<td class="client-name" data-label="Client">' + escapeHtml(invoice.client) + "</td>" +
+      '<td class="date" data-label="Issued">' + formatDate(invoice.issued) + "</td>" +
+      '<td class="date" data-label="Due">' + formatDate(invoice.due) + "</td>" +
+      '<td class="num amount" data-label="Amount">' + money.format(invoice.amount) + "</td>" +
+      "<td data-label=\"Status\">" + badge(invoice.status) + "</td>" +
+      '<td class="open-detail-cell"><button class="open-detail" type="button" data-open="' + escapeHtml(invoice.id) + '" aria-label="View details for invoice ' + escapeHtml(invoice.id) + '">' + chevronIcon() + "</button></td>" +
+      "</tr>"
+    ).join("");
+
+    return '<table class="invoice-table"><caption class="sr-only">Invoice queue, filtered by ' + escapeHtml(state.status) + "</caption>" +
+      "<thead><tr><th scope=\"col\">Invoice</th><th scope=\"col\">Client</th><th scope=\"col\">Issued</th><th scope=\"col\">Due</th><th scope=\"col\" class=\"num\">Amount</th><th scope=\"col\">Status</th><th scope=\"col\"><span class=\"sr-only\">Details</span></th></tr></thead>" +
+      "<tbody>" + rows + "</tbody></table>";
+  }
+
+  function renderResults() {
+    region.setAttribute("aria-busy", String(state.preview === "loading"));
+
+    if (state.preview === "loading") {
+      region.innerHTML = skeletonTable();
+      announce("Loading invoices");
+      return;
+    }
+    if (state.preview === "empty") {
+      region.innerHTML = statePanel(inboxIcon, "No invoices yet", "Add an invoice to start tracking payments. This preview begins with an empty queue.", "Create invoice", "create");
+      announce("Invoice queue is empty");
+      return;
+    }
+    if (state.preview === "error") {
+      region.innerHTML = statePanel(warningIcon, "Couldn't load invoices", "The preview data source didn't respond. Check your connection and try again.", "Retry", "retry");
+      announce("Invoice queue failed to load. Retry is available.");
+      return;
+    }
+
+    const matches = filteredInvoices();
+    if (matches.length === 0) {
+      region.innerHTML = statePanel(searchIcon, "No invoices match", "No invoice in this queue matches the current search and status filter. Clear the filters to see all invoices.", "Clear filters", "clear");
+      announce("No invoices match the current filters");
+      return;
+    }
+    region.innerHTML = table(matches);
+    announce(matches.length + (matches.length === 1 ? " invoice shown" : " invoices shown"));
+  }
+
+  function renderView() {
+    const isInvoices = state.view === "invoices";
+    el("invoices").hidden = !isInvoices;
+    el("secondary-view").hidden = isInvoices;
+    document.querySelectorAll(".nav-item").forEach((item) => {
+      const active = item.dataset.view === state.view;
+      item.classList.toggle("is-active", active);
+      if (active) item.setAttribute("aria-current", "page"); else item.removeAttribute("aria-current");
+    });
+
+    if (isInvoices) {
+      el("breadcrumb-current").textContent = "Invoices";
+      return;
+    }
+    const copy = {
+      clients: "Client records aren't part of this preview. The invoice queue is the working screen; each row shows its client name and contact details in the detail panel.",
+      payouts: "Payouts aren't part of this preview. Invoice status and amounts are tracked in the invoice queue.",
+      settings: "Settings aren't part of this preview. Billing preferences would live here in the full product."
+    };
+    el("breadcrumb-current").textContent = state.view.charAt(0).toUpperCase() + state.view.slice(1);
+    el("secondary-title").textContent = el("breadcrumb-current").textContent;
+    el("secondary-copy").textContent = copy[state.view];
+  }
+
+  function render() {
+    renderSummary();
+    renderControls();
+    renderView();
+    renderResults();
+  }
+
+  function showToast(message, actionLabel, onAction) {
+    const toast = el("toast");
+    window.clearTimeout(toastTimer);
+    toast.innerHTML = "";
+    toast.appendChild(document.createTextNode(message));
+    if (actionLabel) {
+      const action = document.createElement("button");
+      action.type = "button";
+      action.textContent = actionLabel;
+      action.addEventListener("click", () => {
+        hideToast();
+        onAction();
+      });
+      toast.appendChild(action);
+    }
+    toast.hidden = false;
+    toastTimer = window.setTimeout(hideToast, 6000);
+  }
+
+  function hideToast() {
+    el("toast").hidden = true;
+    window.clearTimeout(toastTimer);
+  }
+
+  function openDetail(id) {
+    const invoice = invoices.find((item) => item.id === id);
+    if (!invoice) return;
+    activeId = id;
+    setUrlInvoice(id);
+    if (!detailDialog.open) {
+      lastFocus = document.activeElement;
+    }
+    el("detail-number").textContent = "Invoice " + invoice.id;
+    el("detail-title").textContent = invoice.client;
+
+    const items = invoice.items.length
+      ? invoice.items.map((item) =>
+          "<tr><td>" + escapeHtml(item.label) + '<span class="line-detail">' + escapeHtml(item.detail) + "</span></td><td>" + money.format(item.amount) + "</td></tr>"
+        ).join("")
+      : "<tr><td>No line items recorded in this preview</td><td></td></tr>";
+
+    el("detail-body").innerHTML =
+      '<div class="drawer-status">' + badge(invoice.status) + '<span class="due">Due ' + formatDate(invoice.due) + "</span></div>" +
+      '<dl class="detail-meta">' +
+      "<div><dt>Issued</dt><dd>" + formatDate(invoice.issued) + "</dd></div>" +
+      "<div><dt>Terms</dt><dd>" + escapeHtml(invoice.terms) + "</dd></div>" +
+      "<div><dt>Invoice number</dt><dd>" + escapeHtml(invoice.id) + "</dd></div>" +
+      "<div><dt>Amount</dt><dd>" + money.format(invoice.amount) + "</dd></div>" +
+      "</dl>" +
+      "<h3>Line items</h3>" +
+      '<table class="line-items"><caption class="sr-only">Line items for ' + escapeHtml(invoice.id) + "</caption><tbody>" + items + "</tbody></table>" +
+      '<div class="totals"><span>Total, tax included</span><span class="num">' + money.format(invoice.amount) + "</span></div>" +
+      '<p class="detail-note">' + escapeHtml(invoice.note) + "</p>";
+
+    const paid = invoice.status === "Paid";
+    el("mark-paid").disabled = paid;
+    el("mark-paid").textContent = paid ? "Already paid" : "Mark as paid";
+    if (!detailDialog.open) detailDialog.showModal();
+  }
+
+  function setHash(view) {
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + view);
+    } catch (error) {
+      // A file URL may refuse history writes; the view still changes in-page.
+    }
+  }
+
+  function setUrlInvoice(id) {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("invoice") === id) return;
+      if (id) url.searchParams.set("invoice", id); else url.searchParams.delete("invoice");
+      window.history.replaceState(null, "", url);
+    } catch (error) {
+      // Same file-URL guard as writeUrl.
+    }
+  }
+
+  region.addEventListener("click", (event) => {
+    const openButton = event.target.closest("[data-open]");
+    if (openButton) {
+      openDetail(openButton.dataset.open);
+      return;
+    }
+    const row = event.target.closest("tr[data-id]");
+    if (row) {
+      openDetail(row.dataset.id);
+      return;
+    }
+    const actionButton = event.target.closest("[data-action]");
+    if (!actionButton) return;
+    if (actionButton.dataset.action === "retry") {
+      state.preview = "full";
+      writeUrl();
+      render();
+      showToast("Invoice queue loaded");
+    } else if (actionButton.dataset.action === "create") {
+      el("create-button").click();
+    } else if (actionButton.dataset.action === "clear") {
+      state.query = "";
+      state.status = "all";
+      writeUrl();
+      render();
+    }
+  });
+
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      state.status = tab.dataset.status;
+      writeUrl();
+      render();
+    });
+    tab.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const tabs = Array.from(document.querySelectorAll(".tab"));
+      const index = tabs.indexOf(tab);
+      let nextIndex = index;
+      if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+      if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === "Home") nextIndex = 0;
+      if (event.key === "End") nextIndex = tabs.length - 1;
+      const next = tabs[nextIndex];
+      state.status = next.dataset.status;
+      writeUrl();
+      render();
+      next.focus();
+    });
+  });
+
+  document.querySelectorAll(".segment").forEach((segment) => {
+    segment.addEventListener("click", () => {
+      state.preview = segment.dataset.preview;
+      writeUrl();
+      render();
+    });
+  });
+
+  el("search-input").addEventListener("input", (event) => {
+    state.query = event.target.value;
+    writeUrl();
+    renderControls();
+    renderResults();
+  });
+
+  el("search-clear").addEventListener("click", () => {
+    state.query = "";
+    writeUrl();
+    renderControls();
+    renderResults();
+    el("search-input").focus();
+  });
+
+  document.querySelectorAll(".nav-item").forEach((item) => {
+    item.addEventListener("click", (event) => {
+      event.preventDefault();
+      state.view = item.dataset.view;
+      renderView();
+      setHash(state.view);
+      mainFocus();
+    });
+  });
+
+  function mainFocus() {
+    el("main-content").focus({ preventScroll: true });
+  }
+
+  el("back-to-invoices").addEventListener("click", () => {
+    state.view = "invoices";
+    setHash("invoices");
+    renderView();
+    mainFocus();
+  });
+
+  el("about-button").addEventListener("click", () => {
+    showToast("This is a local preview with sample invoices and working controls");
+  });
+
+  el("create-button").addEventListener("click", () => {
+    lastFocus = document.activeElement;
+    el("form-error").hidden = true;
+    el("form-number").value = "INV-" + nextNumber;
+    el("form-issued").value = new Date().toISOString().slice(0, 10);
+    const due = new Date();
+    due.setDate(due.getDate() + 30);
+    el("form-due").value = due.toISOString().slice(0, 10);
+    createDialog.showModal();
+    el("form-client").focus();
+  });
+
+  function closeCreate() {
+    createDialog.close();
+  }
+
+  el("create-close").addEventListener("click", closeCreate);
+  el("create-cancel").addEventListener("click", closeCreate);
+  createDialog.addEventListener("close", () => {
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  });
+
+  el("create-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const client = el("form-client").value.trim();
+    const number = el("form-number").value.trim();
+    const amount = Number(el("form-amount").value);
+    const issued = el("form-issued").value;
+    const due = el("form-due").value;
+    const status = el("form-status").value;
+    const note = el("form-note").value.trim();
+    const error = el("form-error");
+
+    if (!client || !number || !issued || !due || !Number.isFinite(amount) || amount < 1) {
+      error.textContent = "Fill in the client, invoice number, amount, and both dates.";
+      error.hidden = false;
+      return;
+    }
+    if (due < issued) {
+      error.textContent = "The due date needs to be on or after the issue date.";
+      error.hidden = false;
+      return;
+    }
+    if (invoices.some((invoice) => invoice.id.toLowerCase() === number.toLowerCase())) {
+      error.textContent = "That invoice number is already in the queue.";
+      error.hidden = false;
+      return;
+    }
+
+    invoices.unshift({ id: number, client, issued, due, amount, status, terms: "Net 30", note: note || "No note recorded for this invoice.", items: [] });
+    nextNumber += 1;
+    form.reset();
+    closeCreate();
+    render();
+    showToast(number + " added to the preview queue");
+  });
+
+  el("detail-close").addEventListener("click", () => detailDialog.close());
+
+  detailDialog.addEventListener("close", () => {
+    setUrlInvoice(null);
+    if (lastFocus && document.contains(lastFocus)) {
+      lastFocus.focus();
+      return;
+    }
+    const rowButton = Array.from(region.querySelectorAll("[data-open]")).find((button) => button.dataset.open === activeId);
+    (rowButton || el("search-input")).focus();
+  });
+
+  detailDialog.addEventListener("click", (event) => {
+    if (event.target === detailDialog) detailDialog.close();
+  });
+
+  el("mark-paid").addEventListener("click", () => {
+    const invoice = invoices.find((item) => item.id === activeId);
+    if (!invoice || invoice.status === "Paid") return;
+    const previous = invoice.status;
+    invoice.status = "Paid";
+    invoice.note = invoice.note + " Marked paid in this preview.";
+    render();
+    openDetail(invoice.id);
+    showToast(invoice.id + " marked as paid", "Undo", () => {
+      invoice.status = previous;
+      invoice.note = invoice.note.replace(" Marked paid in this preview.", "");
+      render();
+      if (detailDialog.open) openDetail(invoice.id);
+    });
+  });
+
+  el("copy-link").addEventListener("click", async () => {
+    if (!activeId) return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("invoice", activeId);
+      await navigator.clipboard.writeText(url.toString());
+      showToast("Invoice link copied");
+    } catch (error) {
+      showToast("Couldn't copy the link — copy it from the address bar instead");
+    }
+  });
+
+  readUrl();
+  render();
+  const initialInvoice = new URL(window.location.href).searchParams.get("invoice");
+  if (state.preview === "full" && initialInvoice && invoices.some((invoice) => invoice.id === initialInvoice)) openDetail(initialInvoice);
+</script>
+</body>
+</html>

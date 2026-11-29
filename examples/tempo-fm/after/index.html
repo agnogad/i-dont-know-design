@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo FM — Ambient radio from Berlin, on air 24/7</title>
+<meta name="description" content="Tempo FM is an independent, listener-supported internet radio station broadcasting ambient and electronic music around the clock from Berlin.">
+<style>
+  :root {
+    color-scheme: dark;
+
+    --paper: oklch(14% 0.022 258);
+    --surface: oklch(19% 0.024 258);
+    --surface-raised: oklch(23% 0.023 258);
+    --ink: oklch(95% 0.008 85);
+    --ink-muted: oklch(72% 0.015 250);
+    --accent: oklch(76% 0.16 70);
+    --accent-strong: oklch(83% 0.14 78);
+    --accent-ink: oklch(16% 0.025 65);
+    --rule: oklch(95% 0.008 85 / 0.12);
+    --rule-strong: oklch(95% 0.008 85 / 0.24);
+
+    --font-display: Sora, ui-sans-serif, system-ui, sans-serif;
+    --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 20px;
+    --s-6: 24px;
+    --s-8: 32px;
+    --s-10: 40px;
+    --s-12: 48px;
+    --s-16: 64px;
+    --s-20: 80px;
+
+    --radius: 10px;
+    --radius-sm: 6px;
+    --page: 1280px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body { overflow-x: clip; }
+
+  html {
+    scroll-behavior: smooth;
+    caret-color: var(--accent);
+    accent-color: var(--accent);
+    scrollbar-color: var(--accent) var(--paper);
+  }
+
+  body {
+    margin: 0;
+    padding-bottom: 124px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+
+  h1, h2, h3, p, ol, ul { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--accent); }
+
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    z-index: 100;
+    top: 8px;
+    left: 8px;
+    padding: 10px 16px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: var(--radius-sm);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus { transform: translateY(0); }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--page);
+    margin-inline: auto;
+    padding-inline: var(--s-6);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .muted { color: var(--ink-muted); }
+
+  .live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .live-tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-6);
+    min-height: 76px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand svg { display: block; color: var(--accent); }
+  .brand:hover { color: var(--ink); }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+  }
+  .site-nav a {
+    font-size: 15px;
+    color: var(--ink-muted);
+    transition: color 140ms var(--ease);
+  }
+  .site-nav a:hover { color: var(--accent); }
+  .header-onair {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 14px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .hero {
+    padding-block: var(--s-16) var(--s-20);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: var(--s-16);
+    align-items: center;
+  }
+  .hero-overline {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    color: var(--ink-muted);
+    font-size: 15px;
+  }
+  .hero-overline::before {
+    content: "";
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+  }
+  h1 {
+    margin-top: var(--s-5);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 4.8vw, 4.125rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  .hero-sub {
+    margin-top: var(--s-5);
+    max-width: 39ch;
+    font-size: 18px;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-height: 48px;
+    padding: 0 var(--s-5);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary:hover { background: var(--accent-strong); color: var(--accent-ink); }
+  .btn-quiet {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+  .btn-quiet:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+  .hero-note {
+    margin-top: var(--s-5);
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .signal-panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--s-8);
+  }
+  .signal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .signal-title {
+    margin-top: var(--s-10);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  .signal-host {
+    margin-top: var(--s-1);
+    color: var(--ink-muted);
+  }
+  .scope {
+    display: block;
+    width: 100%;
+    height: 92px;
+    margin-top: var(--s-8);
+  }
+  .scope-baseline { stroke: var(--rule-strong); stroke-width: 1; }
+  .scope-wave { stroke: var(--accent); stroke-width: 1.6; fill: none; stroke-linejoin: round; }
+  .signal-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .signal-foot strong { color: var(--ink); font-weight: 500; }
+
+  .section {
+    padding-block: var(--s-20);
+    border-top: 1px solid var(--rule);
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-6);
+    margin-bottom: var(--s-10);
+  }
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .section-head p {
+    max-width: 42ch;
+    color: var(--ink-muted);
+  }
+  .section-note {
+    margin-top: var(--s-6);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .lead {
+    display: block;
+    margin-top: var(--s-3);
+  }
+
+  .channel-row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: var(--s-6);
+    align-items: center;
+    padding-block: var(--s-8);
+    border-top: 1px solid var(--rule);
+  }
+  .channel-row:last-child { border-bottom: 1px solid var(--rule); }
+  .channel-index {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .channel-copy h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  .channel-copy p {
+    margin-top: var(--s-2);
+    max-width: 58ch;
+    color: var(--ink-muted);
+  }
+
+  .schedule {
+    background: var(--surface);
+  }
+  .show-list { border-top: 1px solid var(--rule-strong); }
+  .show-row {
+    display: grid;
+    grid-template-columns: 104px 92px minmax(0, 1fr) 210px;
+    gap: var(--s-6);
+    align-items: baseline;
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--rule);
+  }
+  .show-row.is-today { background: var(--surface-raised); }
+  .show-day { color: var(--ink-muted); }
+  .show-time { color: var(--accent); font-size: 14px; }
+  .show-title { font-weight: 600; }
+  .show-host { color: var(--ink-muted); font-size: 15px; }
+  .show-row.is-today .show-day { color: var(--ink); font-weight: 600; }
+
+  .archive-list { border-top: 1px solid var(--rule-strong); }
+  .archive-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--s-10);
+    padding-block: var(--s-8);
+    border-bottom: 1px solid var(--rule);
+  }
+  .archive-meta h3 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    letter-spacing: -0.01em;
+  }
+  .archive-stamp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin-top: var(--s-3);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .track-preview li {
+    display: flex;
+    gap: var(--s-4);
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--rule);
+  }
+  .track-preview li:last-child { border-bottom: 0; }
+  .track-no { color: var(--accent); font-size: 13px; }
+  .track-name { color: var(--ink); }
+  .track-artist { color: var(--ink-muted); }
+  .archive-row details { margin-top: var(--s-4); }
+  .archive-row summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 32px;
+    color: var(--ink-muted);
+    font-size: 14px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .archive-row summary::-webkit-details-marker { display: none; }
+  .archive-row summary::before {
+    content: "+";
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 16px;
+  }
+  .archive-row details[open] summary::before { content: "−"; }
+  .archive-row summary:hover { color: var(--accent); }
+  .full-tracklist {
+    margin-top: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--rule);
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .full-tracklist li { padding-block: 2px; }
+
+  .statement {
+    padding-block: var(--s-10);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .statement span { color: var(--accent); }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6);
+    margin-top: var(--s-10);
+  }
+  .tier {
+    padding: var(--s-8);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+  }
+  .tier-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+  }
+  .tier-price {
+    margin-top: var(--s-3);
+    font-family: var(--font-mono);
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .tier-price small { font-family: var(--font-body); font-size: 15px; color: var(--ink-muted); letter-spacing: 0; }
+  .tier-plain { margin-top: var(--s-2); color: var(--ink-muted); }
+  .tier ul {
+    margin-top: var(--s-6);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--rule);
+    flex: 1;
+  }
+  .tier li {
+    position: relative;
+    padding-inline-start: var(--s-5);
+    padding-block: var(--s-2);
+    color: var(--ink-muted);
+    font-size: 15px;
+  }
+  .tier li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 14px;
+    width: 8px;
+    height: 2px;
+    background: var(--accent);
+  }
+  .tier .btn { margin-top: var(--s-8); width: 100%; }
+
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding-block: var(--s-12);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .footer-note { max-width: 46ch; color: var(--ink-muted); font-size: 14px; }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-6);
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .footer-fine {
+    margin-top: var(--s-10);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .player {
+    position: fixed;
+    z-index: 50;
+    inset-inline: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--rule-strong);
+  }
+  .player-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    gap: var(--s-6);
+    align-items: center;
+    min-height: 96px;
+  }
+  .player-channels {
+    display: flex;
+    gap: var(--s-2);
+  }
+  .channel-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .channel-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .channel-btn[aria-pressed="true"] {
+    background: var(--surface-raised);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .channel-btn .mono { color: var(--accent); font-size: 12px; }
+
+  .player-now { min-width: 0; }
+  .player-now-label {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .player-track {
+    display: block;
+    margin-top: var(--s-1);
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-host { display: block; font-size: 13px; color: var(--ink-muted); }
+
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    transition: background-color 140ms var(--ease), transform 140ms var(--ease);
+  }
+  .play-btn:hover { background: var(--accent-strong); }
+  .play-btn:active { transform: scale(0.96); }
+  .play-btn svg { width: 22px; height: 22px; }
+  .play-btn [hidden] { display: none; }
+
+  .meter {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 28px;
+    width: 84px;
+  }
+  .meter i {
+    display: block;
+    width: 3px;
+    height: 100%;
+    background: var(--rule-strong);
+    transform: scaleY(0.22);
+    transform-origin: bottom;
+    border-radius: 1px;
+  }
+  .player.is-playing .meter i {
+    background: var(--accent);
+    animation: meter 900ms var(--ease) infinite alternate;
+  }
+  .meter i:nth-child(2) { animation-delay: -120ms; }
+  .meter i:nth-child(3) { animation-delay: -240ms; }
+  .meter i:nth-child(4) { animation-delay: -360ms; }
+  .meter i:nth-child(5) { animation-delay: -480ms; }
+  .meter i:nth-child(6) { animation-delay: -600ms; }
+  .meter i:nth-child(7) { animation-delay: -720ms; }
+  .meter i:nth-child(8) { animation-delay: -840ms; }
+  .meter i:nth-child(9) { animation-delay: -160ms; }
+  .meter i:nth-child(10) { animation-delay: -280ms; }
+  .meter i:nth-child(11) { animation-delay: -400ms; }
+  .meter i:nth-child(12) { animation-delay: -520ms; }
+  .meter i:nth-child(13) { animation-delay: -640ms; }
+  .meter i:nth-child(14) { animation-delay: -760ms; }
+
+  @keyframes meter {
+    from { transform: scaleY(0.18); }
+    to { transform: scaleY(0.95); }
+  }
+
+  .player-side {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--s-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .icon-btn:hover { color: var(--accent); border-color: var(--rule-strong); }
+  .volume { width: 92px; }
+  .player-status {
+    min-height: 0;
+    padding-inline: var(--s-6);
+    max-width: var(--page);
+    margin-inline: auto;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .player-status:not(:empty) {
+    min-height: 28px;
+    padding-bottom: var(--s-2);
+  }
+
+  @media (max-width: 1000px) {
+    .hero-grid { gap: var(--s-10); }
+    .show-row { grid-template-columns: 90px 80px minmax(0, 1fr); }
+    .show-host { grid-column: 3; }
+    .meter, .volume { display: none; }
+  }
+
+  @media (max-width: 760px) {
+    .header-inner { flex-wrap: wrap; gap: var(--s-3); padding-block: var(--s-4); min-height: 0; }
+    .header-onair { margin-inline-start: auto; }
+    .site-nav {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      gap: var(--s-4);
+      padding-top: var(--s-2);
+      border-top: 1px solid var(--rule);
+    }
+    .hero { padding-block: var(--s-12); }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .signal-panel { padding: var(--s-6); }
+    .section { padding-block: var(--s-12); }
+    .section-head { margin-bottom: var(--s-8); }
+    .channel-row { grid-template-columns: 48px minmax(0, 1fr); }
+    .channel-row .btn { grid-column: 2; justify-self: start; }
+    .archive-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+    .tier-grid { grid-template-columns: minmax(0, 1fr); }
+    .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 560px) {
+    body { padding-bottom: 148px; }
+    .wrap { padding-inline: var(--s-4); }
+    h1 { font-size: clamp(2.25rem, 10vw, 3rem); }
+    .hero-sub { font-size: 16px; }
+    .player-inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--s-2) var(--s-3);
+      padding-block: var(--s-3);
+      min-height: 0;
+    }
+    .player-channels { grid-column: 1 / -1; }
+    .channel-btn { flex: 1; justify-content: center; min-height: 40px; }
+    .player-now { grid-column: 1; }
+    .play-btn { grid-column: 2; grid-row: 2; width: 48px; height: 48px; }
+    .player-side { display: none; }
+    .player-status { padding-inline: var(--s-4); }
+  }
+
+  @media (max-width: 380px) {
+    .site-nav { flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+    .site-nav a { font-size: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    .player.is-playing .meter i { transform: scaleY(0.6); }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Tempo FM, back to top">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="7" y="14" width="3" height="7" rx="1" fill="currentColor"/>
+        <rect x="12.5" y="8" width="3" height="13" rx="1" fill="currentColor"/>
+        <rect x="18" y="11" width="3" height="10" rx="1" fill="currentColor"/>
+      </svg>
+      Tempo FM
+    </a>
+    <span class="header-onair"><span class="live-tag">On air</span> Berlin</span>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#channels">Channels</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#archive">Archive</a>
+      <a href="#membership">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="hero-overline">Independent internet radio</p>
+        <h1 id="hero-title">Ambient radio for the small hours</h1>
+        <p class="hero-sub">Two channels, live around the clock. No ads, just people choosing records.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#listen" id="hero-listen">Listen live</a>
+          <a class="btn btn-quiet" href="#schedule">See this week's shows</a>
+        </div>
+        <p class="hero-note">Free to listen. Kept online by listeners.</p>
+      </div>
+
+      <div class="signal-panel" aria-label="Current broadcast">
+        <div class="signal-head">
+          <span class="mono" id="hero-channel">Channel 01 — Ambient</span>
+          <span class="live-tag">Live</span>
+        </div>
+        <p class="signal-title" id="hero-track">Nocturne Tape 04</p>
+        <p class="signal-host" id="hero-host">with Maren Lind</p>
+        <svg class="scope" viewBox="0 0 420 68" preserveAspectRatio="none" aria-hidden="true">
+          <path class="scope-baseline" d="M0 34 H420"/>
+          <path class="scope-wave" d="M0 34 L12 34 L20 22 L28 50 L36 14 L44 56 L52 28 L60 44 L68 8 L76 60 L84 30 L92 42 L100 20 L108 52 L116 34 L124 38 L132 24 L140 48 L148 16 L156 58 L164 32 L172 44 L180 26 L188 50 L196 36 L204 40 L212 18 L220 54 L228 30 L236 46 L244 22 L252 52 L260 36 L268 34 L276 26 L284 50 L292 20 L300 56 L308 32 L316 44 L324 28 L332 48 L340 38 L348 34 L356 30 L364 46 L372 24 L380 52 L388 34 L396 40 L404 28 L412 48 L420 34"/>
+        </svg>
+        <div class="signal-foot">
+          <span>Berlin <strong class="mono" id="berlin-clock">00:00</strong></span>
+          <span>On air 24 hours a day</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="channels" aria-labelledby="channels-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="channels-title">Two channels, one dial</h2>
+        <p>Both run all day. Pick a channel below or switch from the player at any time.</p>
+      </div>
+      <ol class="channel-list">
+        <li class="channel-row">
+          <span class="channel-index">01</span>
+          <div class="channel-copy">
+            <h3>Channel 1 — Ambient</h3>
+            <p>Slow ambient, tape loops and late-night electronica. Curated by Maren Lind.</p>
+          </div>
+          <button class="btn btn-quiet" type="button" data-channel="1">Play channel 1</button>
+        </li>
+        <li class="channel-row">
+          <span class="channel-index">02</span>
+          <div class="channel-copy">
+            <h3>Channel 2 — Dub</h3>
+            <p>Low-end dub, alterations and field recordings. Curated by Kenji Sato.</p>
+          </div>
+          <button class="btn btn-quiet" type="button" data-channel="2">Play channel 2</button>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section schedule" id="schedule" aria-labelledby="schedule-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="schedule-title">This week on Tempo FM</h2>
+        <p>Seven live shows, Monday through Sunday. All times are Berlin time.</p>
+      </div>
+      <ol class="show-list">
+        <li class="show-row" data-day="Monday">
+          <span class="show-day">Monday</span><time class="show-time mono" datetime="19:00">19:00</time>
+          <span class="show-title">Night Shift</span><span class="show-host">Maren Lind — slow ambient selections</span>
+        </li>
+        <li class="show-row" data-day="Tuesday">
+          <span class="show-day">Tuesday</span><time class="show-time mono" datetime="20:00">20:00</time>
+          <span class="show-title">Tape Hiss</span><span class="show-host">Kenji Sato — dub plates and tape loops</span>
+        </li>
+        <li class="show-row" data-day="Wednesday">
+          <span class="show-day">Wednesday</span><time class="show-time mono" datetime="19:00">19:00</time>
+          <span class="show-title">Room Tone</span><span class="show-host">Maren Lind — quiet electronic records</span>
+        </li>
+        <li class="show-row" data-day="Thursday">
+          <span class="show-day">Thursday</span><time class="show-time mono" datetime="20:00">20:00</time>
+          <span class="show-title">Low Room</span><span class="show-host">Kenji Sato — bass, delay and dub</span>
+        </li>
+        <li class="show-row" data-day="Friday">
+          <span class="show-day">Friday</span><time class="show-time mono" datetime="22:00">22:00</time>
+          <span class="show-title">Late Light</span><span class="show-host">Maren Lind — long Friday mix</span>
+        </li>
+        <li class="show-row" data-day="Saturday">
+          <span class="show-day">Saturday</span><time class="show-time mono" datetime="21:00">21:00</time>
+          <span class="show-title">Two Rooms</span><span class="show-host">Maren Lind and Kenji Sato — guest selections</span>
+        </li>
+        <li class="show-row" data-day="Sunday">
+          <span class="show-day">Sunday</span><time class="show-time mono" datetime="18:00">18:00</time>
+          <span class="show-title">Sunday Drain</span><span class="show-host">Kenji Sato — wind-down dub</span>
+        </li>
+      </ol>
+      <p class="section-note">The listings above are a sample week. Send the station's real schedule to replace them.</p>
+    </div>
+  </section>
+
+  <section class="section" id="archive" aria-labelledby="archive-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="archive-title">From the archive</h2>
+        <p>Four mixes, kept for the nights between live shows.</p>
+      </div>
+      <ol class="archive-list">
+        <li class="archive-row">
+          <div class="archive-meta">
+            <h3>Nocturne Tape 01</h3>
+            <p class="archive-stamp"><span class="mono">14 Sep 2026</span><span class="mono">58 min</span></p>
+          </div>
+          <div>
+            <ol class="track-preview">
+              <li><span class="track-no mono">01</span><span><span class="track-name">Slow Margin</span> — <span class="track-artist">Hana Voss</span></span></li>
+              <li><span class="track-no mono">02</span><span><span class="track-name">Blue Hour</span> — <span class="track-artist">Maren Lind</span></span></li>
+              <li><span class="track-no mono">03</span><span><span class="track-name">Tape Loop No. 3</span> — <span class="track-artist">Kenji Sato</span></span></li>
+            </ol>
+            <details>
+              <summary>Full tracklist</summary>
+              <ol class="full-tracklist mono">
+                <li>04 — Weightless Passage — Ines Aalto</li>
+                <li>05 — Low Tide Radio — Osk Brewer</li>
+                <li>06 — Return Signal — Maren Lind</li>
+              </ol>
+            </details>
+          </div>
+        </li>
+        <li class="archive-row">
+          <div class="archive-meta">
+            <h3>Concrete Bloom</h3>
+            <p class="archive-stamp"><span class="mono">07 Sep 2026</span><span class="mono">62 min</span></p>
+          </div>
+          <div>
+            <ol class="track-preview">
+              <li><span class="track-no mono">01</span><span><span class="track-name">Concrete Bloom</span> — <span class="track-artist">Lior Fenn</span></span></li>
+              <li><span class="track-no mono">02</span><span><span class="track-name">Half Light</span> — <span class="track-artist">Maren Lind</span></span></li>
+              <li><span class="track-no mono">03</span><span><span class="track-name">Grain Study</span> — <span class="track-artist">Kenji Sato</span></span></li>
+            </ol>
+            <details>
+              <summary>Full tracklist</summary>
+              <ol class="full-tracklist mono">
+                <li>04 — Soft Machinery — Hana Voss</li>
+                <li>05 — Window Air — Toma Reiss</li>
+                <li>06 — After Rain — Ines Aalto</li>
+              </ol>
+            </details>
+          </div>
+        </li>
+        <li class="archive-row">
+          <div class="archive-meta">
+            <h3>Subterranean Dub 07</h3>
+            <p class="archive-stamp"><span class="mono">31 Aug 2026</span><span class="mono">55 min</span></p>
+          </div>
+          <div>
+            <ol class="track-preview">
+              <li><span class="track-no mono">01</span><span><span class="track-name">Underpass</span> — <span class="track-artist">Kenji Sato</span></span></li>
+              <li><span class="track-no mono">02</span><span><span class="track-name">Basement Dub</span> — <span class="track-artist">Osk Brewer</span></span></li>
+              <li><span class="track-no mono">03</span><span><span class="track-name">Wire and Echo</span> — <span class="track-artist">Lior Fenn</span></span></li>
+            </ol>
+            <details>
+              <summary>Full tracklist</summary>
+              <ol class="full-tracklist mono">
+                <li>04 — Night Bus — Toma Reiss</li>
+                <li>05 — Pressure Drop Room — Kenji Sato</li>
+                <li>06 — Last Train Home — Hana Voss</li>
+              </ol>
+            </details>
+          </div>
+        </li>
+        <li class="archive-row">
+          <div class="archive-meta">
+            <h3>Afterglow Session</h3>
+            <p class="archive-stamp"><span class="mono">17 Aug 2026</span><span class="mono">64 min</span></p>
+          </div>
+          <div>
+            <ol class="track-preview">
+              <li><span class="track-no mono">01</span><span><span class="track-name">Afterglow</span> — <span class="track-artist">Maren Lind</span></span></li>
+              <li><span class="track-no mono">02</span><span><span class="track-name">Quiet Voltage</span> — <span class="track-artist">Ines Aalto</span></span></li>
+              <li><span class="track-no mono">03</span><span><span class="track-name">Slow Return</span> — <span class="track-artist">Hana Voss</span></span></li>
+            </ol>
+            <details>
+              <summary>Full tracklist</summary>
+              <ol class="full-tracklist mono">
+                <li>04 — Blue Room — Lior Fenn</li>
+                <li>05 — Tape Seam — Kenji Sato</li>
+                <li>06 — Closing Time — Maren Lind</li>
+              </ol>
+            </details>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="membership" aria-labelledby="membership-title">
+    <div class="wrap">
+      <h2 id="membership-title">Keep the signal on</h2>
+      <p class="lead">Tempo FM has no ads and no sponsors. Members pay for the stream, the records and the studio time.</p>
+      <p class="statement">No ads, <span>ever.</span></p>
+      <div class="tier-grid">
+        <div class="tier">
+          <h3 class="tier-name">Supporter</h3>
+          <p class="tier-price">€5 <small>per month</small></p>
+          <p class="tier-plain">Keeps the stream online.</p>
+          <ul>
+            <li>Members-only archive mixes</li>
+            <li>Monthly tracklist email</li>
+            <li>Your name on the credits page</li>
+          </ul>
+          <a class="btn btn-quiet" href="mailto:members@tempofm.example?subject=Supporter%20membership">Email to join as supporter</a>
+        </div>
+        <div class="tier">
+          <h3 class="tier-name">Patron</h3>
+          <p class="tier-price">€12 <small>per month</small></p>
+          <p class="tier-plain">Helps pay the artists who play here.</p>
+          <ul>
+            <li>Everything in Supporter</li>
+            <li>Early access to new mixes</li>
+            <li>One guest mix request each month</li>
+          </ul>
+          <a class="btn btn-primary" href="mailto:members@tempofm.example?subject=Patron%20membership">Email to join as patron</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="#top">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="7" y="14" width="3" height="7" rx="1" fill="currentColor"/>
+          <rect x="12.5" y="8" width="3" height="13" rx="1" fill="currentColor"/>
+          <rect x="18" y="11" width="3" height="10" rx="1" fill="currentColor"/>
+        </svg>
+        Tempo FM
+      </a>
+      <p class="footer-note lead">Independent, listener-supported radio from Berlin. On air around the clock.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#channels">Channels</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#archive">Archive</a>
+      <a href="#membership">Support</a>
+    </nav>
+  </div>
+  <div class="wrap">
+    <p class="footer-fine">Design preview: the audio stream and membership email addresses are not connected yet. The sample schedule is ready to be replaced.</p>
+  </div>
+</footer>
+
+<audio id="stream" preload="none" data-stream-url=""></audio>
+
+<div class="player" id="listen" role="region" aria-label="Live radio player">
+  <div class="wrap player-inner">
+    <div class="player-channels" role="group" aria-label="Choose a channel">
+      <button class="channel-btn" type="button" data-channel="1" aria-pressed="true"><span class="mono">01</span> Ambient</button>
+      <button class="channel-btn" type="button" data-channel="2" aria-pressed="false"><span class="mono">02</span> Dub</button>
+    </div>
+    <div class="player-now">
+      <span class="player-now-label">Now playing <span class="live-tag">Live</span></span>
+      <span class="player-track" id="player-track">Nocturne Tape 04</span>
+      <span class="player-host" id="player-host">with Maren Lind</span>
+    </div>
+    <button class="play-btn" id="play-toggle" type="button" aria-pressed="false" aria-label="Play live stream">
+      <svg id="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+      <svg id="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>
+    </button>
+    <div class="meter" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="player-side">
+      <button class="icon-btn" id="mute-toggle" type="button" aria-pressed="false">Mute</button>
+      <label class="sr-only" for="volume">Volume</label>
+      <input class="volume" id="volume" type="range" min="0" max="100" value="70">
+    </div>
+  </div>
+  <p class="player-status" id="player-status" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var channels = {
+    "1": { number: "01", name: "Ambient", track: "Nocturne Tape 04", host: "with Maren Lind" },
+    "2": { number: "02", name: "Dub", track: "Subterranean Dub", host: "with Kenji Sato" }
+  };
+
+  var player = document.getElementById("listen");
+  var playToggle = document.getElementById("play-toggle");
+  var iconPlay = document.getElementById("icon-play");
+  var iconPause = document.getElementById("icon-pause");
+  var status = document.getElementById("player-status");
+  var stream = document.getElementById("stream");
+  var volume = document.getElementById("volume");
+  var muteToggle = document.getElementById("mute-toggle");
+  var streamUrl = stream.dataset.streamUrl || "";
+
+  var channelButtons = Array.prototype.slice.call(document.querySelectorAll(".channel-btn"));
+  var channelLaunchers = Array.prototype.slice.call(document.querySelectorAll(".channel-row [data-channel]"));
+  var isPlaying = false;
+  var currentChannel = "1";
+
+  function setChannel(id) {
+    var data = channels[id];
+    if (!data) return;
+    currentChannel = id;
+
+    document.getElementById("player-track").textContent = data.track;
+    document.getElementById("player-host").textContent = data.host;
+    document.getElementById("hero-track").textContent = data.track;
+    document.getElementById("hero-host").textContent = data.host;
+    document.getElementById("hero-channel").textContent = "Channel " + data.number + " — " + data.name;
+
+    channelButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.channel === id));
+    });
+  }
+
+  function renderPlayback() {
+    player.classList.toggle("is-playing", isPlaying);
+    iconPlay.hidden = isPlaying;
+    iconPause.hidden = !isPlaying;
+    playToggle.setAttribute("aria-pressed", String(isPlaying));
+    playToggle.setAttribute("aria-label", isPlaying ? "Pause live stream" : "Play live stream");
+  }
+
+  function showStatus(message) {
+    status.textContent = message;
+  }
+
+  function startPlayback() {
+    isPlaying = true;
+    renderPlayback();
+
+    if (streamUrl) {
+      if (!stream.src) stream.src = streamUrl;
+      var attempt = stream.play();
+      if (attempt && typeof attempt.catch === "function") {
+        attempt.then(function () {
+          showStatus("Playing Channel " + channels[currentChannel].number + " live from Berlin.");
+        }).catch(function () {
+          isPlaying = false;
+          renderPlayback();
+          showStatus("The stream could not start. Check the connection, then press play again.");
+        });
+      } else {
+        showStatus("Playing Channel " + channels[currentChannel].number + " live from Berlin.");
+      }
+    } else {
+      showStatus("Preview only. Add the station's stream URL to hear audio.");
+    }
+  }
+
+  function stopPlayback() {
+    isPlaying = false;
+    renderPlayback();
+    stream.pause();
+    showStatus("");
+  }
+
+  playToggle.addEventListener("click", function () {
+    if (isPlaying) stopPlayback();
+    else startPlayback();
+  });
+
+  channelButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      setChannel(button.dataset.channel);
+    });
+  });
+
+  channelLaunchers.forEach(function (button) {
+    button.addEventListener("click", function () {
+      setChannel(button.dataset.channel);
+      if (!isPlaying) startPlayback();
+      window.location.hash = "listen";
+      playToggle.focus();
+    });
+  });
+
+  document.getElementById("hero-listen").addEventListener("click", function () {
+    if (!isPlaying) startPlayback();
+  });
+
+  volume.addEventListener("input", function () {
+    stream.volume = Number(volume.value) / 100;
+  });
+  stream.volume = Number(volume.value) / 100;
+
+  muteToggle.addEventListener("click", function () {
+    stream.muted = !stream.muted;
+    muteToggle.setAttribute("aria-pressed", String(stream.muted));
+    muteToggle.textContent = stream.muted ? "Unmute" : "Mute";
+  });
+
+  var clock = document.getElementById("berlin-clock");
+  var timeFormat = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false
+  });
+  var dayFormat = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Berlin", weekday: "long"
+  });
+
+  function updateClock() {
+    clock.textContent = timeFormat.format(new Date());
+    var today = dayFormat.format(new Date());
+    Array.prototype.forEach.call(document.querySelectorAll(".show-row"), function (row) {
+      row.classList.toggle("is-today", row.dataset.day === today);
+    });
+  }
+
+  updateClock();
+  window.setInterval(updateClock, 30000);
+})();
+</script>
+</body>
+</html>

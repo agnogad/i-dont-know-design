@@ -1,0 +1,200 @@
+[
+  {
+    "slug": "kova",
+    "title": "Kova — Uptime & Incident Monitor",
+    "mode": "marketing",
+    "world": "Graphite Studio",
+    "model": "opencode/hy4-flash-free",
+    "before": {
+      "html": "kova/before/index.html",
+      "png": "kova/before.png",
+      "summary": {
+        "total": 9,
+        "floor": 2,
+        "reflex": 7
+      },
+      "rules": [
+        "gradient-text",
+        "glow-shadow",
+        "tracked-caps-label"
+      ],
+      "note": "Purple-blue glow CTA, gradient headline, green-dot pill badge, tracked-caps labels, fake 99.98% & api.acme.dev, overlapping floating toast."
+    },
+    "after": {
+      "html": "kova/after/index.html",
+      "png": "kova/after.png",
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "rules": [],
+      "note": "Calm graphite chrome, emerald reserved for operational status & primary CTA, honest Sample view labels, tabular latency table."
+    },
+    "comparisonPng": "kova/comparison.png"
+  },
+  {
+    "slug": "hearth",
+    "title": "Hearth — Lisbon Sourdough Bakery",
+    "mode": "marketing",
+    "world": "Sunlit Market",
+    "model": "opencode/hy4-flash-free",
+    "before": {
+      "html": "hearth/before/index.html",
+      "png": "hearth/before.png",
+      "summary": {
+        "total": 1,
+        "floor": 1,
+        "reflex": 0
+      },
+      "rules": [
+        "emoji-icon"
+      ],
+      "note": "New tasteful AI default: cream + Fraunces + terracotta + drawn SVG loaf clip-art + scrolling marquee + emoji icon."
+    },
+    "after": {
+      "html": "hearth/after/index.html",
+      "png": "hearth/after.png",
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "rules": [],
+      "note": "Dealt Sunlit Market world: warm stone & deep botanical green, honest 07:00 first-bake board, counter-style menu, zero fake illustrations."
+    },
+    "comparisonPng": "hearth/comparison.png"
+  },
+  {
+    "slug": "pulseboard",
+    "title": "Pulseboard — Agency Billing Dashboard",
+    "mode": "app",
+    "world": "Ledger",
+    "model": "opencode/hy4-flash-free",
+    "before": {
+      "html": "pulseboard/before/index.html",
+      "png": "pulseboard/before.png",
+      "summary": {
+        "total": 7,
+        "floor": 5,
+        "reflex": 2
+      },
+      "rules": [
+        "clickable-div",
+        "focus-removed",
+        "reduced-motion",
+        "oops-error",
+        "tracked-caps-label"
+      ],
+      "note": "Tinted icon tiles + sparkline KPI cards + 5 Floor accessibility/motion hits (clickable-div, focus-removed, reduced-motion, oops-error)."
+    },
+    "after": {
+      "html": "pulseboard/after/index.html",
+      "png": "pulseboard/after.png",
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "rules": [],
+      "note": "Dealt Ledger app mode: opens directly on tabular invoice queue, quiet chrome, semantic status badges, full reversible controls, 0 hits."
+    },
+    "comparisonPng": "pulseboard/comparison.png"
+  },
+  {
+    "slug": "verve-docs",
+    "title": "VerveDB — Vector Database Docs",
+    "mode": "docs",
+    "world": "Blueprint",
+    "model": "opencode/hy4-flash-free",
+    "before": {
+      "html": "verve-docs/before/index.html",
+      "png": "verve-docs/before.png",
+      "summary": {
+        "total": 3,
+        "floor": 3,
+        "reflex": 0
+      },
+      "rules": [
+        "focus-removed",
+        "placeholder-label",
+        "gradient-text"
+      ],
+      "note": "Gradient logo & hero, NEW/version pills, feature chips, 3 Floor hits (focus-removed, placeholder-label, gradient-text)."
+    },
+    "after": {
+      "html": "verve-docs/after/index.html",
+      "png": "verve-docs/after.png",
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "rules": [],
+      "note": "Dealt Blueprint docs mode: cool technical clarity, comfortable reading measure, real computed cosine scores, accessible search & TOC, 0 hits."
+    },
+    "comparisonPng": "verve-docs/comparison.png"
+  },
+  {
+    "slug": "solis-studio",
+    "title": "Solis Architecture — Zurich Studio Portfolio",
+    "mode": "showcase",
+    "world": "Swiss Grid",
+    "model": "opencode/hy4-flash-free",
+    "before": {
+      "html": "solis-studio/before/index.html",
+      "png": "solis-studio/before.png",
+      "summary": {
+        "total": 1,
+        "floor": 0,
+        "reflex": 1
+      },
+      "rules": [
+        "tracked-caps-label"
+      ],
+      "note": "Cream + clay editorial default, serif italics, drawn SVG mountains/buildings, hidden-at-rest scroll reveals, tracked-caps labels."
+    },
+    "after": {
+      "html": "solis-studio/after/index.html",
+      "png": "solis-studio/after.png",
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "rules": [],
+      "note": "Dealt Swiss Grid showcase mode: asymmetric structural layout, honest material-study plates, single signal-red accent, verified contrast, 0 hits."
+    },
+    "comparisonPng": "solis-studio/comparison.png"
+  },
+  {
+    "slug": "tempo-fm",
+    "title": "Tempo FM — Berlin Internet Radio",
+    "mode": "marketing",
+    "world": "Midnight Signal",
+    "model": "opencode/hy4-flash-free",
+    "before": {
+      "html": "tempo-fm/before/index.html",
+      "png": "tempo-fm/before.png",
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "rules": [],
+      "note": "Scrolling ticker marquee, animated orbital core, ambient canvas waves, film-grain overlay, unwired membership confirmation toast."
+    },
+    "after": {
+      "html": "tempo-fm/after/index.html",
+      "png": "tempo-fm/after.png",
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "rules": [],
+      "note": "Dealt Midnight Signal world: deep ink-navy canvas, warm amber controls, working two-channel player above fold, honest stream-URL note."
+    },
+    "comparisonPng": "tempo-fm/comparison.png"
+  }
+]

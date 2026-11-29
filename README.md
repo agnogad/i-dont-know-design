@@ -3,7 +3,8 @@
 <p align="center">
   <strong>Zero-jargon AI design skill for developers who build great software and say <em>"I don't know design."</em></strong><br>
   Build new UIs, fix AI-generated slop, and audit Web &amp; Native Mobile apps — with plain-English explanations of <em>why</em> every choice works.<br>
-  <a href="https://agnogad.github.io/i-dont-know-design/"><strong>Live landing page (built with idnd) →</strong></a>
+  <a href="https://agnogad.github.io/i-dont-know-design/"><strong>Live landing page (built with idnd) →</strong></a> ·
+  <a href="https://agnogad.github.io/i-dont-know-design/examples/"><strong>Interactive Examples Library (12 live A/B builds) →</strong></a>
 </p>
 
 <p align="center">
@@ -31,6 +32,20 @@ To test `idnd` honestly without cherry-picking, we built **this project's own la
 | **Manual edits to desktop hero** | None | None |
 
 You can open both [`site/index.html`](site/index.html) (the official `idnd` landing page) and [`docs/demo/before.html`](docs/demo/before.html) directly in a browser to inspect every line.
+
+### 6-Project Benchmark Library (`opencode/hy4-flash-free`)
+
+We also ran **6 different prompts × 2 isolated sessions (12 standalone HTML builds)** using the free `opencode/hy4-flash-free` model—once with zero skill, once with `idnd`—across `marketing`, `app`, `docs`, and `showcase` modes. Explore all 12 builds with interactive before/after sliders and live HTML previews in the **[Interactive Examples Library](https://agnogad.github.io/i-dont-know-design/examples/)**:
+
+| Project | Mode | World Dealt (`idnd`) | Without `idnd` (`check.mjs`) | With `idnd` (`check.mjs`) | Comparison |
+|---|---|---|---|---|---|
+| **Kova** (Uptime Monitor) | `marketing` | Graphite Studio | 9 hits (`2 Floor · 7 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/kova/comparison.png) |
+| **Hearth** (Lisbon Sourdough Bakery) | `marketing` | Sunlit Market | 1 hit (`1 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/hearth/comparison.png) |
+| **Pulseboard** (Agency Billing Dashboard) | `app` | Ledger | 7 hits (`5 Floor · 2 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/pulseboard/comparison.png) |
+| **VerveDB** (Vector Database Docs) | `docs` | Blueprint | 3 hits (`3 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/verve-docs/comparison.png) |
+| **Solis Studio** (Zurich Architecture) | `showcase` | Swiss Grid | 1 hit (`0 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/solis-studio/comparison.png) |
+| **Tempo FM** (Berlin Internet Radio) | `marketing` | Midnight Signal | 0 hits (marquee / orbital slop) | **0 Floor · 0 Reflex** | [comparison](examples/tempo-fm/comparison.png) |
+| **Total (6 pairs / 12 sites)** | **4 modes** | **6 / 6 unique worlds** | **21 hits (`11 Floor · 10 Reflex`)** | **0 Floor · 0 Reflex** | [`examples/manifest.json`](examples/manifest.json) |
 
 ---
 
