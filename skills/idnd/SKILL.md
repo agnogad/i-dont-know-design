@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   display_name: "I Don't Know Design"
-  version: "1.0.0"
+  version: "1.1.0"
   opencode/slash: "true"
 ---
 
@@ -32,6 +32,10 @@ Your job is to produce interfaces that **work smoothly first** and **look intent
 2. **Quiet chrome, one bright moment.** Keep navigation, borders, and containers calm; put color and visual richness into 1–2 moments that actually belong to the product.
 3. **Refuse both AI defaults.** Reject the *old* AI default (purple-blue gradients, neon glows, sparkles, emoji icons, hype copy) **and** the *new tasteful* AI default (white/zinc canvas, gray-bordered cards everywhere, Inter + timid blue accent, icon-in-tinted-square rows, tracked-caps eyebrows, 3-stat strip).
 4. **Teach in one line.** After building or fixing, include a short **Why it works** list (3–5 plain-English bullets explaining what changed and why—no jargon).
+5. **The brief wins.** Honor a pinned aesthetic, era, material, font, or palette even when a general pattern warns against it. Redirecting a clear brief toward your own taste is failure. Refinement preserves everything outside scope; redesign replaces the look wholesale—never split the difference into polish on a discarded direction.
+6. **Shape before style, one idea per screen.** Deal a macrostructure and a signature moment *before* choosing colors. The hero is the first screen and only the first screen; one thought, one bright moment, one action. See [references/shapes.md](references/shapes.md).
+7. **Measure, never assert.** Never state a contrast value, score, render, or performance number you did not actually check. `SKIPPED` is not a pass; an honest **Not checked** line is. "Every correction a user makes is taste the agent didn't have"—write the corrected rule down in `.idnd/project.md` with the reason and date.
+8. **Finish the job.** Deliver the complete screen, including states the happy path never shows, unless the user owes an asset you asked for. No hedging, no placeholders pretending to be content.
 
 ## The Floor (Never Waivable)
 
@@ -44,13 +48,13 @@ Every build and fix must pass these rules before finishing. Details and waivable
 5. **Honest content only:** Never invent customer counts, testimonials, logo walls, or metrics. Never show a failed request as an empty state. Unwired forms never pretend to send.
 6. **Hard slop bans:** No purple-blue/pink gradients (unless recorded as real brand), no gradient text, no nested cards (card inside a card), no emoji standing in for icons, no hand-drawn browser traffic-light bars.
 7. **Complete states:** Interactive controls ship hover/pressed, focus, disabled, and loading/error states; data regions ship loading, empty, error, and full states.
-8. **Run the linter & be honest:** Run `node <skill-dir>/scripts/check.mjs <targets> --json` before finishing. Fix every Floor finding. Never claim a visual or performance check passed if you did not run it.
+8. **Run the linter & be honest:** Run `node <skill-dir>/scripts/check.mjs <targets> --json` before finishing. Fix every Floor finding. Never claim a visual or performance check passed if you did not run it, and never report a number you did not measure.
 
 ## Commands & Routing
 
 | Command | When to use | Reference to load | Stops after |
 |---|---|---|---|
-| `build [target]` | New page, app screen, dashboard, component, or full redesign | [references/modes-and-build.md](references/modes-and-build.md) | Verified build + "Why" summary + Material Ask |
+| `build [target]` | New page, app screen, dashboard, component, or full redesign | [references/modes-and-build.md](references/modes-and-build.md) + [references/shapes.md](references/shapes.md) | Verified build + "Why" summary + Material Ask |
 | `fix [target]` | Clean up, unslop, or polish an existing UI | [references/fix-passes.md](references/fix-passes.md) | Verified fixes + before/after + score delta |
 | `check [target]` | Read-only UI/UX review, audit, or score | [references/floor-and-gates.md](references/floor-and-gates.md) | Ranked report + `/24` score (zero edits) |
 | `setup` | Capture or refresh `.idnd/project.md` | [references/project-memory.md](references/project-memory.md) | Saved `.idnd/project.md` |
@@ -68,15 +72,25 @@ Every build and fix must pass these rules before finishing. Details and waivable
 
 ## Execution Flow
 
-1. **Read project memory & stack:** Check `.idnd/project.md` (if present, respect real brand rules, accepted exceptions, and off-limits areas—do not block if missing). Detect stack & platform and load **only** the matching platform guide: [references/web.md](references/web.md) or [references/mobile.md](references/mobile.md).
-2. **Load your branch reference:** Load the command reference from the table above plus [references/craft-tokens.md](references/craft-tokens.md) before editing UI. If building/redesigning without a locked brand, read [references/worlds.md](references/worlds.md) and run `node <skill-dir>/scripts/world.mjs deal --mode <mode> [--log .idnd/log.json]`.
-3. **Ask once (in plain English), then confirm direction:** Ask at most 3–4 short non-jargon questions covering what code cannot tell you (what it does, who uses it & where, what real material/screenshots exist, and 2–3 everyday feel words—skipping what the prompt already answers). Propose a compact **Direction** block and pause for confirmation on new builds or heavy redesigns (skip wait if the user said *"just do it"* or *"go ahead"*).
-4. **Build or fix in order:** Fix/create tokens and shared components first. On `build`, get the first screen (hero or main task view) right before lower sections. On `fix`, triage **Heavy / Light / Healthy** (leave healthy screens alone!) and follow the 8 ordered passes in `fix-passes.md`.
-5. **Verify honestly:**
+1. **Pre-flight before asking anything:** Read `design.md` / `DESIGN.md` at the root first (a locked system overrides the rest), then `.idnd/project.md`, the project's tokens, fonts, spacing, and framework, and the product itself when reachable (URL, dev server, screenshots). Output one short block: what is preserved, what is introduced, what material exists. Respect off-limits screens. Never infer a number, quote, or logo that was not supplied.
+2. **Load your branch reference & platform guide:** Detect stack and load **only** the matching platform guide: [references/web.md](references/web.md) or [references/mobile.md](references/mobile.md). Load the command reference from the table above plus [references/craft-tokens.md](references/craft-tokens.md) before editing UI.
+3. **Inventory material, then deal a shape and a world:** Write one line of **real / pictures / absent** material. Pick the surface mode from the surface, not the product. On a new build or heavy redesign without a locked brand, run **both** dealers and pick one of each, naming why in one line:
+   ```bash
+   node <skill-dir>/scripts/shape.mjs deal --mode <mode> [--prompt "<request>"] [--log .idnd/log.json]
+   node <skill-dir>/scripts/world.mjs deal --mode <mode> [--prompt "<request>"] [--log .idnd/log.json]
+   ```
+   The shape decides structure; the world decides material. See [references/shapes.md](references/shapes.md) and [references/worlds.md](references/worlds.md).
+4. **Ask once, lock the direction, critique the plan:** Ask at most 3–4 short non-jargon questions covering what code cannot tell you (what it does, who uses it & where, what real material exists, and 2–3 everyday feel words—skipping what the prompt already answers). Propose a compact **Direction** block (mode, world + shape, what users do first, signature, section order, real material, what you are refusing, platform). Then score the *plan*, before writing code, on **P**hilosophy / **H**ierarchy / **E**xecution / **S**pecificity / **R**estraint / **V**ariety (1–5 each, in [references/floor-and-gates.md](references/floor-and-gates.md) §5); any axis under 3 forces a revision and a one-line note of what changed. Pause for confirmation on new builds or heavy redesigns (skip the wait if the user said *"just do it"* or *"go ahead"*).
+5. **Build or fix in order:** Fix/create tokens and shared components first. On `build`, get the **first screen only** right—nav + hero, or shell + primary working view with its states—then inspect it before writing anything below the fold. On `fix`, triage **Heavy / Light / Healthy** (leave healthy screens alone!) and follow the 8 ordered passes in `fix-passes.md`. Vary composition between adjacent sections; never repeat a column structure twice in a row.
+6. **Verify honestly:**
    - Run `node <skill-dir>/scripts/check.mjs <targets> --json` and resolve every Floor hit; fix or record waivers for Reflex hits.
-   - Visually inspect rendered screens when browser/Playwright/simulator/emulator is available (Web: 375, 1280, 1920 + dark mode; Mobile: light, dark, largest text). If unavailable, state so plainly under **Not checked**.
+   - Render and *look* at the result at the sizes it ships: Web 375, 1280×800, 1920 + dark mode + reduced motion; Mobile light, dark, largest text. Verify the screenshot is not blank and matches the current file. If you cannot render, say so plainly under **Not checked**—never claim browser acceptance from code inspection alone.
    - When subagents are available, run a **fresh-context review** (zero inherited transcript) by passing screenshots/target + direction to a subagent instructed to follow [references/reviewer.md](references/reviewer.md). Budget: 1 inspection → 1 fix batch → 1 confirming pass.
-6. **Close clearly:** Lead with what was built/fixed and how to view it, add the short plain-English **Why it works** summary, list any **Not checked** items honestly, and record builds via `node <skill-dir>/scripts/world.mjs log` when applicable.
+   - Never state a number you did not measure; `SKIPPED` is not a pass.
+7. **Close clearly:** Lead with what was built/fixed and how to view it, add the short plain-English **Why it works** summary, list any **Not checked** items honestly, and log the build with **both** world and shape:
+   ```bash
+   node <skill-dir>/scripts/world.mjs log --world <slug> --shape <shape-slug> --mode <mode> --summary "<short title>"
+   ```
 
 ## Guardrails
 
@@ -84,3 +98,8 @@ Every build and fix must pass these rules before finishing. Details and waivable
 - Never add dependencies without asking first.
 - Never swap a good screen just to look busy—if it's healthy, say so and stop.
 - Never invent proof or claim performance is fast without profiling (`Not profiled`).
+- Never override a pinned brief, real brand, or locked design system with your own taste. If a rule and the brief disagree, the brief wins and the reason goes in `.idnd/project.md`.
+- Never use emblems tied to supremacy or hate movements as decoration; content that documents one as fact stays as it is.
+- Prefer undo over a confirmation dialog for reversible actions. A dialog guarding an undoable action is a finding, not a feature.
+- When the user corrects a design choice, write it down as a **class-level** rule with the reason, date, and their words in `.idnd/project.md`; prefer a checkable lint rule over a sentence.
+- Never claim a rendered, accessible, or fast result you did not verify. An honest **Not checked** line beats a fabricated pass.

@@ -16,7 +16,17 @@ Inspect the code (and live screenshots when available), run `node <skill-dir>/sc
 
 ---
 
-## 2. Five-Line Direction (Required for Heavy Cases)
+## 2. First Decide: Refinement, Extension, or Overhaul
+
+Before the direction, name the operation—it decides how much you are allowed to change:
+
+- **Refinement** keeps the incumbent identity, behavior, copy, and everything outside scope. Ask before replacing factual copy or adding claims.
+- **Extension** adds a new surface to an existing system: inherit its tokens, names, and motion; introduce exactly one new idea.
+- **Overhaul** replaces the visual world while keeping product truth, content, function, native affordances, and constraints. Treat the old look as evidence and anti-reference. Audit what must be **preserved / improved / removed** first.
+
+Never split the difference into polish on a look you have already decided to discard. If the shape is wrong, change the shape; if the brief is pinned, the brief wins over any pattern warning.
+
+## 3. Five-Line Direction (Required for Heavy Cases)
 
 Write 5 plain-English lines derived from what the product actually does—and confirm before editing:
 
@@ -30,7 +40,7 @@ If the product already has a real brand (real logo, brand color, intentional fon
 
 ---
 
-## 3. Refuse the "New Tasteful AI Default"
+## 4. Refuse the "New Tasteful AI Default"
 
 The #1 mistake when fixing purple AI slop is turning it into the **calm white AI default**—cleaner, yet instantly recognizable as AI-generated. Watch for and refuse:
 
@@ -45,7 +55,7 @@ The #1 mistake when fixing purple AI slop is turning it into the **calm white AI
 
 ---
 
-## 4. Fix at the Source, Then Run the 8 Ordered Passes
+## 5. Fix at the Source, Then Run the 8 Ordered Passes
 
 **Fix order across files:**
 1. **Tokens** (color roles, spacing scale, type scale, radii, motion)
@@ -65,7 +75,7 @@ The #1 mistake when fixing purple AI slop is turning it into the **calm white AI
 
 ---
 
-## 5. Mandatory Self-Check Before Handing Back
+## 6. Mandatory Self-Check Before Handing Back
 
 Verify each item before closing:
 1. **Cover the logo:** Does the fixed screen unmistakably belong to *this* product?
@@ -75,3 +85,4 @@ Verify each item before closing:
 5. **Run the linter again:** `node <skill-dir>/scripts/check.mjs <changed-files> --json` — zero open Floor hits; explain any waived Reflex hit.
 6. **Fresh look:** When subagents are available, run [reviewer.md](reviewer.md) on the after screenshots/code in a fresh context (max 1 fix batch).
 7. **Teach in plain English:** Close with a before/after summary, a 3–5 bullet **Why it works** list in everyday language, and an honest **Not checked** list.
+8. **Capture the correction:** If the user corrected a choice, write it to `.idnd/project.md` as a *class-level* rule (not this one instance), with the reason, date, and their verbatim words. If the rule can be checked mechanically, prefer a lint rule over a sentence. An unrecorded correction will be repeated on the next screen.

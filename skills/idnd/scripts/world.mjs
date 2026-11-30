@@ -41,6 +41,8 @@ export function appendLog(logPath, entry) {
     world: entry.world,
     mode: entry.mode || "unspecified",
     summary: entry.summary || "",
+    // shape.mjs reads the same log to rotate macrostructures.
+    ...(entry.shape ? { shape: entry.shape } : {}),
     ...(hasValidScore ? { score: entry.score } : {})
   };
   const next = [record, ...existing];
@@ -120,7 +122,7 @@ function parseArgs(argv) {
   const first = argv[0];
   if (first === "--help" || first === "-h") return { sub: "help" };
   const sub = first || "list";
-  const opts = { sub, positional: [], json: false, mode: null, prompt: "", log: null, count: 3, world: null, summary: "", score: undefined };
+  const opts = { sub, positional: [], json: false, mode: null, prompt: "", log: null, count: 3, world: null, shape: null, summary: "", score: undefined };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--json") opts.json = true;
@@ -130,6 +132,7 @@ function parseArgs(argv) {
     else if (a === "--log" && argv[i + 1]) opts.log = argv[++i];
     else if (a === "--count" && argv[i + 1]) opts.count = Number(argv[++i]);
     else if (a === "--world" && argv[i + 1]) opts.world = argv[++i];
+    else if (a === "--shape" && argv[i + 1]) opts.shape = argv[++i];
     else if (a === "--summary" && argv[i + 1]) opts.summary = argv[++i];
     else if (a === "--score" && argv[i + 1]) opts.score = Number(argv[++i]);
     else if (!a.startsWith("-")) opts.positional.push(a);
@@ -200,6 +203,7 @@ if (isMain) {
     try {
       const entry = appendLog(logPath, {
         world: opts.world,
+        shape: opts.shape,
         mode: opts.mode || "unspecified",
         summary: opts.summary,
         score: opts.score

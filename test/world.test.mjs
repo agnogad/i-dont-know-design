@@ -83,9 +83,12 @@ test("world.mjs CLI supports --help, list, show, deal, and log", () => {
   const logPath = path.join(tmpDir, "log.json");
   const logRun = spawnSync(
     process.execPath,
-    [WORLD_CLI, "log", "--world", "ledger", "--mode", "app", "--summary", "Invoices", "--score", "22", "--log", logPath],
+    [WORLD_CLI, "log", "--world", "ledger", "--shape", "ledger-board", "--mode", "app", "--summary", "Invoices", "--score", "22", "--log", logPath],
     { encoding: "utf8" }
   );
   assert.equal(logRun.status, 0);
-  assert.equal(JSON.parse(logRun.stdout).score, 22);
+  const logged = JSON.parse(logRun.stdout);
+  assert.equal(logged.score, 22);
+  assert.equal(logged.shape, "ledger-board");
+  assert.equal(readLog(logPath)[0].shape, "ledger-board");
 });

@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/deps-0-161614" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/rules-33%20static-c8251d" alt="33 static rules">
   <img src="https://img.shields.io/badge/starter%20worlds-10-161614" alt="10 starter worlds">
+  <img src="https://img.shields.io/badge/shapes-16-c8251d" alt="16 composition shapes">
   <img src="https://img.shields.io/badge/agents-7%20supported-161614" alt="7 coding agents">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-161614" alt="MIT license"></a>
 </p>
@@ -110,9 +111,11 @@ You don't need to memorize design terms or 20 sub-commands. Just talk normally o
 
 1. **Refuses both AI defaults:** Catches the *old* AI default (purple-blue gradients, glows, sparkles, emoji icons, hype copy) **and** the *new tasteful* AI default (white/zinc card walls, gray borders, Inter + timid blue accent, icons in tinted squares, tracked-caps eyebrows, `"Welcome back!"` above 3 fake KPI tiles).
 2. **Task & truth before decoration:** Ranks broken flows, hidden primary actions, missing `loading`/`empty`/`error`/`offline` states, accessibility, native platform fit, and honest numbers above visual flair.
-3. **Quiet chrome, one bright moment:** Keeps navigation, containers, and borders calm so 1–2 genuine product moments carry the screen.
-4. **Web + Native Mobile from day one:** Covers HTML/CSS, Tailwind, React, Next.js, Vue, Nuxt, Svelte, Astro, Angular, SwiftUI, UIKit, Jetpack Compose, Android XML, React Native, Expo, and Flutter.
-5. **Teaches while building:** Closes every build or fix with 3–5 plain-English bullets explaining *why* key choices were made—no design jargon.
+3. **Shape before style:** Deals a macrostructure (16 shapes: hero posture, nav, section order, signature) *and* a visual world separately, so consecutive builds never collapse into the same hero → three cards → FAQ stack. Scores the plan on six axes before writing code.
+4. **Quiet chrome, one bright moment:** Keeps navigation, containers, and borders calm so 1–2 genuine product moments carry the screen; names the signature moment before styling.
+5. **Measured, not asserted:** Renders and checks the first screen before building below the fold; reports only numbers actually measured and never claims a visual pass from code inspection alone.
+6. **Web + Native Mobile from day one:** Covers HTML/CSS, Tailwind, React, Next.js, Vue, Nuxt, Svelte, Astro, Angular, SwiftUI, UIKit, Jetpack Compose, Android XML, React Native, Expo, and Flutter.
+7. **Teaches while building:** Closes every build or fix with 3–5 plain-English bullets explaining *why* key choices were made—no design jargon—and records user corrections as class-level taste rules.
 
 ---
 
@@ -164,29 +167,43 @@ npx i-dont-know-design world show swiss-grid
 | `broadside` | Warm cream/ink | Poster-scale display typography | Launches, events, conferences, manifestos |
 | `native-clean` | System light/dark | 100% iOS HIG & Material 3 | SwiftUI, UIKit, Compose, RN, Flutter apps |
 
+### 3. Anti-Convergence Shape Dealer (`shape`)
+
+A world sets the palette; a **shape** sets the structure. The dealer rotates 16 macrostructures against the same `.idnd/log.json`, so consecutive builds differ in hero posture, nav, and section order as well as color:
+
+```bash
+npx i-dont-know-design shape list --mode marketing
+npx i-dont-know-design shape show specimen-sheet
+npx i-dont-know-design shape deal --mode marketing --prompt "map shop" --log .idnd/log.json
+```
+
+Deal a shape and a world together; log both at the end of a build with `--shape <slug>`.
+
 ---
 
 ## Repository Structure
 
 ```text
 .
-├── bin/install.js              # Multi-agent installer + check/world CLI router
+├── bin/install.js              # Multi-agent installer + check/world/shape CLI router
 ├── site/index.html             # Live idnd landing page (built by idnd itself)
 ├── docs/
 │   ├── comparison.png          # Fair A/B comparison graphic
 │   └── demo/                   # Baseline before.html + before.png / after.png captures
 ├── skills/idnd/
-│   ├── SKILL.md                # 86-line Tier-2 router + unwaivable Floor
+│   ├── SKILL.md                # Tier-2 router + unwaivable Floor + pre-flight flow
 │   ├── agents/openai.yaml      # Codex CLI metadata
 │   ├── scripts/
 │   │   ├── check.mjs           # Zero-dep multi-stack static detector
 │   │   ├── rules.mjs           # 33 Floor & Reflex rules
-│   │   └── world.mjs           # 10-world dealer & rotation logger
+│   │   ├── world.mjs           # 10-world dealer & rotation logger
+│   │   └── shape.mjs           # 16-shape macrostructure dealer (shares the log)
 │   └── references/             # Loaded strictly on-demand (progressive disclosure)
 │       ├── floor-and-gates.md
 │       ├── modes-and-build.md
 │       ├── fix-passes.md
 │       ├── worlds.json / .md
+│       ├── shapes.json / .md
 │       ├── craft-tokens.md
 │       ├── web.md
 │       ├── mobile.md
@@ -201,18 +218,20 @@ npx i-dont-know-design world show swiss-grid
 npm test
 ```
 
-Runs 18 automated test suites covering Web/Mobile slop & clean fixtures, sibling/nested card edge cases, multiline CSS/SwiftUI guards, platform auto-detection, starter-world rotation, plugin manifests, rule-to-doc 1:1 parity, and installer safety.
+Runs 22 automated test suites covering Web/Mobile slop & clean fixtures, sibling/nested card edge cases, multiline CSS/SwiftUI guards, platform auto-detection, starter-world and shape rotation, plugin manifests, rule-to-doc 1:1 parity, and installer safety.
 
 ---
 
 ## Prior Art & Credits
 
-`idnd` builds on lessons learned from four pioneering open-source design skills (all prose and code here are written from scratch):
+`idnd` builds on lessons learned from pioneering open-source design skills (all prose and code here are written from scratch). The original four:
 
 - **[Impeccable](https://github.com/pbakaus/impeccable)** by Paul Bakaus (Apache 2.0) — Surface modes, browser-surface theming, and isolated review.
 - **[Hallmark](https://github.com/Nutlope/hallmark)** by Hassan El Mghari & Together AI (MIT) — Tiered `Floor` / `Reflex` / `Finish` gates, on-the-record waivers, job anatomy, and anti-repetition rotation.
 - **[Unslop](https://github.com/heydamir/unslop)** by Damir Sokolovsky (`@heydamir`, CC BY 4.0) — Severity triage, "quiet chrome + one bright moment," ordered redline passes, and RTL design rules.
 - **[unslop-anything](https://github.com/erkamyaman/unslop-anything)** by Erkam Yaman (MIT) — Empirical prioritization of user friction over aesthetics, cross-platform mobile + web static detection, and naming the "new tasteful AI default."
+
+Version 1.1 additionally studied 18 design skills and folded in their non-overlapping mechanics: the pre-emit critique and job anatomy (Hallmark, Impeccable), material inventory, three-direction gate and failure-pattern repair format (Impeccable, Garden Skills, Taste Skill), worst-case-data and state workbenches (emilkowalski/skills, jakubkrehel/skills), escalation triggers and evidence bar (jakubkrehel/skills, XIAS), composition variance and squint test (XIAS, Oil UI), calibration dials and learned-taste capture (Garden Skills, emilkowalski/skills), usage-based motion mapping (transitions.dev), and the swap test / 3-second veto (Hallmark, Oil UI, Taste Skill). The studied repos: [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [Taste](https://github.com/Leonxlnx/taste-skill), [Impeccable](https://github.com/pbakaus/impeccable), [Hallmark](https://github.com/Nutlope/hallmark), [emilkowalski/skills](https://github.com/emilkowalski/skills), [Huashu Design](https://github.com/alchaincyf/huashu-design), [Unslop](https://github.com/heydamir/unslop), [Garden Skills](https://github.com/ConardLi/garden-skills), [Stitch Skills](https://github.com/google-labs-code/stitch-skills), [jakubkrehel/skills](https://github.com/jakubkrehel/skills), [ibelick/ui-skills](https://github.com/ibelick/ui-skills), [Logo Design Skill](https://github.com/kaankiziltug/logo-design-skill), [OpenPencil](https://github.com/ZSeven-W/openpencil), [transitions.dev](https://github.com/Jakubantalik/transitions.dev), [Oil UI](https://github.com/oil-oil/oil-ui), [Apple Design Skill](https://github.com/dickwu/apple-design-skill), [Designer Skills](https://github.com/Owl-Listener/designer-skills), and [UX/UI Agent Skills](https://github.com/plugin87/ux-ui-agent-skills).
 
 ## License
 

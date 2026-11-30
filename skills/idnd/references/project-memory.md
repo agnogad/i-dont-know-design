@@ -42,6 +42,12 @@ Platforms: <Web | iOS | Android | Mobile + Web>
 ## Accepted Exceptions (Waivers)
 - <rule-id or tell>: <plain reason why it stays> (<YYYY-MM-DD>)
 
+## Learned Taste (from corrections)
+- <class of choice, not one instance>: <rule> — <why, in the user's words> (<YYYY-MM-DD>)
+
+## Appearance Ledger
+- <recent world + shape dealt, so consecutive builds do not converge>
+
 ## Off-Limits
 - <screen, route, or control that must not be changed without asking>
 ```
@@ -63,3 +69,5 @@ Platforms: <Web | iOS | Android | Mobile + Web>
   - HTML/Vue/Svelte/Astro/XML: `<!-- idnd-ignore <rule-id> -->`
 
 Never waive a **Floor** rule unless it is a confirmed static-analysis false positive (explain why in the comment).
+
+**Record corrections as taste, not as one-off fixes.** When the user rejects or silently edits a design choice, generalize it to a class ("buttons in tables use the quiet style, not the filled one"), attach the reason in their words and today's date, and put it under **Learned Taste**. If a mechanical check can enforce it, add that check instead of another sentence—"a check beats a sentence." Keep the **Appearance Ledger** to the last 3 world + shape pairs you dealt.

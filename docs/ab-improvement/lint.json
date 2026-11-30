@@ -1,0 +1,32 @@
+{
+  "before": {
+    "file": "/tmp/opencode/idnd-ab/before.html",
+    "lint": {
+      "platform": "web",
+      "scannedFiles": 1,
+      "missingTargets": [],
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "findings": []
+    },
+    "shots": {}
+  },
+  "after": {
+    "file": "/tmp/opencode/idnd-ab/after.html",
+    "lint": {
+      "platform": "web",
+      "scannedFiles": 1,
+      "missingTargets": [],
+      "summary": {
+        "total": 0,
+        "floor": 0,
+        "reflex": 0
+      },
+      "findings": []
+    },
+    "shots": {}
+  }
+}

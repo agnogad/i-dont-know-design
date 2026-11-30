@@ -46,7 +46,8 @@ Use consistent steps: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128` (px).
 ## 4. Copy & Honesty
 
 - Write like the product owner speaking plainly across a table.
-- **Headlines:** Name what the product does and for whom (must fail to fit a competitor if you swap the name). ≤ 7 words on marketing heroes.
+- **Headlines:** Name what the product does and for whom (must fail to fit a competitor if you swap the name). ≤ 7 words on marketing heroes. Run the **swap test** on every heading: substitute a competitor's name; any line that still reads true says nothing about this product—rewrite it from the fact sheet.
+- **Watch the over-correction:** banning hype breeds "honest / calm / quiet" as filler; banning "not X but Y" breeds "rather than"; demanding specificity breeds invented numbers; demanding variety breeds one huge and one tiny section on every page. Check for the substitute tell, not just the banned word.
 - **Buttons:** Verb + object (`Save invoice`, `Export CSV`, `Book table`)—never vague `Submit` or `Click here`.
 - **Errors:** State what failed + what to do next (`Couldn't load projects — check your connection and try again`). Never `Oops!` or exclamation marks.
 - **Changes & stats:** Always include a comparison (`+12% vs last month`). Never invent metrics, testimonials, or `"Trusted by 10,000+ teams"`.
@@ -62,7 +63,9 @@ Use consistent steps: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128` (px).
   - Stat cards show only **label + figure + comparative delta** (no decorative sparklines/mini-bars).
   - One primary chart clearly larger (≥ 2/3 width); secondary data as a narrow list or table, never two identical charts side-by-side.
   - One highlight accent per chart; other bars/series sit in neutral steps. No rainbow bars.
-- **Theme browser surfaces (web):** Set `::selection`, `caret-color`, `accent-color`, and `scrollbar-color` from your palette tokens—the cheapest signal that a page was crafted rather than assembled.
+- **Theme browser surfaces (web):** Set `::selection`, `caret-color`, `accent-color`, and `scrollbar-color` from your palette tokens—the cheapest signal that a page was crafted rather than assembled. Also theme focus rings and underline offset.
+- **Page invariants (check these before shipping):** one filled primary button style per screen; one container width; one column gap below the hero; one radius per nesting level; at most one centered heading group for every left-aligned one; **2–3 vertical anchor lines** for the left x-origin of headings and body blocks (5–6 is a defect).
+- **Space groups first, background shapes second, separator lines last**—and only where space alone cannot carry the structure. Reach for a hairline after you have tried space.
 
 ---
 
@@ -71,7 +74,8 @@ Use consistent steps: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128` (px).
 - **One ease-out curve** for arrivals/UI (`cubic-bezier(0.22, 1, 0.36, 1)`).
 - **Durations:** Micro feedback `120–160ms` (hover, press, toggle), medium `180–240ms` (menus, popovers), entrances `300–420ms`.
 - **Properties:** Animate only `transform`, `opacity`, `color`, `background-color`, `border-color`. Never `transition: all`, never layout properties (`width`, `height`, `top`, `left`).
-- **Restraint:** Zero infinite loops except real loaders/live indicators. Zero parallax or card `hover:scale`. Always respect `@media (prefers-reduced-motion: reduce)` and keep content visible if JS fails.
+- **Restraint:** Zero infinite loops except real loaders/live indicators. Zero parallax or card `hover:scale`. Always respect `@media (prefers-reduced-motion: reduce)` and keep content visible if JS fails. **Never animate a keyboard-initiated action.**
+- **Choose motion by what the element does, not by the nearest number:** enter → ease-out, morph → ease-in-out, hover → ease, loop → linear. Closes are shorter and quieter than opens (e.g. open 250ms → close 150ms; panel 400ms → 350ms). Symmetric exceptions (page slide, tabs, accordion) must not be split into unequal halves. Never bounce a close, never delay a hover-out, total stagger under 300ms, never `scale(0)` (use `0.95–0.97`). If no clear match exists, show no animation rather than guessing.
 
 ---
 

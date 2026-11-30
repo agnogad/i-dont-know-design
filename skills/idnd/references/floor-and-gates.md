@@ -73,6 +73,11 @@ Rule IDs in brackets `[rule-id]` are checked automatically by `node <skill-dir>/
 - Concentric nested radii (`inner = outer - padding`, minimum 4px).
 - Single primary filled button style per screen; secondary buttons clearly quieter.
 - Curly quotes (`“”`), true ellipses (`…`), real `lang`/`<title>`/meta description, no skipped heading levels, no orphan single item on the last row of a grid.
+- One named icon library at one size and stroke, optically aligned to the text; no mixing emoji or character icons into it.
+- 2–3 vertical anchor lines for the left origin of headings and body blocks; no more centered heading groups than left-aligned ones.
+- Undo (with a visible, timed confirmation) instead of a dialog for reversible actions; a dialog guarding an undoable action is a finding.
+- One plausible worst-case fixture checked at 320px and 200% zoom; skeleton shapes matched to the final layout rather than a spinner.
+- A 3-second first-screen test and a squint test at 480px: can a stranger name the category and the first thing they see?
 
 ---
 
@@ -136,3 +141,37 @@ Not Checked
 ```
 
 Keep the report direct and actionable. Never invent problems on a healthy screen—if it scores 21+, say it is healthy and keep the list short.
+
+---
+
+## 5. Pre-Emit Critique (Score the Plan Before Code)
+
+Use this on `build` before writing CSS, and on `fix` before committing to a Heavy redesign. Score each axis 1–5 with one line of evidence. **Any axis under 3 forces a revision before code**; note the revision in one line (not a user-facing report).
+
+| Axis | 1 | 5 |
+|---|---|---|
+| **P**hilosophy | No point of view; category default | One clear idea the whole page defends |
+| **H**ierarchy | Everything competes; first read unclear | One unambiguous first read, then a deliberate second |
+| **E**xecution | Real material missing; magic implied | Every element can be built from supplied material |
+| **S**pecificity | Passes cover test; competitor could ship it | Unmistakably this product; swap test fails for a rival |
+| **R**estraint | Many bright moments, decoration everywhere | One bright moment; chrome quiet and earns its place |
+| **V**ariety | Every section the same structure | Adjacent sections differ; the rhythm is intentional |
+
+Score **concept before craft**: if the concept is 2/5, no amount of polish lifts the result. A page whose product name can be swapped out is capped at 6/10 on a publication veto, no matter how clean the CSS is.
+
+---
+
+## 6. Escalation Triggers & Evidence Bar
+
+These are **HIGH on sight**, independent of the linter's hit count. One is enough to block approval:
+
+- No accessible name on an interactive control, or no visible focus indicator.
+- A control reachable by pointer but not by keyboard, or a keyboard-only action with no visible result.
+- Content clipped at 320px, at 200% zoom, or with largest text; a sticky bar covering a focused input.
+- Meaning carried by color alone; a destructive action without undo or confirmation.
+- An error with no recovery path; a truncated value with no way to see the whole thing.
+- A failed request shown as an empty state, or an unwired form claiming success.
+
+**Evidence bar:** every finding cites `file:line` plus the current implementation. Source-only review cannot support a *visual* claim—mark it `Not verified`, not a finding. Report printed tool output verbatim in the summary. `SKIPPED` is not a pass. Prefer the first rung of the fix-cost ladder that works: **Delete → use the platform element → reuse a project token → correct the value → add a new token or wrapper**. If the fix adds code where deletion would do, that addition is itself a finding.
+
+Cap findings at 15 in one table ranked by severity and reach; consolidate one root cause into one row; end with a verdict of `Block` or `Approve`. Include a short **What works** section even on a failing review.

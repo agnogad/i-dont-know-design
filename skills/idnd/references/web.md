@@ -39,6 +39,9 @@ Also verify **200% browser zoom** and **keyboard-only navigation** (`Tab`, `Shif
 - **Forms that lie:** Placeholders standing in for `<label>`, clearing user input after a validation error, or showing a fake `"Sent!"` toast when no backend endpoint is wired.
 - **Image CLS & broken assets:** Missing `width`/`height` or `aspect-ratio` causing layout jumps; `loading="lazy"` on the above-the-fold hero LCP image (use `fetchpriority="high"` instead); unverified external stock hotlinks.
 - **Sticky collisions:** Two `position: sticky; top: 0` bars overlapping each other—offset the second by `var(--nav-height)` and maintain a clean z-index scale.
+- **Touch-site symptoms (web viewed on a phone):** sticky hover → wrap the effect in `@media (hover: hover) and (pointer: fine)`; blue tap flash → `-webkit-tap-highlight-color: transparent`; wrong viewport height → `100dvh` for apps, `100svh` for heroes; iOS input zoom → inputs at `16px` (never `maximum-scale=1`); laggy tap feedback → `:active` / `pointerdown`; scroll chaining → `overscroll-behavior: none` on the root and `contain` on inner scrollers; notch → `viewport-fit=cover` plus `env()` insets. Apply `user-select: none` only to controls, never a layout root.
+
+**Evidence rule:** a code review can find code facts, not visual facts. If you did not render the page, write `Not verified` for anything visual; never convert an unrun check into a finding or a pass. Report the tool's output verbatim.
 
 ---
 

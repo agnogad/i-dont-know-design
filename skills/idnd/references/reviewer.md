@@ -23,8 +23,11 @@ Check in this exact order:
 1. **Task & Fold:** Can a first-time user tell what this is and complete the #1 action immediately? On `marketing`, do headline + 1 sentence + primary CTA + main visual fit at `1280×800`? On `app`, does the real work lead instead of greetings/KPI fluff?
 2. **Floor & Accessibility:** Contrast, focus visibility, real controls, touch targets, overflow/clipping, missing error/loading/empty states, honest copy (zero invented metrics/testimonials/fake sends).
 3. **Cover-the-Logo Test:** Cover the product name. Does this look like the *old* AI default (purple gradients, glows, emojis) or the *new* AI default (white/zinc card wall, icon tiles, tracked-caps eyebrows, generic blue accent)? Name the exact element if yes.
-4. **Quiet Chrome, One Bright Moment:** Is chrome competing with content? Are there too many containers, borders, badges, or equal-sized cards?
-5. **Responsive & Dark/Light Coherence:** Does mobile (`375px`) or dark mode break alignment, contrast, or hierarchy?
+4. **Quiet Chrome, One Bright Moment:** Is chrome competing with content? Are there too many containers, borders, badges, or equal-sized cards? Is there exactly one bright moment, or several fighting?
+5. **Shape & Signature:** Does the first screen match the dealt shape's hero posture? Can you name the one thing a visitor would remember? Run the 3-second test (name the category and the first thing seen) and the swap test (would a competitor's headline work here?).
+6. **Composition Variance & Alignment:** Do two adjacent sections share the same column structure? Count the left x-origin of headings/body blocks—2–3 anchors is orderly, 5–6 is a defect. Squint at 480px: does hierarchy survive?
+7. **States & Worst Case:** Is there a plausible hard fixture (long names, large counts, unbreakable strings) anywhere? Do loading, empty, error, focus, disabled, and pressed states exist, with skeletons shaped like the final layout?
+8. **Responsive & Dark/Light Coherence:** Does mobile (`375px` and `390×844`) or dark mode break alignment, contrast, or hierarchy? Does a heading and one action stay above the fold at 390×844?
 
 ### Step 3: Output Format
 
@@ -38,6 +41,8 @@ Findings (ranked by impact, max 6)
 Cover-the-Logo Verdict: <1 sentence: does it belong specifically to this product, or could any competitor use it?>
 Keep Intact: <1 line naming the strongest element that must not be diluted during fixes>
 ```
+
+**Evidence bar:** cite `file:line` for code findings, and never report a contrast number, render, or performance claim you did not measure. An unchecked item goes in a `Not verified` line, not in the findings. Verify the screenshot is non-blank and matches the current file before reviewing it.
 
 Do not edit any files. Stop after writing the review.
 

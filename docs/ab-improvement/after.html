@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fold &amp; Field — hand-printed walking maps</title>
+<meta name="description" content="Detailed walking maps and city guides, screen-printed by hand in short runs for people who prefer paper to apps.">
+<style>
+  :root {
+    color-scheme: light;
+
+    --paper: oklch(97% 0.008 80);
+    --paper-deep: oklch(94.5% 0.010 78);
+    --ink: oklch(20% 0.012 65);
+    --ink-muted: oklch(46% 0.012 70);
+    --accent: oklch(44% 0.14 250);
+    --accent-hover: oklch(38% 0.14 250);
+    --accent-ink: oklch(98% 0.005 80);
+    --focus: oklch(44% 0.14 250);
+    --rule: oklch(20% 0.012 65 / 0.13);
+    --rule-strong: oklch(20% 0.012 65 / 0.31);
+    --band-ink: oklch(22% 0.012 65);
+    --band-paper: oklch(96% 0.008 80);
+    --band-muted: oklch(81% 0.010 80);
+    --band-accent: oklch(78% 0.12 250);
+    --shadow: 0 14px 32px oklch(20% 0.012 65 / 0.10);
+
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 24px;
+    --s-6: 32px;
+    --s-7: 48px;
+    --s-8: 64px;
+    --s-9: 96px;
+    --s-10: 128px;
+
+    --radius: 6px;
+    --wrap: 1240px;
+    --nav-h: 72px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --sheet: oklch(98% 0.006 85);
+    --sheet-ink: oklch(26% 0.012 65);
+    --sheet-muted: oklch(50% 0.012 70);
+    --sheet-water: oklch(93% 0.028 240);
+    --sheet-park: oklch(95% 0.014 135);
+    --sheet-route: oklch(44% 0.14 250);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --paper: oklch(19% 0.012 65);
+      --paper-deep: oklch(23% 0.012 65);
+      --ink: oklch(93% 0.010 80);
+      --ink-muted: oklch(75% 0.010 75);
+      --accent: oklch(74% 0.12 250);
+      --accent-hover: oklch(81% 0.10 250);
+      --accent-ink: oklch(19% 0.012 65);
+      --focus: oklch(78% 0.12 250);
+      --rule: oklch(93% 0.010 80 / 0.16);
+      --rule-strong: oklch(93% 0.010 80 / 0.32);
+      --shadow: 0 14px 32px oklch(0% 0 0 / 0.35);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { overflow-x: clip; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  h1, h2, h3, p, figure, dl, dd, ol, ul { margin: 0; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  p { text-wrap: pretty; }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0; }
+
+  .wrap { width: min(100% - 2 * var(--s-6), var(--wrap)); margin-inline: auto; }
+  .skip {
+    position: absolute; left: var(--s-4); top: -80px; z-index: 20;
+    background: var(--accent); color: var(--accent-ink);
+    padding: var(--s-3) var(--s-4); border-radius: var(--radius);
+  }
+  .skip:focus { top: var(--s-3); }
+
+  .site-head {
+    border-bottom: 1px solid var(--rule);
+    min-height: var(--nav-h);
+  }
+  .head-inner {
+    display: flex; align-items: center; gap: var(--s-5);
+    min-height: var(--nav-h);
+  }
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em;
+    text-decoration: none;
+    display: inline-flex; align-items: center; min-height: 44px;
+  }
+  .wordmark svg { width: 22px; height: 22px; margin-inline-end: var(--s-2); color: var(--accent); }
+  .head-note { color: var(--ink-muted); font-size: 0.875rem; margin-inline-start: auto; }
+  .head-buy {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font-size: 0.9375rem; font-weight: 600;
+    text-decoration-thickness: 1px; text-underline-offset: 5px;
+  }
+  .head-buy:hover { color: var(--accent); }
+  @media (max-width: 700px) { .head-note { display: none; } .head-buy { margin-inline-start: auto; } }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 50px; padding: var(--s-3) var(--s-5);
+    background: var(--accent); color: var(--accent-ink);
+    border: 1px solid transparent; border-radius: var(--radius);
+    font-size: 1rem; font-weight: 600; text-decoration: none;
+    transition: background-color 140ms var(--ease), transform 140ms var(--ease);
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn:active { transform: translateY(1px); }
+  .btn-quiet {
+    display: inline-flex; align-items: center; min-height: 50px;
+    color: var(--ink); font-weight: 600; text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .btn-quiet:hover { color: var(--accent); }
+
+  .hero { padding-block: var(--s-8) var(--s-9); }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .hero .plate { color: var(--ink-muted); margin-bottom: var(--s-5); }
+  .hero h1 { font-size: clamp(2.7rem, 4.6vw, 4.4rem); max-width: 16ch; }
+  .hero .lede {
+    margin-top: var(--s-5); max-width: 34ch;
+    font-size: 1.125rem; line-height: 1.5; color: var(--ink-muted);
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-5); margin-top: var(--s-6); }
+  .price-line { color: var(--ink-muted); font-size: 0.9375rem; }
+  .hero-fine { margin-top: var(--s-4); color: var(--ink-muted); font-size: 0.875rem; }
+  .specimen { min-width: 0; }
+  .sheet {
+    background: var(--sheet);
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--shadow);
+    padding: var(--s-2);
+    border-radius: 2px;
+  }
+  .sheet svg { width: 100%; height: auto; }
+  figcaption {
+    margin-top: var(--s-3);
+    color: var(--ink-muted); font-size: 0.8125rem;
+    display: flex; justify-content: space-between; gap: var(--s-4);
+  }
+  figcaption span:last-child { text-align: end; }
+
+  .m-frame { fill: var(--sheet); stroke: var(--sheet-ink); stroke-width: 1; }
+  .m-inner { fill: none; stroke: var(--sheet-ink); stroke-width: 0.8; opacity: 0.45; }
+  .m-rule { stroke: var(--sheet-ink); stroke-width: 1; opacity: 0.45; }
+  .m-grid { stroke: var(--sheet-ink); stroke-width: 0.6; opacity: 0.13; }
+  .m-water { fill: none; stroke: var(--sheet-water); stroke-width: 34; stroke-linecap: round; }
+  .m-water-line { fill: none; stroke: var(--accent); stroke-width: 0.9; opacity: 0.5; }
+  .m-park { fill: var(--sheet-park); stroke: var(--sheet-ink); stroke-width: 0.8; opacity: 0.9; }
+  .m-hatch { stroke: var(--sheet-ink); stroke-width: 0.6; opacity: 0.22; }
+  .m-road { fill: none; stroke: var(--sheet-ink); stroke-width: 1.5; opacity: 0.72; }
+  .m-road-thin { fill: none; stroke: var(--sheet-ink); stroke-width: 1; opacity: 0.48; }
+  .m-block { fill: none; stroke: var(--sheet-ink); stroke-width: 0.8; opacity: 0.35; }
+  .m-fold { stroke: oklch(100% 0 0 / 0.92); stroke-width: 1.4; }
+  .m-fold-shadow { stroke: var(--sheet-ink); stroke-width: 0.7; opacity: 0.18; }
+  .m-route { fill: none; stroke: var(--sheet-route); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .m-route-key { fill: none; stroke: var(--sheet-route); stroke-width: 3; stroke-linecap: round; }
+  .m-water-key { fill: none; stroke: var(--sheet-water); stroke-width: 8; stroke-linecap: round; }
+  .m-stop { fill: var(--sheet); stroke: var(--sheet-route); stroke-width: 2.2; }
+  .m-title { font-family: var(--font-display); font-size: 30px; font-weight: 700; fill: var(--sheet-ink); }
+  .m-sub, .m-label { font-family: var(--font-body); font-size: 11px; fill: var(--sheet-muted); }
+  .m-label-ink { fill: var(--sheet-ink); }
+  .m-meta { font-family: var(--font-mono); font-size: 10px; fill: var(--sheet-muted); }
+  .m-num { font-family: var(--font-mono); font-size: 10px; font-weight: 700; fill: var(--sheet-route); }
+  .m-note { font-family: var(--font-body); font-size: 10.5px; fill: var(--sheet-ink); }
+  .chip-water { fill: none; stroke: var(--sheet-water); stroke-width: 12; }
+  .chip-route { fill: none; stroke: var(--sheet-route); stroke-width: 2.5; }
+  .chip-stop { fill: var(--sheet); stroke: var(--sheet-route); stroke-width: 1.6; }
+
+  .section { padding-block: var(--s-9); border-top: 1px solid var(--rule); }
+  .section-head { max-width: 62ch; margin-bottom: var(--s-7); }
+  .section-head h2 { font-size: clamp(2rem, 3.1vw, 2.9rem); }
+  .section-head p { margin-top: var(--s-4); color: var(--ink-muted); font-size: 1.0625rem; }
+
+  .catalogue { border-top: 1px solid var(--rule-strong); }
+  .map-row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) 140px auto minmax(0, 0.85fr);
+    gap: var(--s-5);
+    align-items: center;
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--rule);
+  }
+  .map-row .idx { font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-muted); }
+  .map-row h3 { font-size: 1.55rem; }
+  .map-row .desc { margin-top: var(--s-2); color: var(--ink-muted); font-size: 0.9375rem; max-width: 46ch; }
+  .map-row .spec { color: var(--ink-muted); font-size: 0.875rem; }
+  .map-row .cost { font-family: var(--font-display); font-size: 1.65rem; font-weight: 700; }
+  .map-row .order {
+    display: inline-flex; align-items: center; justify-content: flex-start;
+    min-height: 44px; font-size: 0.9375rem; font-weight: 600;
+    color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 5px;
+  }
+  .map-row .order:hover { color: var(--accent-hover); }
+  .chip { background: var(--sheet); border: 1px solid var(--rule-strong); padding: 3px; }
+  .chip svg { width: 72px; height: 96px; }
+
+  .close-grid {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: var(--s-8); align-items: start;
+  }
+  .crop { background: var(--sheet); padding: var(--s-2); border: 1px solid var(--rule-strong); box-shadow: var(--shadow); }
+  .crop svg { width: 100%; height: auto; }
+  .crop-note { margin-top: var(--s-3); color: var(--ink-muted); font-size: 0.8125rem; }
+  .read-list { list-style: none; padding: 0; }
+  .read-list li { padding-block: var(--s-4); border-top: 1px solid var(--rule); }
+  .read-list li:last-child { border-bottom: 1px solid var(--rule); }
+  .read-list h3 { font-family: var(--font-body); font-size: 1rem; letter-spacing: 0; }
+  .read-list p { margin-top: var(--s-2); color: var(--ink-muted); font-size: 0.9375rem; }
+  .read-kicker { color: var(--accent); font-family: var(--font-mono); font-size: 0.75rem; margin-bottom: var(--s-1); }
+
+  .process-band { background: var(--paper-deep); }
+  .process { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6); }
+  .process li { border-top: 1px solid var(--rule-strong); padding-top: var(--s-4); }
+  .process .step-no { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent); }
+  .process h3 { font-family: var(--font-body); font-size: 1.0625rem; letter-spacing: 0; margin-top: var(--s-5); }
+  .process p { margin-top: var(--s-2); color: var(--ink-muted); font-size: 0.9375rem; }
+
+  .terms-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--s-8); }
+  .terms { border-top: 1px solid var(--rule-strong); }
+  .terms > div {
+    display: flex; justify-content: space-between; gap: var(--s-4);
+    padding-block: var(--s-4); border-bottom: 1px solid var(--rule);
+  }
+  .terms dt { font-weight: 600; font-size: 0.9375rem; }
+  .terms dd { color: var(--ink-muted); font-size: 0.9375rem; text-align: end; max-width: 34ch; }
+  .faq h3 { font-family: var(--font-body); font-size: 1.0625rem; letter-spacing: 0; }
+  .faq details { border-top: 1px solid var(--rule); }
+  .faq details:last-of-type { border-bottom: 1px solid var(--rule); }
+  .faq summary {
+    min-height: 52px; display: flex; align-items: center; cursor: pointer;
+    font-weight: 600; font-size: 0.9375rem; list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; margin-inline-start: auto; color: var(--accent); font-size: 1.25rem; font-weight: 400; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq summary:hover { color: var(--accent); }
+  .faq p { padding-bottom: var(--s-4); color: var(--ink-muted); font-size: 0.9375rem; }
+
+  .closing { background: var(--band-ink); color: var(--band-paper); }
+  .closing .wrap { padding-block: var(--s-9); }
+  .closing h2 { font-size: clamp(2.4rem, 4vw, 3.6rem); }
+  .closing p { margin-top: var(--s-4); color: var(--band-muted); font-size: 1.0625rem; max-width: 42ch; }
+  .closing .btn { margin-top: var(--s-6); border-color: transparent; }
+  .closing .btn:hover { background: var(--band-accent); }
+  .closing .fine { margin-top: var(--s-5); font-size: 0.875rem; }
+  .closing a.email { color: var(--band-paper); text-underline-offset: 5px; }
+
+  .site-foot { border-top: 1px solid var(--rule); }
+  .foot-inner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4);
+    padding-block: var(--s-5); color: var(--ink-muted); font-size: 0.875rem;
+  }
+  .foot-inner .wordmark { color: var(--ink); font-size: 1.125rem; }
+  .foot-inner span:last-child { margin-inline-start: auto; }
+
+  @media (min-width: 1600px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); }
+    .hero h1 { font-size: clamp(3rem, 3.6vw, 4rem); max-width: 20ch; }
+  }
+  @media (max-width: 1080px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+    .hero h1 { max-width: 22ch; }
+    .hero .lede { max-width: 48ch; }
+    .specimen { max-width: 700px; }
+    .close-grid, .terms-grid { grid-template-columns: minmax(0, 1fr); }
+    .map-row { grid-template-columns: 56px minmax(0, 1fr) 120px auto; }
+    .map-row .order { grid-column: 2 / -1; }
+  }
+  @media (max-width: 760px) {
+    .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .section { padding-block: var(--s-8); }
+    .hero { padding-block: var(--s-7) var(--s-8); }
+  }
+  @media (max-width: 600px) {
+    .wrap { width: min(100% - 2 * var(--s-4), var(--wrap)); }
+    .hero h1 { font-size: clamp(2.15rem, 9vw, 3rem); }
+    .hero-actions { flex-direction: column; align-items: stretch; }
+    .hero-actions .btn { width: 100%; }
+    figcaption { flex-direction: column; gap: 0; }
+    figcaption span:last-child { text-align: start; }
+    .map-row { grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-3) var(--s-4); }
+    .map-row .spec, .map-row .cost { grid-column: 2; }
+    .map-row .order { grid-column: 2; }
+    .terms > div { flex-direction: column; gap: var(--s-1); }
+    .terms dd { text-align: start; }
+    .process { gap: var(--s-5) var(--s-4); }
+  }
+  @media (max-width: 400px) {
+    .process { grid-template-columns: minmax(0, 1fr); }
+    .wordmark { font-size: 1.125rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="wordmark" href="#top">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 7h20M2 12h20M2 17h20" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/></svg>
+      Fold &amp; Field
+    </a>
+    <p class="head-note">Walking maps from a small print workshop</p>
+    <a class="head-buy" href="#order">Buy a map</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="plate mono">Sheet 01 / The Canal Quarter</p>
+        <h1 id="hero-title">Detailed walking maps, printed by hand.</h1>
+        <p class="lede">Field-checked routes for locals who prefer paper to apps.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#order">Buy this map</a>
+          <a class="btn-quiet" href="#maps">See both maps</a>
+        </div>
+        <p class="price-line num">£16, folded and posted</p>
+        <p class="hero-fine">Two inks on 300gsm uncoated paper. Folds to A5, opens to A2.</p>
+      </div>
+
+      <figure class="specimen">
+        <div class="sheet">
+          <svg viewBox="0 0 720 520" role="img" aria-labelledby="map-title map-desc">
+            <title id="map-title">The Canal Quarter walking map</title>
+            <desc id="map-desc">A folded paper map sheet showing streets, a canal, a park and a blue walking route with numbered stops.</desc>
+            <defs>
+              <pattern id="park-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                <line class="m-hatch" x1="0" y1="0" x2="0" y2="8"/>
+              </pattern>
+            </defs>
+
+            <rect class="m-frame" x="10" y="10" width="700" height="500"/>
+            <rect class="m-inner" x="20" y="20" width="680" height="480"/>
+            <line class="m-rule" x1="20" y1="96" x2="700" y2="96"/>
+            <line class="m-rule" x1="20" y1="452" x2="700" y2="452"/>
+
+            <g>
+              <path class="m-grid" d="M120 104V448M200 104V448M280 104V448M360 104V448M440 104V448M520 104V448M600 104V448M680 104V448"/>
+              <path class="m-grid" d="M20 160H700M20 220H700M20 280H700M20 340H700M20 400H700"/>
+            </g>
+
+            <path class="m-park" d="M38 108H188L214 168L174 214H38Z"/>
+            <path fill="url(#park-hatch)" d="M38 108H188L214 168L174 214H38Z"/>
+            <text class="m-label" x="58" y="150">WEIR MEADOW</text>
+
+            <path class="m-water" d="M-12 386C112 358 168 302 298 322C424 342 480 264 596 240C654 228 696 198 732 190"/>
+            <path class="m-water-line" d="M-12 386C112 358 168 302 298 322C424 342 480 264 596 240C654 228 696 198 732 190"/>
+            <text class="m-label m-label-ink" transform="translate(334 337) rotate(-9)">THE CUT</text>
+            <text class="m-label" x="560" y="278">Lock 6</text>
+
+            <g>
+              <path class="m-road" d="M20 148C160 138 260 166 380 140S580 110 700 128"/>
+              <path class="m-road" d="M20 234C140 226 240 248 350 226S560 200 700 214"/>
+              <path class="m-road" d="M20 304C124 292 224 314 332 294"/>
+              <path class="m-road" d="M20 424C200 394 340 406 700 352"/>
+              <path class="m-road-thin" d="M92 104L92 448M252 104L250 448M470 104L480 448M622 104L612 448"/>
+              <path class="m-road-thin" d="M20 420L150 300M300 104L420 220M520 448L660 280"/>
+            </g>
+
+            <g>
+              <rect class="m-block" x="104" y="160" width="46" height="34"/>
+              <rect class="m-block" x="160" y="170" width="34" height="28"/>
+              <rect class="m-block" x="276" y="156" width="58" height="26"/>
+              <rect class="m-block" x="356" y="160" width="42" height="30"/>
+              <rect class="m-block" x="500" y="146" width="54" height="28"/>
+              <rect class="m-block" x="112" y="250" width="42" height="30"/>
+              <rect class="m-block" x="276" y="240" width="48" height="26"/>
+              <rect class="m-block" x="500" y="292" width="54" height="30"/>
+              <rect class="m-block" x="140" y="386" width="52" height="26"/>
+              <rect class="m-block" x="390" y="366" width="46" height="24"/>
+            </g>
+
+            <text class="m-label" x="58" y="198">MILL YARD</text>
+            <text class="m-label" x="278" y="146">FOUNDRY ROW</text>
+            <text class="m-label" x="500" y="138">TANNER'S STEPS</text>
+            <text class="m-label" x="284" y="420">OLD BRIDGE</text>
+
+            <g>
+              <line class="m-fold-shadow" x1="251" y1="20" x2="251" y2="500"/>
+              <line class="m-fold" x1="250" y1="20" x2="250" y2="500"/>
+              <line class="m-fold-shadow" x1="471" y1="20" x2="471" y2="500"/>
+              <line class="m-fold" x1="470" y1="20" x2="470" y2="500"/>
+              <line class="m-fold-shadow" x1="20" y1="277" x2="700" y2="277"/>
+              <line class="m-fold" x1="20" y1="276" x2="700" y2="276"/>
+            </g>
+
+            <path class="m-route" d="M92 396C130 372 150 350 180 340S240 316 268 300C330 286 400 280 452 246S540 224 580 190S618 166 638 152"/>
+            <g>
+              <circle class="m-stop" cx="92" cy="396" r="8"/><text class="m-num" x="89" y="415">1</text>
+              <circle class="m-stop" cx="180" cy="340" r="8"/><text class="m-num" x="177" y="359">2</text>
+              <circle class="m-stop" cx="268" cy="300" r="8"/><text class="m-num" x="265" y="319">3</text>
+              <circle class="m-stop" cx="452" cy="246" r="8"/><text class="m-num" x="449" y="265">4</text>
+              <circle class="m-stop" cx="580" cy="190" r="8"/><text class="m-num" x="577" y="209">5</text>
+              <circle class="m-stop" cx="638" cy="152" r="8"/><text class="m-num" x="635" y="171">6</text>
+            </g>
+            <text class="m-label m-label-ink" x="66" y="374">Old Bridge</text>
+            <text class="m-label m-label-ink" x="192" y="330">Boat House</text>
+            <text class="m-label m-label-ink" x="300" y="288">The Cut</text>
+            <text class="m-label m-label-ink" x="404" y="232">Foundry Row</text>
+            <text class="m-label m-label-ink" x="526" y="182">Lock 6</text>
+
+            <g transform="translate(668 122)">
+              <text class="m-meta" x="0" y="-12" text-anchor="middle">N</text>
+              <path d="M0 0L7 22L0 16L-7 22Z" fill="var(--sheet-ink)"/>
+            </g>
+
+            <text class="m-title" x="36" y="58">The Canal Quarter</text>
+            <text class="m-sub" x="38" y="80">A walking map of the old locklands</text>
+            <text class="m-meta" x="684" y="54" text-anchor="end">FOLD &amp; FIELD / SHEET 01</text>
+            <text class="m-meta" x="684" y="78" text-anchor="end">TWO INKS, 300GSM</text>
+
+            <g transform="translate(36 464)">
+              <rect x="0" y="0" width="38" height="9" fill="var(--sheet-ink)"/>
+              <rect x="38" y="0" width="38" height="9" fill="var(--sheet)"/>
+              <rect x="38" y="0" width="38" height="9" fill="none" stroke="var(--sheet-ink)" stroke-width="0.7"/>
+              <rect x="76" y="0" width="38" height="9" fill="var(--sheet-ink)"/>
+              <text class="m-meta" x="0" y="27">0</text>
+              <text class="m-meta" x="66" y="27">250m</text>
+              <text class="m-meta" x="106" y="27">500m</text>
+            </g>
+            <g transform="translate(400 460)">
+              <line class="m-route-key" x1="0" y1="6" x2="34" y2="6"/>
+              <text class="m-note" x="42" y="10">Walking route</text>
+              <path class="m-water-key" d="M190 6H224"/>
+              <text class="m-note" x="232" y="10">Canal</text>
+              <line class="m-road" x1="0" y1="26" x2="34" y2="26"/>
+              <text class="m-note" x="42" y="30">Street</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>
+          <span>Sheet 01 — The Canal Quarter</span>
+          <span>Mineral blue and ink black</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="maps" aria-labelledby="maps-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="maps-title">Two maps, ready to post.</h2>
+        <p>Each one is walked, drawn and screen-printed in the workshop, then folded by hand.</p>
+      </div>
+
+      <div class="catalogue">
+        <article class="map-row">
+          <div class="chip" aria-hidden="true">
+            <svg viewBox="0 0 72 96">
+              <rect x="1" y="1" width="70" height="94" fill="var(--sheet)" stroke="var(--sheet-ink)" stroke-width="0.7"/>
+              <path d="M0 70C20 62 32 48 52 44S66 28 72 24" class="chip-water"/>
+              <path d="M8 18V86M32 12V90M56 16V88M4 36H68M4 62H68" stroke="var(--sheet-ink)" stroke-opacity="0.3" stroke-width="0.8"/>
+              <path d="M10 82C24 70 30 60 44 56S60 38 66 30" class="chip-route"/>
+              <circle cx="10" cy="82" r="3.2" class="chip-stop"/>
+              <circle cx="44" cy="56" r="3.2" class="chip-stop"/>
+              <text x="8" y="12" font-family="var(--font-display)" font-size="7" font-weight="700" fill="var(--sheet-ink)">CANAL</text>
+              <text x="8" y="93" font-family="var(--font-mono)" font-size="5" fill="var(--sheet-muted)">£16</text>
+            </svg>
+          </div>
+          <div>
+            <h3>The Canal Quarter</h3>
+            <p class="desc">Six walks through the old locklands: towpaths, foundry yards and the pubs that sit between them.</p>
+          </div>
+          <p class="spec num">A2 sheet, folds to A5</p>
+          <p class="cost num">£16</p>
+          <a class="order" href="mailto:hello@foldandfield.co.uk?subject=Order%20The%20Canal%20Quarter">Order this map</a>
+        </article>
+
+        <article class="map-row">
+          <div class="chip" aria-hidden="true">
+            <svg viewBox="0 0 72 96">
+              <rect x="1" y="1" width="70" height="94" fill="var(--sheet)" stroke="var(--sheet-ink)" stroke-width="0.7"/>
+              <path d="M-4 28C18 34 30 20 50 26S66 42 76 40" class="chip-water"/>
+              <path d="M12 8V88M34 8V88M56 8V88M4 22H68M4 48H68M4 74H68" stroke="var(--sheet-ink)" stroke-opacity="0.3" stroke-width="0.8"/>
+              <path d="M12 82L24 66L34 60L50 42L60 28" class="chip-route"/>
+              <circle cx="12" cy="82" r="3.2" class="chip-stop"/>
+              <circle cx="50" cy="42" r="3.2" class="chip-stop"/>
+              <text x="8" y="12" font-family="var(--font-display)" font-size="7" font-weight="700" fill="var(--sheet-ink)">HARBOUR</text>
+              <text x="8" y="93" font-family="var(--font-mono)" font-size="5" fill="var(--sheet-muted)">£14</text>
+            </svg>
+          </div>
+          <div>
+            <h3>Harbour Lanes</h3>
+            <p class="desc">A city guide to steep streets and harbour edges: stairways, small galleries and a good place to stop for tea.</p>
+          </div>
+          <p class="spec num">A3 sheet, folds to A6</p>
+          <p class="cost num">£14</p>
+          <a class="order" href="mailto:hello@foldandfield.co.uk?subject=Order%20Harbour%20Lanes">Order this map</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="close-title">
+    <div class="wrap close-grid">
+      <figure>
+        <div class="crop">
+          <svg viewBox="0 0 560 420" role="img" aria-labelledby="crop-title crop-desc">
+            <title id="crop-title">Close detail of the walking route on The Canal Quarter map</title>
+            <desc id="crop-desc">An enlarged crop of the map showing the blue route, numbered stops, street hairlines, canal and margin grid references.</desc>
+            <rect class="m-frame" x="8" y="8" width="544" height="404"/>
+            <path class="m-grid" d="M120 20V400M240 20V400M360 20V400M480 20V400M20 100H540M20 200H540M20 300H540"/>
+            <path class="m-park" d="M20 20H150L180 90L110 130H20Z"/>
+            <path fill="url(#park-hatch)" d="M20 20H150L180 90L110 130H20Z"/>
+            <path class="m-water" d="M-20 338C100 300 170 264 280 280C390 296 450 220 580 196"/>
+            <path class="m-water-line" d="M-20 338C100 300 170 264 280 280C390 296 450 220 580 196"/>
+            <path class="m-road" d="M20 140C140 130 230 160 340 140S470 120 540 132"/>
+            <path class="m-road" d="M20 236C120 228 220 250 320 230S460 210 540 220"/>
+            <path class="m-road-thin" d="M96 20V400M300 20V400M470 20V400"/>
+            <g>
+              <rect class="m-block" x="118" y="150" width="64" height="34"/>
+              <rect class="m-block" x="330" y="156" width="52" height="30"/>
+              <rect class="m-block" x="118" y="252" width="70" height="28"/>
+            </g>
+            <line class="m-fold-shadow" x1="371" y1="8" x2="371" y2="412"/>
+            <line class="m-fold" x1="370" y1="8" x2="370" y2="412"/>
+            <path class="m-route" d="M60 366C120 344 150 320 190 300S270 282 320 252S410 220 466 176"/>
+            <g>
+              <circle class="m-stop" cx="60" cy="366" r="9"/><text class="m-num" x="57" y="386">1</text>
+              <circle class="m-stop" cx="190" cy="300" r="9"/><text class="m-num" x="187" y="320">2</text>
+              <circle class="m-stop" cx="320" cy="252" r="9"/><text class="m-num" x="317" y="272">3</text>
+              <circle class="m-stop" cx="466" cy="176" r="9"/><text class="m-num" x="463" y="196">4</text>
+            </g>
+            <text class="m-label m-label-ink" x="196" y="290">Boat House</text>
+            <text class="m-label m-label-ink" x="336" y="242">The Cut</text>
+            <text class="m-label" x="30" y="92">WEIR MEADOW</text>
+            <g>
+              <text class="m-meta" x="30" y="30">A</text><text class="m-meta" x="150" y="30">B</text><text class="m-meta" x="270" y="30">C</text>
+              <text class="m-meta" x="30" y="404">1</text><text class="m-meta" x="150" y="404">2</text><text class="m-meta" x="270" y="404">3</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="crop-note">Detail from sheet 01, enlarged to show the print.</figcaption>
+      </figure>
+
+      <div>
+        <div class="section-head">
+          <h2 id="close-title">The map, up close.</h2>
+          <p>The blue line is the walk. Everything else is there to get you to the next turn.</p>
+        </div>
+        <ol class="read-list">
+          <li>
+            <p class="read-kicker num">01</p>
+            <h3>A route you can follow</h3>
+            <p>Stop numbers match the notes printed in the margin. Walk it in either direction.</p>
+          </li>
+          <li>
+            <p class="read-kicker num">02</p>
+            <h3>Streets at the right weight</h3>
+            <p>Lanes, towpaths and steps are drawn fine; the main roads are drawn heavier.</p>
+          </li>
+          <li>
+            <p class="read-kicker num">03</p>
+            <h3>Grid and scale</h3>
+            <p>References along the edge and a scale bar help you work out the walk before you set off.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section process-band" aria-labelledby="process-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="process-title">Printed in small runs.</h2>
+        <p>Each sheet goes through the same four steps in the workshop.</p>
+      </div>
+      <ol class="process">
+        <li>
+          <span class="step-no num">01</span>
+          <h3>Walk it</h3>
+          <p>Routes are walked and checked on paper before a line is drawn.</p>
+        </li>
+        <li>
+          <span class="step-no num">02</span>
+          <h3>Draw it</h3>
+          <p>Streets, landmarks and contours are inked by hand, one sheet at a time.</p>
+        </li>
+        <li>
+          <span class="step-no num">03</span>
+          <h3>Print it</h3>
+          <p>Two colours are screen-printed onto 300gsm uncoated stock in short batches.</p>
+        </li>
+        <li>
+          <span class="step-no num">04</span>
+          <h3>Fold it</h3>
+          <p>Each map is folded, nested in a board-backed envelope and posted.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="order" aria-labelledby="order-title">
+    <div class="wrap terms-grid">
+      <div>
+        <div class="section-head">
+          <h2 id="order-title">Ordering is simple.</h2>
+          <p>Send an email with the map you want. I will reply with payment details and a dispatch date.</p>
+        </div>
+        <a class="btn" href="mailto:hello@foldandfield.co.uk?subject=Map%20order">Email your order</a>
+      </div>
+      <div>
+        <dl class="terms">
+          <div><dt>Map prices</dt><dd class="num">£16 Canal Quarter; £14 Harbour Lanes</dd></div>
+          <div><dt>UK postage</dt><dd class="num">£2.50 per order, board-backed envelope</dd></div>
+          <div><dt>Dispatch</dt><dd>Within three working days</dd></div>
+          <div><dt>Payment</dt><dd>Bank transfer or card, details in the reply</dd></div>
+        </dl>
+        <div class="faq">
+          <details>
+            <summary>Will it fit in a pocket?</summary>
+            <p>Yes. The Canal Quarter folds to A5 and Harbour Lanes folds to A6. Both open flat again.</p>
+          </details>
+          <details>
+            <summary>Do you ship outside the UK?</summary>
+            <p>Yes. International postage is £6, and I will confirm the total before you pay.</p>
+          </details>
+          <details>
+            <summary>Can I buy both maps?</summary>
+            <p>Yes. Order both in one email and pay UK postage once.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap">
+      <h2 id="closing-title">Pick a map and go.</h2>
+      <p>Both maps are in stock and posted in board-backed envelopes.</p>
+      <a class="btn" href="mailto:hello@foldandfield.co.uk?subject=Map%20order">Email your order</a>
+      <p class="fine">Or write to <a class="email" href="mailto:hello@foldandfield.co.uk">hello@foldandfield.co.uk</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <a class="wordmark" href="#top">Fold &amp; Field</a>
+    <span>Hand-printed walking maps</span>
+    <span class="num">© 2026 Fold &amp; Field</span>
+  </div>
+</footer>
+</body>
+</html>

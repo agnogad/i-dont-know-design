@@ -1,6 +1,6 @@
 # Starter Worlds & Anti-Convergence
 
-A **starter world** is a material starting point (palette, typography voice, surface mood, radius) that prevents AI builds from converging on the same look twice. It never dictates your page's content or locks you out of product-specific layout decisions.
+A **starter world** is a material starting point (palette, typography voice, surface mood, radius) that prevents AI builds from converging on the same look twice. It never dictates your page's content **or its layout**—that is the shape dealer's job ([shapes.md](shapes.md)). Deal a world and a shape separately so neither axis collapses into the other.
 
 ---
 
@@ -47,12 +47,15 @@ Full OKLCH token values live in [worlds.json](worlds.json) (returned automatical
 
 ## 3. Custom World Derivation (When User Asks for "Custom")
 
-If the user asks for a bespoke direction (or has strong brand assets that don't match any starter world):
-1. **Start from the physical world of the subject:** What objects, paper, lighting, signage, or tools exist in the user's real domain?
-2. **Name and discard the two ruts:** Write down the obvious cliché for this category *and* its obvious AI-minimalist opposite—refuse both.
-3. **Define 4 concrete choices:**
+If the user asks for a bespoke direction (or has strong brand assets that don't match any starter world), derive it from evidence rather than from taste:
+
+1. **Name the world:** its mechanism (what it does), its audience, and its cultural home. *"A print shop for city walkers who like paper more than apps."*
+2. **List 7 concrete artifacts** from that real world—objects, rituals, signage, materials, graphic traditions—spanning **at least 3 material families**, ordered by resonance. Take **at most one** from the obvious cliché; the rest must be less expected.
+3. **Three-direction gate:** build 3 full directions from different schools (e.g. editorial / industrial / playful), not three shades of the same minimal look. Each card names the mechanism borrowed, what was *not* borrowed, the hero asset, the skeleton, one bold move, and the sentence it is derived from. Show them and stop for a choice. Compare grayscale wireframes, not adjectives: of {skeleton, type, color, hero visual}, any two directions may share at most one.
+4. **Borrow one layer, not the outfit.** From any reference, separate *problem / mechanism / expression*, borrow only one mechanism, and state it as a sentence with no visual details. Verify with a side-by-side "is this recognizably a new version?" test.
+5. **Define 4 concrete choices:**
    - **Ground & ink** (OKLCH, tinted `0.005–0.015` chroma toward the world; no raw `#000`/`#fff` except pure Swiss/minimal paper)
-   - **One accent + paired text color** (`--color-accent` + `--color-accent-ink` at ≥ 4.5:1 contrast)
+   - **One accent + paired text color** (`--color-accent` + `--color-accent-ink` at ≥ 4.5:1 contrast), sourced from the product's own assets, never from a metaphor's material (brass, wood, darkroom are clones)
    - **Type voice** (1–2 families max; avoid default Inter-as-display, Playfair, Fraunces, Space Grotesk unless genuinely earned)
    - **One signature detail** that carries through the whole page, not just the hero.
-4. Still obey **The Floor** and verify with `check.mjs`.
+6. Still obey **The Floor**, run the pre-emit critique, and verify with `check.mjs`. Do not differentiate directions by light vs. dark alone.
