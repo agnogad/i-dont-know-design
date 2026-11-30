@@ -1,48 +1,49 @@
-# idnd 1.0 → 1.1: aynı prompt, adil A/B
+# idnd 1.0 → 1.1: same prompt, fair A/B
 
-**Açılacak dosya:** [`comparison.html`](comparison.html) — masaüstü fold, telefon ve tam sayfa görseller yan yana.
+**Open this file:** [`comparison.html`](comparison.html) — desktop fold, phone, and full page side by side.
 
-## Nasıl yapıldı
+## How it was run
 
 | | `before.html` | `after.html` |
 |---|---|---|
 | Skill | `skills/idnd` @ `main` (v1.0.0, snapshot) | `skills/idnd` @ `improve/idnd-design` (v1.1.0) |
-| Oturum | Yeni, boş bağlam (subagent) | Yeni, boş bağlam (subagent) |
+| Session | Fresh, empty context (subagent) | Fresh, empty context (subagent) |
 | Model / harness | OpenCode · `hy4-flash-free` | OpenCode · `hy4-flash-free` |
-| Prompt | Aşağıdaki ortak metin + çıktı yolu/skill yolu | Aşağıdaki ortak metin + çıktı yolu/skill yolu |
-| Karar | "go ahead — decide and explain" | "go ahead — decide and explain" |
+| Prompt | Shared text below + output path / skill path | Shared text below + output path / skill path |
+| Decision | "go ahead — decide and explain" | "go ahead — decide and explain" |
 | Linter | **0 Floor · 0 Reflex** | **0 Floor · 0 Reflex** |
 
-Ortak prompt (tek fark: skill dizini ve çıktı dosya adı):
+Shared prompt (the only differences were the skill directory and the output filename):
 
 > Build a single-file, self-contained HTML landing page for **"Fold & Field"**, a small independent workshop that hand-prints detailed walking maps and city guides for curious locals who prefer paper to apps. The page should make a first-time visitor understand what it is in seconds and want to buy a map. Make it look as good as you can. Inline all CSS. No external assets, no frameworks, no dependencies, no JavaScript required.
 >
 > Use ONLY the design skill at `<skill-dir>` … do not invent customer counts, testimonials, or logos. Real material available: the product name, two fictional-but-plausible map titles you may choose, paper/printing details, and prices you set. Run the skill's linter, fix findings, report the result.
 
-Ekran görüntüleri aynı tarayıcıda, aynı viewport'larda alındı: `1280×800`, `375×812`, tam sayfa `1280`.
+Screenshots were captured in the same browser at the same viewports: `1280×800`, `375×812`, and full page at `1280`.
 
-## Fark ne?
+## What changed
 
-Dürüst sonuç: **"kötü vs. iyi" değil, "templatevari vs. ürüne daha özgü"**. İki sayfa da temiz, erişilebilir ve 0 Finding. Fark slop ayıklamada değil, **kompozisyon ve ürün özgüllüğünde**.
+Honest result: this is **not "bad vs. good" — it is "template-like vs. more product-specific"**. Both pages are clean, accessible, and at 0 findings. The difference is in **composition and specificity**, not slop removal.
 
-1. **Bölüm ritmi.** Eski sürüm: hero → iki eşit kart → üç eşit adım → liste + panel → koyu CTA. Yeni sürüm: bir *specimen* hero (sayfa no, harita adı, fiyat, lejant, ölçek çubuğu) → **katalog satırları** (kart değil) → asimetrik "yakınlaştırma" bölümü → dört adım → sipariş tablosu + SSS → CTA. Yeni sırada bitişik iki bölüm aynı kolon yapısını tekrar etmiyor; bu 1.1'in "vary composition, not vocabulary" kuralının doğrudan sonucu.
-2. **İlk ekranın işi.** Eskide fiyat ikinci bölümde; yenide **£16, folded and posted** birinci ekranda, butonun hemen altında. Eski "Independent map workshop" gibi genel bir eyebrow kullanıyor; yeni bunun yerine **"Sheet 01 / The Canal Quarter"** gerçek ürün metadatası koyuyor.
-3. **Sessiz chrome.** Eskide navda 3 link + dolu "Shop maps" butonu, hero'da iki dolu/çerçeveli buton var. Yenide nav tek bir açıklama + altı çizili metin linki, hero'da bir dolu CTA + sessiz link var. Tek parlak an mavi rota.
-4. **Başlıkların dili.** Yeni bölüm başlıkları ürünün kendi nouns'ını taşıyor: *"Two maps, ready to post"*, *"The map, up close"*, *"Printed in small runs"*, *"Ordering is simple"*. Eski daha genel: *"Two walks in print"*, *"Drawn on foot, pulled by hand"*, *"Made to be used, not pinned up"*.
-5. **Mobil.** İkisi de temiz; yenide fiyat ve ürün kimliği katlanmadan önce görünüyor, eskide ikinci buton tam genişlik yer kaplıyor.
+1. **Section rhythm.** Old: hero → two equal cards → three equal steps → list + panel → dark CTA. New: a *specimen* hero (sheet number, map name, price, legend, scale bar) → **catalogue rows** rather than cards → an asymmetric close-up section → four steps → ordering table + FAQ → CTA. No two adjacent sections in the new page share the same column structure; this is the direct result of the "vary composition, not vocabulary" rule in 1.1.
+2. **Job of the first screen.** In the old page the price appears in the second section; in the new page **£16, folded and posted** sits directly under the button in the first screen. The old page uses a generic eyebrow ("Independent map workshop"); the new one uses real product metadata ("Sheet 01 / The Canal Quarter") instead.
+3. **Quiet chrome.** The old nav has three links plus a filled "Shop maps" button, and the hero has two filled/outlined buttons. The new nav has one description plus an underlined text link, and the hero has one filled CTA plus a quiet link. The blue route is the single bright moment.
+4. **Language of the headings.** The new section headings carry the product's own nouns: *"Two maps, ready to post"*, *"The map, up close"*, *"Printed in small runs"*, *"Ordering is simple"*. The old ones are more generic: *"Two walks in print"*, *"Drawn on foot, pulled by hand"*, *"Made to be used, not pinned up"*.
+5. **Mobile.** Both are clean. In the new page the price and product identity stay above the fold; in the old page the second full-width button takes that space.
 
-## Neden fark oluştu?
+## Why the difference appeared
 
-1.1'de eklenen ve bu çıktıyı etkileyen mekanizmalar:
-- `shape.mjs` + 16'lık kompozisyon destesi → "specimen sheet" seçildi; hero postures ve bölüm sırası rastgele "hero + 3 kart"a düşmedi.
-- Direction bloğuna **signature** ve **mirror/swap test** eklendi → haritanın kendisi imza oldu.
-- Kod yazılmadan önce **P/H/E/S/R/V ön-critique** → plan revize edildi.
-- "Adjacent sections must differ" ve "2–3 vertical anchor lines" kuralları → katalog satırları ve asimetrik yakınlık bölümü.
-- "Never state a number you did not measure" + render doğrulaması → yenisi 320/375/640/1280/1920 + dark + reduced-motion render etti; eskisi dark modu sadece token olarak bıraktı.
+Mechanisms added in 1.1 that affected this output:
 
-## Dürüst notlar
+- `shape.mjs` plus the 16-shape composition deck → "specimen sheet" was dealt, so hero posture and section order did not fall back to "hero + three cards".
+- The Direction block gained a **signature** field and the **mirror / swap test** → the map itself became the signature.
+- A **P/H/E/S/R/V pre-emit critique** before any code → the plan was revised first.
+- The "adjacent sections must differ" and "2–3 vertical anchor lines" rules → catalogue rows and an asymmetric close-up section.
+- "Never state a number you did not measure" plus render verification → the new page was rendered at 320/375/640/1280/1920 plus dark and reduced motion; the old page designed dark mode as tokens only.
 
-- İki subagent de aynı modeldir; tek bir örnek istatistiksel kanıt değil, nitel bir gösterimdir.
-- Yeni ajan, `world.mjs log --shape` seçeneğinin 1.1'de henüz bağlanmadığını fark etti ve log'u elle yazdı. Bu A/B'den sonra düzeltildi; artık dokümante edilen komut çalışıyor.
-- Yeni sayfadaki "...example" / placeholder e-posta ve uydurulmuş harita adları **ürün gerçeği değil**; her iki sürüm de bunu Material Ask olarak açıkça bildiriyor.
-- Performans profillenmedi; gerçek cihazda dokunma/ekran okuyucu testi yapılmadı.
+## Honest notes
+
+- Both subagents used the same model. One example is a qualitative demonstration, not statistical evidence.
+- The new agent noticed that `world.mjs log --shape` was not wired up in 1.1 yet and wrote the log entry by hand. This was fixed after the A/B; the documented command now works.
+- The placeholder email and invented map titles on the new page are **not product facts**; both versions disclose this in their Material Ask.
+- Performance was not profiled; real-device touch and screen-reader passes were not run.
