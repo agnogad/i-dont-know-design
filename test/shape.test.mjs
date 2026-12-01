@@ -18,8 +18,8 @@ test("shapes.json contains 16 distinct shapes with complete composition fields",
   for (const shape of shapes) {
     assert.ok(!slugs.has(shape.slug), `Duplicate slug: ${shape.slug}`);
     slugs.add(shape.slug);
-    assert.ok(shape.posture && shape.nav && shape.firstSection);
-    assert.ok(shape.signature && shape.avoid);
+    assert.ok(shape.posture && shape.heroLayout && shape.nav && shape.firstSection);
+    assert.ok(shape.signature && shape.avoid && shape.forbid);
     assert.ok(Array.isArray(shape.modes) && shape.modes.length > 0);
     assert.ok(Array.isArray(shape.sections) && shape.sections.length >= 4);
   }

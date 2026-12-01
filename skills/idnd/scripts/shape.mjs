@@ -42,6 +42,7 @@ export function dealShapes({ mode = null, prompt = "", logPath = null, count = 3
 
   const picked = [];
   const usedPostures = new Set();
+  const usedLayouts = new Set();
   const usedNavs = new Set();
   const pickPass = (predicate) => {
     for (const candidate of ranked) {
@@ -50,12 +51,15 @@ export function dealShapes({ mode = null, prompt = "", logPath = null, count = 3
       if (predicate(candidate)) {
         picked.push(candidate.shape);
         usedPostures.add(candidate.shape.posture);
+        if (candidate.shape.heroLayout) usedLayouts.add(candidate.shape.heroLayout);
         usedNavs.add(candidate.shape.nav);
       }
     }
   };
-  // Diversity first: distinct hero posture, then distinct nav, then mode fit.
+  // Diversity first: distinct hero posture + layout geometry, then distinct nav, then mode fit.
+  pickPass((c) => !usedPostures.has(c.shape.posture) && !usedLayouts.has(c.shape.heroLayout));
   pickPass((c) => !usedPostures.has(c.shape.posture));
+  pickPass((c) => !usedLayouts.has(c.shape.heroLayout));
   pickPass((c) => !usedNavs.has(c.shape.nav));
   pickPass(() => true);
 
@@ -69,11 +73,12 @@ export function dealShapes({ mode = null, prompt = "", logPath = null, count = 3
 function printShape(shape) {
   return [
     `${shape.slug} — ${shape.name} [${shape.modes.join(", ")}]`,
-    `  Hero: ${shape.posture} · Nav: ${shape.nav}`,
+    `  Hero: ${shape.posture} · Layout: ${shape.heroLayout || "default"} · Nav: ${shape.nav}`,
     `  First screen: ${shape.firstSection}`,
     `  Signature: ${shape.signature}`,
     `  Sections: ${shape.sections.join(" · ")}`,
-    `  Avoid: ${shape.avoid}`
+    `  Avoid: ${shape.avoid}`,
+    ...(shape.forbid ? [`  Forbid: ${shape.forbid}`] : [])
   ].join("\n");
 }
 

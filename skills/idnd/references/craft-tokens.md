@@ -32,12 +32,13 @@ Use consistent steps: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128` (px).
 ## 3. Typography
 
 - **Max 2 font families** (display + body, or 1 strong family for both), plus optional monospace strictly for code, measurements, or tabular figures.
+- **Load every declared webfont:** Never write a non-system font name (`Archivo`, `Geist`, `Sora`, `Barlow Condensed`, `Bricolage Grotesque`, `Source Serif 4`, `Figtree`, etc.) in CSS without loading it via `<link>`, `@import`, `@font-face`, or a font package. Silent fallback to Linux/system default fonts makes crafted type look broken.
 - **2–3 weights total:** Pair clear contrasts (e.g., `400` + `500/600` for product UI; `400` + `700` for bold display). Hierarchy comes from **size + color + spacing** first.
 - **Sizes & readability:**
   - Body: `16px` minimum (`14–15px` acceptable inside dense desktop app UI, never below `12px` for meta, inputs ≥ `16px` on mobile to prevent iOS auto-zoom).
   - Body line-height: `1.5–1.65` (docs: `1.6–1.75`); measure: `45–75ch`.
-  - Display headings: `line-height 1.02–1.15`, slight negative tracking (`-0.02em` to `-0.03em`) only at large sizes (`≥ 40px`). Never negative tracking on small text.
-  - Labels, table heads, nav links, tags: **sentence case**, body face, a step smaller, untracked (no `UPPERCASE` with wide `tracking-widest` eyebrows).
+  - Display headings: `line-height 1.02–1.15`, slight negative tracking (`-0.02em` to `-0.03em`) only at large sizes (`≥ 40px`). Never negative tracking on small text. Keep wide display faces from wrapping onto 4+ awkward one-word lines.
+  - Labels, table heads, nav links, tags: **sentence case**, body face, a step smaller, untracked (no `UPPERCASE` with wide `tracking-widest` eyebrows and no `A · B · C` middle-dot eyebrow chains).
 - **Essential CSS type rules:** `font-display: swap`, `font-synthesis: none`, `font-variant-numeric: tabular-nums` on numbers, `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
 - **Opening a section without an eyebrow:** Use generous air above, a self-announcing heading (subject in first 2 words), a subtle hairline, a paper-color band shift, a real `<ol>` counter, or a caption below the visual.
 

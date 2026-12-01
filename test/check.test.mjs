@@ -21,7 +21,7 @@ test("rule catalog has unique IDs and valid tiers", () => {
     assert.ok(rule.message.length > 10, `Missing message on ${rule.id}`);
     assert.ok(rule.fix.length > 10, `Missing fix on ${rule.id}`);
   }
-  assert.equal(RULES.length, 33);
+  assert.equal(RULES.length, 36);
 });
 
 test("catches web floor and reflex tells in SlopLanding.html", () => {
@@ -243,4 +243,53 @@ test("CLI exits 2 on findings, 0 on clean, 1 on missing path, and respects --fai
     encoding: "utf8"
   });
   assert.equal(reflexRun.status, 2);
+});
+
+test("catches unloaded-font, debug-chrome-leak, middle-dot-meta, CSS status-dot, and panel/custom nested cards", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "idnd-v12-rules-"));
+
+  const unloadedHtml = path.join(tmpDir, "Unloaded.html");
+  fs.writeFileSync(
+    unloadedHtml,
+    [
+      "<!doctype html><html><head>",
+      "<style>body { font-family: \"Bricolage Grotesque\", sans-serif; }</style>",
+      "</head><body><h1>Hearth</h1></body></html>"
+    ].join("\n"),
+    "utf8"
+  );
+  assert.equal(scanFile(unloadedHtml, { platform: "web" }).some((h) => h.rule === "unloaded-font"), true);
+
+  const loadedHtml = path.join(tmpDir, "Loaded.html");
+  fs.writeFileSync(
+    loadedHtml,
+    [
+      "<!doctype html><html><head>",
+      "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque&display=swap\">",
+      "<style>body { font-family: \"Bricolage Grotesque\", sans-serif; }</style>",
+      "</head><body><h1>Hearth</h1></body></html>"
+    ].join("\n"),
+    "utf8"
+  );
+  assert.equal(scanFile(loadedHtml, { platform: "web" }).some((h) => h.rule === "unloaded-font"), false);
+
+  const leakHtml = path.join(tmpDir, "Leak.html");
+  fs.writeFileSync(
+    leakHtml,
+    [
+      "<!doctype html><html><body>",
+      "  <span>Preview state:</span>",
+      "  <span>Sample timetable</span>",
+      "  <p>Autumn Reduction · Batch 14 · Kyoto Stoneware</p>",
+      "  <div class=\"panel\"><div class=\"glaze-card\">One</div></div>",
+      "  <style>.live::before { content: \"\"; width: 6px; height: 6px; background: var(--accent); }</style>",
+      "</body></html>"
+    ].join("\n"),
+    "utf8"
+  );
+  const leakHits = new Set(scanFile(leakHtml, { platform: "web" }).map((h) => h.rule));
+  assert.ok(leakHits.has("debug-chrome-leak"));
+  assert.ok(leakHits.has("middle-dot-meta"));
+  assert.ok(leakHits.has("nested-cards"));
+  assert.ok(leakHits.has("status-dot"));
 });

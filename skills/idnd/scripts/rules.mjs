@@ -20,7 +20,7 @@ function extractClassStrings(line) {
 function detectNestedCards(lines) {
   const hits = [];
   const stack = []; // { tag: string, isCard: boolean }
-  const tokenRe = /<(\/)?(div|section|article|aside|main|Card|ElevatedCard|OutlinedCard)\b([^>]*)>/g;
+  const tokenRe = /<(\/)?(div|section|article|aside|main|Card|ElevatedCard|OutlinedCard|Panel)\b([^>]*)>/g;
 
   lines.forEach((line, idx) => {
     let m;
@@ -40,10 +40,12 @@ function detectNestedCards(lines) {
         continue;
       }
 
-      const isCardTag = tag === "Card" || tag === "ElevatedCard" || tag === "OutlinedCard";
+      const isCardTag = tag === "Card" || tag === "ElevatedCard" || tag === "OutlinedCard" || tag === "Panel";
       const classAttr = attrs.match(/\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)')/);
       const classTokens = classAttr ? (classAttr[1] ?? classAttr[2] ?? "").trim().split(/\s+/) : [];
-      const hasCardClass = classTokens.includes("card");
+      const hasCardClass = classTokens.some(
+        (tok) => tok === "card" || tok === "panel" || tok === "tile" || /^[a-z0-9-]+-(?:card|panel)$/.test(tok)
+      );
       const isCard = isCardTag || hasCardClass;
 
       if (isCard && stack.some((entry) => entry.isCard)) {
@@ -56,6 +58,33 @@ function detectNestedCards(lines) {
   });
   return hits;
 }
+
+const KNOWN_WEBFONTS = [
+  "Geist",
+  "Geist Mono",
+  "Bricolage Grotesque",
+  "Instrument Sans",
+  "Archivo",
+  "Sora",
+  "DM Sans",
+  "Plus Jakarta Sans",
+  "Source Serif 4",
+  "Figtree",
+  "Syne",
+  "Barlow Condensed",
+  "IBM Plex Sans",
+  "IBM Plex Mono",
+  "JetBrains Mono",
+  "Space Grotesk",
+  "Playfair Display",
+  "Fraunces",
+  "Poppins"
+];
+
+const WEBFONT_DECL_RE = new RegExp(
+  `(?:font-family|--font-[a-z0-9-]+)\\s*:[^;\\n]*["']?\\b(?:${KNOWN_WEBFONTS.join("|")})\\b`,
+  "i"
+);
 
 export const RULES = [
   // --- FLOOR: Accessibility & Input ---
@@ -419,6 +448,50 @@ export const RULES = [
       return hits;
     }
   },
+  {
+    id: "unloaded-font",
+    tier: "floor",
+    category: "looks-generated",
+    stacks: ["web"],
+    platforms: ["web", "universal", "all"],
+    message: "CSS declares a named webfont without loading it via <link>, @import, or @font-face.",
+    fix: "Include the Google Fonts <link> or @font-face in the document, or use an explicit system font stack.",
+    detect: ({ content, lines, ext }) => {
+      if (ext !== ".html" && ext !== ".htm") return [];
+      const hasLoader =
+        /<link[^>]+(?:fonts\.googleapis\.com|fonts\.bunny\.net|use\.typekit\.net|fonts\.gstatic)/i.test(content) ||
+        /@import\s+(?:url\(|["'])/i.test(content) ||
+        /@font-face\b/i.test(content) ||
+        /\.woff2?\b/i.test(content);
+      if (hasLoader) return [];
+      const hits = [];
+      lines.forEach((line, idx) => {
+        if (WEBFONT_DECL_RE.test(line)) {
+          hits.push({ line: idx + 1, snippet: line.trim() });
+        }
+      });
+      return hits;
+    }
+  },
+  {
+    id: "debug-chrome-leak",
+    tier: "floor",
+    category: "truthfulness",
+    stacks: ["web", "swift", "kotlin", "dart"],
+    platforms: ["all"],
+    message: "Compliance or debug UI label ('Preview state', 'Sample view', 'Sample timetable') leaked into product chrome.",
+    fix: "Wire states to real search/filter/refresh actions and move illustrative-data notes to the footer or closing summary.",
+    detect: ({ lines }) => {
+      const hits = [];
+      const re = /(?:>|["'`])\s*(?:Preview state:?|Sample view|Sample timetable|Demo mode|Test state)\s*(?:<|["'`])|aria-label\s*=\s*["']Preview state["']/i;
+      lines.forEach((line, idx) => {
+        if (/^\s*(?:\/\/|\/\*|\*|#|<!--)/.test(line)) return;
+        if (/<(?:title|meta)\b/i.test(line)) return;
+        if (re.test(line)) hits.push({ line: idx + 1, snippet: line.trim() });
+      });
+      return hits;
+    }
+  },
 
   // --- REFLEX: Waivable Model Defaults ---
   {
@@ -495,7 +568,7 @@ export const RULES = [
     id: "status-dot",
     tier: "reflex",
     category: "looks-generated",
-    stacks: ["web"],
+    stacks: ["web", "css"],
     platforms: ["all"],
     message: "Small colored decorative dot beside a label (new AI default tell).",
     fix: "Keep only if it represents a real live status paired with text/shape; otherwise remove it.",
@@ -505,11 +578,55 @@ export const RULES = [
       const roundRe = /\brounded-full\b/;
       const colorRe = /\bbg-(?:emerald|green|blue|purple|violet|indigo|amber|red|rose|cyan|pink)-\d{3}\b/;
       lines.forEach((line, idx) => {
-        if (!/<span\b/i.test(line)) return;
-        const classes = extractClassStrings(line);
-        if (classes.some((c) => sizeRe.test(c) && roundRe.test(c) && colorRe.test(c))) {
-          hits.push({ line: idx + 1, snippet: line.trim() });
+        if (/<span\b/i.test(line)) {
+          const classes = extractClassStrings(line);
+          if (classes.some((c) => sizeRe.test(c) && roundRe.test(c) && colorRe.test(c))) {
+            hits.push({ line: idx + 1, snippet: line.trim() });
+            return;
+          }
         }
+        if (/content\s*:\s*["']{2}/.test(line)) {
+          let start = idx;
+          while (start > 0 && !lines[start].includes("{") && !lines[start - 1].includes("}")) start -= 1;
+          let end = idx;
+          while (end < lines.length - 1 && !lines[end].includes("}")) end += 1;
+          const blockText = lines.slice(start, end + 1).join("\n");
+          if (
+            /width\s*:\s*(?:[4-9]|10)px/i.test(blockText) &&
+            /height\s*:\s*(?:[4-9]|10)px/i.test(blockText) &&
+            /background(?:-color)?\s*:/i.test(blockText)
+          ) {
+            hits.push({ line: idx + 1, snippet: line.trim() });
+          }
+        }
+      });
+      return hits;
+    }
+  },
+  {
+    id: "middle-dot-meta",
+    tier: "reflex",
+    category: "looks-generated",
+    stacks: ["web"],
+    platforms: ["all"],
+    message: "Middle-dot metadata chain (A · B · C) used as eyebrow or filler strip.",
+    fix: "Let the heading state the subject directly, or use a structured list/definition table for real metadata.",
+    detect: ({ lines, ext }) => {
+      if (!MARKUP_EXTS.has(ext)) return [];
+      const hits = [];
+      const re = />[^<>·\n]{2,40}\s*(?:·|&middot;)\s*[^<>·\n]{2,40}\s*(?:·|&middot;)\s*[^<>·\n]{2,40}</;
+      let inStyleOrScript = false;
+      lines.forEach((line, idx) => {
+        if (/<(?:style|script)\b/i.test(line) && !/<\/(?:style|script)>/i.test(line)) {
+          inStyleOrScript = true;
+        }
+        if (inStyleOrScript) {
+          if (/<\/(?:style|script)>/i.test(line)) inStyleOrScript = false;
+          return;
+        }
+        if (/^\s*(?:\/\/|\/\*|\*|#|<!--)/.test(line)) return;
+        if (/<(?:title|meta|code|pre)\b/i.test(line)) return;
+        if (re.test(line)) hits.push({ line: idx + 1, snippet: line.trim() });
       });
       return hits;
     }

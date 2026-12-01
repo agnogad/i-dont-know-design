@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "shapes": [
     {
       "slug": "product-stage",
@@ -7,38 +7,44 @@
       "modes": ["marketing", "component"],
       "jobs": ["try", "sign up", "buy"],
       "posture": "stage",
+      "heroLayout": "split-live-stage",
       "nav": "edge-wordmark-action",
-      "firstSection": "A live, plausible view of the real product doing its one job, in the first screen",
+      "firstSection": "A live, interactive product view (working table, terminal, player, or inspector) doing its real job on the first screen — only use for software/interactive tools, never fake a box for physical businesses",
       "sections": ["Live preview", "The same job in three real states", "How it works", "Price", "Objections (FAQ)", "Repeat action"],
       "signature": "The product itself working above the fold, built in code rather than described",
-      "avoid": "Three equal feature cards under the hero",
-      "notes": "The proof is the interface. Keep the stage quiet so the product carries the color and the detail."
+      "avoid": "Three equal feature cards under the hero, or 'Sample view' debug badges inside the preview",
+      "forbid": "Using a static placeholder card when no interactive software product exists",
+      "notes": "The proof is the working interface. Keep the stage quiet so the product carries the color and detail; put any illustrative-data note in the footer, not inside the preview header."
     },
     {
       "slug": "editorial-spread",
       "name": "Editorial spread",
       "modes": ["marketing", "docs", "showcase"],
-      "jobs": ["subscribe", "read", "attend"],
+      "jobs": ["subscribe", "read", "attend", "hire"],
       "posture": "editorial",
+      "heroLayout": "asymmetric-type-spread",
       "nav": "masthead-meta",
-      "firstSection": "An oversized headline on columns 1-6 facing one honest picture or pull quote on 7-12",
+      "firstSection": "Full-width headline band (or 4-col index rail on the left + 8-col oversized headline and lede on the right) followed by real menu, catalog, or opening prose — no enclosed hero box",
       "sections": ["Lead piece", "Index of what is inside", "Field notes / sample", "About the maker", "Offer", "Repeat action"],
-      "signature": "One line of real copy set large enough to be remembered",
-      "avoid": "A centered hero with a subtitle paragraph underneath",
-      "notes": "Let type carry the page. More air above headings than below; no eyebrow needed."
+      "signature": "One line of real copy set large enough to be remembered, paired with immediate real content",
+      "avoid": "A centered hero with a subtitle paragraph underneath, or a 50/50 split with a decorative box on the right",
+      "forbid": "50/50 text-left / bordered-box-right split hero",
+      "notes": "Let type and real lists/menus carry the first screen. More air above headings than below; no eyebrow needed."
     },
     {
       "slug": "specimen-sheet",
       "name": "Specimen sheet",
       "modes": ["marketing", "showcase"],
-      "jobs": ["buy", "hire", "try"],
+      "jobs": ["buy", "hire", "try", "view"],
       "posture": "specimen",
+      "heroLayout": "rail-plus-dominant-specimen",
       "nav": "minimal-mark",
-      "firstSection": "The product's own artifact typeset like a specimen: one sample at full size, with the name and price in the margin",
+      "firstSection": "A narrow 3–4 column caption/spec rail beside an 8–9 column full-scale artifact (real photography, architectural index/plan, menu board, or typographic specimen) — never small CSS colored rectangles",
       "sections": ["Full-size sample", "Variants / editions", "Close detail", "How it is made", "Ordering terms", "Repeat action"],
       "signature": "A real artifact shown at true scale with honest margins and captions",
-      "avoid": "A tinted hero wash with a floating device mockup",
-      "notes": "The artifact is the hero. Everything else is a caption around it."
+      "avoid": "A tinted hero wash with a floating device mockup, or CSS colored blocks pretending to be photos",
+      "forbid": "50/50 split or abstract CSS rectangles standing in for photography",
+      "notes": "If no real photograph or rich artifact exists, typeset the product's actual spec table, menu, or project index at full specimen scale instead of drawing empty CSS shapes."
     },
     {
       "slug": "field-guide",
@@ -46,25 +52,29 @@
       "modes": ["marketing", "showcase"],
       "jobs": ["visit", "buy", "attend"],
       "posture": "field",
+      "heroLayout": "full-bleed-place-caption",
       "nav": "edge-wordmark-action",
-      "firstSection": "A place-led first screen: one strong picture or map with the practical detail (where, when, price) set on top of it",
+      "firstSection": "A place-led first screen: one full-width supplied picture or map with practical details (where, when, price) anchored in a clean bottom band — requires a real image; switch to editorial-spread or bulletin if none exists",
       "sections": ["The place", "Index / routes", "One entry in full", "Practical details", "Getting it", "Repeat action"],
       "signature": "A real map, route, or location detail that belongs to this product alone",
-      "avoid": "A generic lifestyle photo with a centered CTA over it",
+      "avoid": "A generic lifestyle photo with a centered CTA over it, or a 2-column card with a placeholder graphic",
+      "forbid": "Inventing a CSS block or SVG illustration when no photo/map is supplied",
       "notes": "Pictures lead, captions are short and factual, and no picture takes more than a third of the page below the hero."
     },
     {
       "slug": "bulletin",
       "name": "Dated bulletin",
       "modes": ["marketing", "docs"],
-      "jobs": ["subscribe", "attend", "read"],
+      "jobs": ["subscribe", "attend", "read", "visit"],
       "posture": "banner",
+      "heroLayout": "stacked-masthead-ledger",
       "nav": "masthead-meta",
-      "firstSection": "A dated, numbered first issue: the date and one concrete promise up front, with a sample in the same screen",
+      "firstSection": "Full-width dated masthead and crisp headline across the top, immediately followed by a horizontal multi-column schedule, menu, or issue preview filling the fold cleanly",
       "sections": ["This issue's sample", "What arrives next", "Archive", "Who writes it", "Subscribe", "Footer note"],
-      "signature": "A visible issue number and date that make the product feel alive",
-      "avoid": "A 'Join 10,000+ readers' proof band with no sample",
-      "notes": "Show the thing being subscribed to. The sample is the proof, not the claim."
+      "signature": "A visible date, schedule, or issue number paired with real items above the fold",
+      "avoid": "A 'Join 10,000+ readers' proof band with no sample, or a right-hand hero card",
+      "forbid": "50/50 text-left / bordered-box-right split hero",
+      "notes": "Great for bakeries, events, newsletters, and launches with real hours/dates/lineups: show the actual schedule or daily bake list right under the full-width banner."
     },
     {
       "slug": "offer-counter",
@@ -72,12 +82,14 @@
       "modes": ["marketing"],
       "jobs": ["buy", "sign up"],
       "posture": "counter",
+      "heroLayout": "stacked-counter-table",
       "nav": "minimal-mark",
-      "firstSection": "The offer set huge: one price or one concrete deliverable with its inclusions listed beside it, no ornament",
+      "firstSection": "Full-width single offer or price set large at the top, followed by an open hairline-ruled inclusions list and direct action — no enclosed pricing card wall",
       "sections": ["What you get", "Who it is for", "One honest comparison", "Terms and delivery", "Objections", "Repeat action"],
-      "signature": "A single number set large because it is the offer, with nothing competing with it",
+      "signature": "A single real price or offer set large because it is the point, with nothing competing with it",
       "avoid": "A three-tier pricing card wall with a 'Most popular' badge",
-      "notes": "A number drawn as decoration is not a signature. The number must be the real price or count."
+      "forbid": "50/50 split hero or decorative number box without concrete offer inclusions",
+      "notes": "A number drawn as decoration is not a signature. The number must be the real price, capacity, or count."
     },
     {
       "slug": "manifesto-poster",
@@ -85,12 +97,14 @@
       "modes": ["marketing", "showcase"],
       "jobs": ["join", "attend", "hire"],
       "posture": "manifest",
+      "heroLayout": "full-width-poster-footer-band",
       "nav": "minimal-mark",
-      "firstSection": "One statement at poster scale on the first screen; the practical details live in a quiet band at the bottom",
+      "firstSection": "Single-column poster-scale statement spanning columns 1–10 on open paper, with the primary CTA and a quiet full-width hairline detail band (dates, venue, tracks) pinned cleanly to the bottom of the 1280x800 viewport",
       "sections": ["The statement", "Three supporting facts", "The work / the people", "Where and when", "The one action", "Footer"],
-      "signature": "A sentence that only this product could say, set at wall scale",
-      "avoid": "A headline with a tracked-caps eyebrow and a row of stat boxes",
-      "notes": "No photo needed. Scale, spacing, and one accent carry the screen."
+      "signature": "A sentence that only this product could say, set at wall scale with generous open paper",
+      "avoid": "A headline with a tracked-caps eyebrow and a row of stat boxes, or squeezing the poster into a left column beside a right card",
+      "forbid": "50/50 text-left / bordered-box-right split hero",
+      "notes": "No photo needed. Fill the 1280x800 fold cleanly so the next section never gets sliced at the bottom edge."
     },
     {
       "slug": "craft-process",
@@ -98,12 +112,14 @@
       "modes": ["marketing", "showcase"],
       "jobs": ["hire", "buy"],
       "posture": "field",
+      "heroLayout": "workbench-strip-and-notes",
       "nav": "centered-wordmark-links",
-      "firstSection": "A workbench detail: hands, tools, or material in real use, with the maker's name and the outcome stated plainly",
+      "firstSection": "Centered/editorial header above a wide horizontal material or process strip with maker's name and plain outcome — if no real process photos exist, switch to editorial-spread or bulletin",
       "sections": ["At work", "The material", "Steps in order", "Finished work", "Commission terms", "Contact"],
       "signature": "One real tool or material detail that repeats as a quiet motif",
-      "avoid": "A drawn icon of the craft replacing a real picture",
-      "notes": "Never invent a studio photo. If none exists, switch to specimen-sheet or editorial-spread."
+      "avoid": "A drawn icon of the craft replacing a real picture, or a 2-col card of CSS gradient swatches",
+      "forbid": "Fake SVG art or CSS gradient tiles standing in for craft photography",
+      "notes": "Never invent a studio photo. If none exists, switch to editorial-spread or bulletin and let real dimensions, firing specs, or menus lead."
     },
     {
       "slug": "workbench",
@@ -111,12 +127,14 @@
       "modes": ["app"],
       "jobs": ["manage", "edit", "monitor"],
       "posture": "instrument",
+      "heroLayout": "app-rail-plus-primary-view",
       "nav": "edge-wordmark-action",
-      "firstSection": "Shell plus the primary working view: a queue or canvas with the main action already in reach, no welcome screen",
+      "firstSection": "Quiet app shell plus the primary working view (queue, schedule, or canvas) with the main action already in reach — no welcome screen and no 'Preview state' debug bar",
       "sections": ["Primary queue", "Selected item detail", "Recent activity", "Settings entry"],
       "signature": "A domain-specific control or status treatment that only this tool would use",
-      "avoid": "Three KPI tiles above the actual work",
-      "notes": "Color is for state and selection only. Keep chrome neutral for long sessions."
+      "avoid": "Three KPI tiles above the actual work, or visible developer state-switcher toolbars",
+      "forbid": "Debug 'Preview state' tabs or 'Sample' badges in the app chrome",
+      "notes": "Color is for state and selection only. Keep chrome neutral for long sessions, and wire empty/error states to real filter/refresh interactions."
     },
     {
       "slug": "triage-inbox",
@@ -124,11 +142,13 @@
       "modes": ["app"],
       "jobs": ["review", "manage", "respond"],
       "posture": "instrument",
+      "heroLayout": "master-detail-split-pane",
       "nav": "section-tabs",
-      "firstSection": "A list with a preview pane: filters, counts, and one action per row; the first item is already selected",
+      "firstSection": "A scannable list with an open preview/detail pane: filters, counts, and one action per row; the first item is already selected",
       "sections": ["Filtered list", "Preview / detail", "Bulk action bar", "Empty and error states"],
       "signature": "A fast keyboard path with a visible shortcut hint",
-      "avoid": "A card stack that hides the list behind previews",
+      "avoid": "A card stack that hides the list behind previews, or contradictory active/paused banners",
+      "forbid": "Debug 'Preview state' tabs or overlapping state banners",
       "notes": "Filters and selection live in the URL so Back and sharing work."
     },
     {
@@ -137,12 +157,14 @@
       "modes": ["app"],
       "jobs": ["analyse", "manage", "reconcile"],
       "posture": "instrument",
+      "heroLayout": "sidebar-plus-dense-ledger",
       "nav": "edge-wordmark-action",
-      "firstSection": "A dense, aligned table with a small summary strip; numbers share one format and one alignment",
+      "firstSection": "A dense, aligned table with a compact summary strip and active row detail/drawer; numbers share one format and one alignment, filling the viewport cleanly without dead space",
       "sections": ["Summary strip", "Primary table", "Drill-down panel", "Export / audit trail"],
       "signature": "One consistent numeric treatment (tabular figures, deltas with a baseline)",
-      "avoid": "Four equal charts in a row with rainbow series",
-      "notes": "One primary chart at two-thirds width if a chart is needed; secondary data as a narrow table."
+      "avoid": "Four equal charts in a row with rainbow series, or 'Preview state' bars above the table",
+      "forbid": "Debug 'Preview state' tabs or pale/low-contrast table headers that make the page feel empty",
+      "notes": "Clicking a row should open a real detail/drawer or inline expansion so the workspace feels rich and alive."
     },
     {
       "slug": "settings-console",
@@ -150,11 +172,13 @@
       "modes": ["app"],
       "jobs": ["configure", "manage"],
       "posture": "instrument",
+      "heroLayout": "grouped-settings-column",
       "nav": "section-tabs",
       "firstSection": "A grouped settings list with the most-used section open and a visible save state",
       "sections": ["Groups", "Active group", "Destructive zone", "Saved state"],
       "signature": "An honest save/dirty state that never loses input on error",
       "avoid": "A stack of rounded cards for every setting",
+      "forbid": "Nested cards inside every setting group",
       "notes": "Label the ON state of toggles. Prefer undo over confirmation for reversible changes."
     },
     {
@@ -163,12 +187,14 @@
       "modes": ["docs"],
       "jobs": ["read", "learn"],
       "posture": "editorial",
+      "heroLayout": "toc-plus-prose-margin-notes",
       "nav": "masthead-meta",
-      "firstSection": "A table of contents beside one comfortable reading column; the first paragraph is already in view",
+      "firstSection": "A table of contents beside one comfortable 60–75ch reading column with margin notes or crisp code blocks; the first paragraph is already in view",
       "sections": ["Article", "Callouts", "Code / examples", "Next and previous"],
-      "signature": "A typographic detail in the article itself (margin notes, figure numbering, or a real pull quote)",
+      "signature": "A typographic detail in the article itself (margin notes, figure numbering, or high-contrast code specimens)",
       "avoid": "A hero with a search bar and three 'popular topics' cards",
-      "notes": "Measure 60-75ch, line-height 1.6-1.75, more space above headings than below."
+      "forbid": "Marketing hero boxes or 3-column feature strips inside docs",
+      "notes": "Measure 60-75ch, line-height 1.6-1.75, more space above headings than below. Give code blocks clear surface contrast so they anchor the page."
     },
     {
       "slug": "reference-index",
@@ -176,11 +202,13 @@
       "modes": ["docs", "component"],
       "jobs": ["find", "learn"],
       "posture": "instrument",
+      "heroLayout": "searchable-command-index",
       "nav": "minimal-mark",
       "firstSection": "A searchable index with a detail pane; the query and selected entry survive a reload",
       "sections": ["Search / filters", "Index list", "Entry detail", "Related entries"],
       "signature": "A precise empty state that suggests a real next query",
       "avoid": "A wall of equal cards with icon tiles",
+      "forbid": "Marketing hero banner above reference search",
       "notes": "Keyboard-first: slash to focus search, arrow keys to move, Enter to open."
     },
     {
@@ -189,11 +217,13 @@
       "modes": ["showcase"],
       "jobs": ["view", "hire", "buy"],
       "posture": "field",
+      "heroLayout": "full-bleed-work-index",
       "nav": "minimal-mark",
-      "firstSection": "One artifact at full scale from viewport one; the name and year sit in a quiet caption, not a headline",
+      "firstSection": "The work or project index at full scale from viewport one (supplied artifact/photo, or a full-width typographic project table when photos are absent) — never a small CSS color box on the right",
       "sections": ["Lead artifact", "Index grid", "Project spread", "About", "Contact"],
-      "signature": "The work's own strongest piece, shown bigger than anything else",
-      "avoid": "A centered intro paragraph before any work appears",
+      "signature": "The work's own strongest piece or crisp studio index leading immediately",
+      "avoid": "A centered intro paragraph before any work appears, or 50/50 split with abstract CSS rectangles",
+      "forbid": "CSS colored boxes or SVG stand-ins replacing missing project photos",
       "notes": "Never two picture-led sections in a row; alternate with an index or a text spread."
     },
     {
@@ -202,12 +232,14 @@
       "modes": ["showcase", "marketing"],
       "jobs": ["hire", "view"],
       "posture": "editorial",
+      "heroLayout": "side-by-side-real-artifacts",
       "nav": "centered-wordmark-links",
-      "firstSection": "Work in progress on the left, the finished outcome on the right, both real, with a one-line caption",
+      "firstSection": "Work in progress on the left, the finished outcome on the right, both real supplied artifacts, with a one-line caption — if no process artifacts exist, use editorial-spread or gallery-wall",
       "sections": ["Before / after", "Sketches or notes", "Materials", "Finished set", "Contact"],
       "signature": "A real working artifact (sketch, tag, ticket, or proof) reproduced honestly",
-      "avoid": "A decorative 'behind the scenes' illustration",
-      "notes": "If no process material exists, do not fake it; use gallery-wall instead."
+      "avoid": "A decorative 'behind the scenes' illustration or CSS block placeholder",
+      "forbid": "Fabricated process graphics when no real artifacts were supplied",
+      "notes": "If no process material exists, do not fake it; use editorial-spread or gallery-wall instead."
     }
   ]
 }

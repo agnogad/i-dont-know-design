@@ -34,14 +34,17 @@ Rule IDs in brackets `[rule-id]` are checked automatically by `node <skill-dir>/
   - Never `transition: all` `[transition-all]` or animating `width`, `height`, `top`, `left`.
   - `prefers-reduced-motion: reduce` fallback on animations `[reduced-motion]`; content visible without JS.
   - No horizontal scroll from 320px to 1920px; use `overflow-x: clip` (never `100vw`).
+  - Clean `1280×800` fold framing: never leave the next section's heading sliced in half at the bottom edge of the viewport, and never let a fixed bottom bar cover headings or controls behind it.
   - Image-bearing CSS Grid tracks use `minmax(0, 1fr)`; display headings carry `overflow-wrap: break-word; min-width: 0`.
 - **Truthfulness & Honesty:**
   - Zero invented metrics, customer counts, testimonials, ratings, or logo walls `[unverified-claim]` `[invented-stat]`.
+  - Never leak debug or compliance chrome (`Preview state`, `Sample view`, `Sample timetable`, `Demo mode`) into the product UI `[debug-chrome-leak]`. Keep illustrative-data notes quietly in the footer or closing summary.
   - Never show a failed network/API load as an empty state ("No items yet" when the fetch errored).
   - Unwired forms never print fake success ("Sent!", "You're on the list!").
 - **Tokens & Complete States:**
   - Declare colors, fonts, and spacing in semantic tokens (`:root`, Tailwind theme, or native theme roles); no stray hardcoded hex/font literals scattered across components.
-  - Ship complete interactive states (`hover`/`pressed`, `:focus-visible`, `disabled`, `loading`, `error`) and data states (`loading`, `empty`, `error`, `offline`, `full`).
+  - Never declare a webfont in CSS without loading it (`<link>`, `@import`, `@font-face`, or font package) `[unloaded-font]`.
+  - Ship complete interactive states (`hover`/`pressed`, `:focus-visible`, `disabled`, `loading`, `error`) and data states (`loading`, `empty`, `error`, `offline`, `full`) wired to real interactions (search, filter, retry)—never show contradictory state banners simultaneously.
 - **Hard Slop Bans:**
   - No purple-blue or violet-pink gradients (unless explicitly recorded as real brand) `[slop-gradient]`.
   - No gradient-filled text `[gradient-text]`.
@@ -64,7 +67,7 @@ Rule IDs in brackets `[rule-id]` are checked automatically by `node <skill-dir>/
 - Marketing hype copy (`supercharge`, `seamless`, `unlock`, `revolutionize`, `game-changing`) `[buzzword-copy]`, greeting headers (`Welcome back!`) `[welcome-back]`, vague button labels (`Submit`, `Click here`) `[vague-button]`.
 - Unvirtualized lists mapping items inside plain scroll containers `[unvirtualized-list]`.
 - Saturated default fonts chosen without intent (Inter-as-display, Playfair Display, Fraunces, Space Grotesk, Poppins) or monospace used as costume on non-code labels.
-- One italic or accent-colored word inside a roman heading; middle-dot meta strings (`A · B · C`) or arrows glued to button text (`Learn more →`).
+- One italic or accent-colored word inside a roman heading; middle-dot meta strings (`A · B · C`) `[middle-dot-meta]`; arrows glued to button text (`Learn more →`).
 
 ### Finish (Last-2% Craft)
 - Theme browser surfaces from your palette: `::selection`, `caret-color`, `accent-color`, `scrollbar-color`.

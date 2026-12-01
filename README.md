@@ -9,7 +9,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/deps-0-161614" alt="Zero dependencies">
-  <img src="https://img.shields.io/badge/rules-33%20static-c8251d" alt="33 static rules">
+  <img src="https://img.shields.io/badge/rules-36%20static-c8251d" alt="36 static rules">
   <img src="https://img.shields.io/badge/starter%20worlds-10-161614" alt="10 starter worlds">
   <img src="https://img.shields.io/badge/shapes-16-c8251d" alt="16 composition shapes">
   <img src="https://img.shields.io/badge/agents-7%20supported-161614" alt="7 coding agents">
@@ -102,7 +102,7 @@ You don't need to memorize design terms or 20 sub-commands. Just talk normally o
 |---|---|
 | **`build [target]`** | Classifies surface mode (`marketing`, `app`, `docs`, `showcase`, `component`) → asks 3–4 plain questions once → proposes a Direction (or deals 3 non-repeating starter worlds) → builds the first viewport first → lints & reviews → closes with a plain-English **Why it works** summary. |
 | **`fix [target]`** | Triages **Heavy / Light / Healthy** (leaves healthy screens alone) → fixes tokens & shared components → runs **8 ordered passes** (Spacing → Color → Icons → Copy → Type → Layout → Details & States → Motion). |
-| **`check [target]`** | Read-only audit: 3-persona walkthrough → 33-rule static scan → 6-dimension score (`/24`) → honest **Not checked** list. Zero edits. |
+| **`check [target]`** | Read-only audit: 3-persona walkthrough → 36-rule static scan → 6-dimension score (`/24`) → honest **Not checked** list. Zero edits. |
 | **`setup`** | Captures your stack, top tasks, real brand rules, accepted waivers, and off-limits screens in `.idnd/project.md`. |
 
 ---
@@ -121,7 +121,7 @@ You don't need to memorize design terms or 20 sub-commands. Just talk normally o
 
 ## Standalone CLI Tools (Zero AI Required)
 
-### 1. 33-Rule Static UI/UX Linter (`check`)
+### 1. 36-Rule Static UI/UX Linter (`check`)
 
 Runs offline with zero dependencies and exits with code **`2`** when findings match `--fail-on` (great for CI/PR gates):
 
@@ -132,8 +132,8 @@ npx i-dont-know-design check ios/ --platform mobile
 npx i-dont-know-design check --list-rules
 ```
 
-- **Floor rules (never waivable):** `clickable-div`, `focus-removed`, `zoom-disabled`, `img-no-alt`, `placeholder-label`, `fixed-text-size`, `safe-area-off`, `back-gesture`, `keyboard-cover`, `transition-all`, `reduced-motion`, `slop-gradient`, `gradient-text`, `nested-cards`, `emoji-icon`, `unverified-claim`, `invented-stat`, `oops-error`.
-- **Reflex rules (waivable on the record):** `template-theme`, `glow-shadow`, `glass-everywhere`, `sparkle-icon`, `status-dot`, `tracked-caps-label`, `icon-tile`, `drawer-nav`, `hover-only`, `hover-scale`, `decorative-pulse`, `buzzword-copy`, `welcome-back`, `vague-button`, `unvirtualized-list`.
+- **Floor rules (never waivable):** `clickable-div`, `focus-removed`, `zoom-disabled`, `img-no-alt`, `placeholder-label`, `fixed-text-size`, `safe-area-off`, `back-gesture`, `keyboard-cover`, `transition-all`, `reduced-motion`, `slop-gradient`, `gradient-text`, `nested-cards`, `emoji-icon`, `unloaded-font`, `debug-chrome-leak`, `unverified-claim`, `invented-stat`, `oops-error`.
+- **Reflex rules (waivable on the record):** `template-theme`, `glow-shadow`, `glass-everywhere`, `sparkle-icon`, `status-dot`, `tracked-caps-label`, `middle-dot-meta`, `icon-tile`, `drawer-nav`, `hover-only`, `hover-scale`, `decorative-pulse`, `buzzword-copy`, `welcome-back`, `vague-button`, `unvirtualized-list`.
 
 Silence a confirmed false positive inline (`// idnd-ignore <rule-id>`, `/* idnd-ignore <rule-id> */`, or `<!-- idnd-ignore <rule-id> -->`), or project-wide in `.idnd/config.json`:
 

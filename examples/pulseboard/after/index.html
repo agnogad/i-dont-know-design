@@ -1,1386 +1,3422 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Pulseboard — a invoice queue and payment tracker for a small software agency">
-<title>Invoices · Pulseboard</title>
-<style>
-  :root {
-    color-scheme: light dark;
-
-    /* Ledger world tokens, tuned so every text role clears 4.5:1 on its surface */
-    --paper: oklch(98.5% 0.004 220);
-    --surface: oklch(95.5% 0.006 220);
-    --surface-hover: oklch(92% 0.006 220);
-    --surface-tint: oklch(94% 0.02 195);
-    --ink: oklch(19% 0.012 230);
-    --ink-muted: oklch(44% 0.014 225);
-    --accent: oklch(46% 0.12 195);
-    --accent-hover: oklch(40% 0.12 195);
-    --accent-ink: oklch(98% 0.004 220);
-    --rule: oklch(19% 0.012 230 / 0.10);
-    --rule-strong: oklch(19% 0.012 230 / 0.20);
-    --scrim: oklch(19% 0.012 230 / 0.45);
-    --shadow: 0 8px 24px oklch(19% 0.012 230 / 0.08);
-
-    --overdue-bg: oklch(96% 0.018 30);
-    --overdue-ink: oklch(43% 0.15 25);
-    --pending-bg: oklch(96% 0.018 80);
-    --pending-ink: oklch(40% 0.09 75);
-    --paid-bg: oklch(95% 0.02 160);
-    --paid-ink: oklch(38% 0.10 155);
-
-    --font-ui: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-num: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-
-    --sp-1: 4px;
-    --sp-2: 8px;
-    --sp-3: 12px;
-    --sp-4: 16px;
-    --sp-5: 20px;
-    --sp-6: 24px;
-    --sp-8: 32px;
-    --sp-10: 48px;
-    --sp-12: 64px;
-
-    --radius-sm: 6px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-
-    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --dur-fast: 140ms;
-    --dur-mid: 220ms;
-    --dur-enter: 320ms;
-    --sidebar-w: 248px;
-  }
-
-  @media (prefers-color-scheme: dark) {
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Pulseboard billing and invoice workspace for a 12-person design and engineering studio.">
+  <title>Pulseboard — Studio Billing &amp; Invoices</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
     :root {
-      --paper: oklch(17% 0.008 230);
-      --surface: oklch(21% 0.008 230);
-      --surface-hover: oklch(26% 0.008 230);
-      --surface-tint: oklch(27% 0.035 195);
-      --ink: oklch(94% 0.006 230);
-      --ink-muted: oklch(76% 0.012 225);
-      --accent: oklch(76% 0.11 190);
-      --accent-hover: oklch(83% 0.10 190);
-      --accent-ink: oklch(16% 0.01 220);
-      --rule: oklch(94% 0.006 230 / 0.12);
-      --rule-strong: oklch(94% 0.006 230 / 0.24);
-      --scrim: oklch(8% 0.008 230 / 0.65);
-      --shadow: 0 8px 24px oklch(0% 0 0 / 0.35);
+      color-scheme: light dark;
 
-      --overdue-bg: oklch(28% 0.06 25);
-      --overdue-ink: oklch(86% 0.08 25);
-      --pending-bg: oklch(28% 0.05 75);
-      --pending-ink: oklch(87% 0.06 80);
-      --paid-bg: oklch(26% 0.05 155);
-      --paid-ink: oklch(85% 0.07 155);
+      /* Ledger world palette (OKLCH) */
+      --color-paper: oklch(98.5% 0.004 220);
+      --color-surface: oklch(95.5% 0.006 220);
+      --color-surface-elevated: oklch(99.2% 0.002 220);
+      --color-surface-hover: oklch(93.2% 0.008 220);
+      --color-ink: oklch(19% 0.012 230);
+      --color-ink-secondary: oklch(35% 0.014 228);
+      --color-ink-muted: oklch(46% 0.014 225);
+      --color-rule: oklch(19% 0.012 230 / 0.11);
+      --color-rule-strong: oklch(19% 0.012 230 / 0.20);
+
+      --color-accent: oklch(44% 0.12 195);
+      --color-accent-hover: oklch(39% 0.12 195);
+      --color-accent-ink: oklch(98.5% 0.004 220);
+      --color-accent-soft: oklch(93.5% 0.028 195);
+      --color-accent-text: oklch(34% 0.10 195);
+
+      /* Semantic invoice status tokens */
+      --status-overdue-bg: oklch(94% 0.032 22);
+      --status-overdue-ink: oklch(41% 0.155 22);
+      --status-pending-bg: oklch(94.5% 0.042 82);
+      --status-pending-ink: oklch(39% 0.105 68);
+      --status-paid-bg: oklch(94% 0.032 162);
+      --status-paid-ink: oklch(36% 0.105 162);
+
+      /* Typography */
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      /* Spacing & Radii */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --rail-width: 240px;
+      --inspector-width: 416px;
+      --topbar-height: 56px;
+
+      /* Shadows (neutral depth only) */
+      --shadow-float: 0 12px 32px oklch(19% 0.012 230 / 0.12), 0 2px 6px oklch(19% 0.012 230 / 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
-  }
 
-  *, *::before, *::after { box-sizing: border-box; }
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="system"] {
+        --color-paper: oklch(16% 0.008 230);
+        --color-surface: oklch(20% 0.010 230);
+        --color-surface-elevated: oklch(22.5% 0.011 230);
+        --color-surface-hover: oklch(24.5% 0.012 230);
+        --color-ink: oklch(94% 0.006 220);
+        --color-ink-secondary: oklch(80% 0.008 220);
+        --color-ink-muted: oklch(68% 0.010 220);
+        --color-rule: oklch(94% 0.006 220 / 0.11);
+        --color-rule-strong: oklch(94% 0.006 220 / 0.22);
 
-  html, body { overflow-x: clip; }
+        --color-accent: oklch(68% 0.13 195);
+        --color-accent-hover: oklch(73% 0.13 195);
+        --color-accent-ink: oklch(15% 0.02 195);
+        --color-accent-soft: oklch(26% 0.048 195);
+        --color-accent-text: oklch(82% 0.095 195);
 
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-ui);
-    font-size: 15px;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
+        --status-overdue-bg: oklch(26% 0.06 22);
+        --status-overdue-ink: oklch(83% 0.115 22);
+        --status-pending-bg: oklch(27% 0.055 75);
+        --status-pending-ink: oklch(84% 0.105 78);
+        --status-paid-bg: oklch(25% 0.055 162);
+        --status-paid-ink: oklch(81% 0.105 162);
 
-  :root { accent-color: var(--accent); scrollbar-color: var(--rule-strong) transparent; }
-  ::selection { background: var(--accent); color: var(--accent-ink); }
-  input, textarea, select, button { font: inherit; }
-  input { caret-color: var(--accent); }
-  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+        --shadow-float: 0 16px 36px oklch(5% 0.01 230 / 0.45), 0 1px 0 oklch(100% 0 0 / 0.06) inset;
+      }
+    }
 
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    :root[data-theme="dark"] {
+      --color-paper: oklch(16% 0.008 230);
+      --color-surface: oklch(20% 0.010 230);
+      --color-surface-elevated: oklch(22.5% 0.011 230);
+      --color-surface-hover: oklch(24.5% 0.012 230);
+      --color-ink: oklch(94% 0.006 220);
+      --color-ink-secondary: oklch(80% 0.008 220);
+      --color-ink-muted: oklch(68% 0.010 220);
+      --color-rule: oklch(94% 0.006 220 / 0.11);
+      --color-rule-strong: oklch(94% 0.006 220 / 0.22);
 
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
+      --color-accent: oklch(68% 0.13 195);
+      --color-accent-hover: oklch(73% 0.13 195);
+      --color-accent-ink: oklch(15% 0.02 195);
+      --color-accent-soft: oklch(26% 0.048 195);
+      --color-accent-text: oklch(82% 0.095 195);
 
-  .skip-link {
-    position: fixed;
-    z-index: 100;
-    inset-block-start: 8px;
-    inset-inline-start: 8px;
-    padding: 10px 14px;
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: var(--radius-sm);
-    transform: translateY(-160%);
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-  .skip-link:focus { transform: translateY(0); }
+      --status-overdue-bg: oklch(26% 0.06 22);
+      --status-overdue-ink: oklch(83% 0.115 22);
+      --status-pending-bg: oklch(27% 0.055 75);
+      --status-pending-ink: oklch(84% 0.105 78);
+      --status-paid-bg: oklch(25% 0.055 162);
+      --status-paid-ink: oklch(81% 0.105 162);
 
-  /* App shell: quiet chrome, content leads */
-  .app-shell {
-    display: grid;
-    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    min-height: 100vh;
-  }
+      --shadow-float: 0 16px 36px oklch(5% 0.01 230 / 0.45), 0 1px 0 oklch(100% 0 0 / 0.06) inset;
+    }
 
-  .sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-6);
-    padding: var(--sp-6) var(--sp-4);
-    background: var(--surface);
-    border-inline-end: 1px solid var(--rule);
-  }
-
-  .brand { display: flex; align-items: center; gap: var(--sp-2); padding-inline: var(--sp-2); }
-  .brand-mark { display: inline-flex; color: var(--accent); }
-  .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
-
-  .workspace-note {
-    padding-inline: var(--sp-2);
-    margin-block-start: calc(-1 * var(--sp-5));
-    font-size: 13px;
-    color: var(--ink-muted);
-  }
-
-  .nav { display: flex; flex-direction: column; gap: var(--sp-1); }
-
-  .nav-item {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    width: 100%;
-    min-height: 40px;
-    padding: var(--sp-2) var(--sp-3);
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--ink-muted);
-    font-size: 14px;
-    font-weight: 500;
-    text-align: start;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-  .nav-item svg { flex: none; }
-  .nav-item:hover { background: var(--surface-hover); color: var(--ink); }
-  .nav-item.is-active {
-    background: var(--surface-tint);
-    color: var(--ink);
-    font-weight: 600;
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-  .nav-count {
-    margin-inline-start: auto;
-    min-width: 22px;
-    padding-inline: 6px;
-    border-radius: var(--radius-sm);
-    background: var(--paper);
-    color: var(--ink-muted);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-  }
-
-  .sidebar-foot { margin-block-start: auto; padding-inline: var(--sp-2); }
-  .sidebar-foot p { margin: 0; font-size: 12px; color: var(--ink-muted); }
-
-  .content { min-width: 0; }
-
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-4);
-    min-height: 56px;
-    padding-inline: clamp(var(--sp-5), 4vw, var(--sp-10));
-    background: var(--paper);
-    border-block-end: 1px solid var(--rule);
-  }
-  .breadcrumb { font-size: 13px; color: var(--ink-muted); }
-  .breadcrumb strong { color: var(--ink); font-weight: 600; }
-  .topbar-end { display: flex; align-items: center; gap: var(--sp-3); }
-
-  .icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    min-height: 36px;
-    padding: var(--sp-2);
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--ink-muted);
-    cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-  .icon-button:hover { background: var(--surface-hover); color: var(--ink); }
-
-  .avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--rule-strong);
-    border-radius: 50%;
-    background: var(--surface);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  main {
-    width: 100%;
-    max-width: 1440px;
-    margin-inline: auto;
-    padding: var(--sp-8) clamp(var(--sp-5), 4vw, var(--sp-10)) var(--sp-12);
-  }
-  .page-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--sp-4);
-    margin-block-end: var(--sp-6);
-  }
-  h1 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
-  .page-sub {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-3);
-    margin: var(--sp-2) 0 0;
-    color: var(--ink-muted);
-    font-size: 14px;
-  }
-  .summary-item { display: inline-flex; align-items: center; gap: var(--sp-3); font-variant-numeric: tabular-nums; }
-  .summary-item + .summary-item { border-inline-start: 1px solid var(--rule-strong); padding-inline-start: var(--sp-3); }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--sp-2);
-    min-height: 40px;
-    padding-inline: var(--sp-4);
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
-  }
-  .btn:active { transform: translateY(1px); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); }
-  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-  .btn-secondary { background: transparent; border-color: var(--rule-strong); color: var(--ink); }
-  .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); }
-
-  .toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--sp-4);
-  }
-
-  .search-field { position: relative; flex: 1 1 280px; max-width: 360px; }
-  .search-field > svg {
-    position: absolute;
-    inset-inline-start: var(--sp-3);
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--ink-muted);
-    pointer-events: none;
-  }
-  .search-field input {
-    width: 100%;
-    min-height: 40px;
-    padding: 0 40px 0 38px;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-sm);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 14px;
-    transition: border-color var(--dur-fast) var(--ease-out);
-  }
-  .search-field input::placeholder { color: var(--ink-muted); }
-  .search-field input:hover { border-color: var(--ink-muted); }
-  .search-clear {
-    position: absolute;
-    inset-inline-end: var(--sp-1);
-    top: 50%;
-    transform: translateY(-50%);
-    min-width: 32px;
-    min-height: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--ink-muted);
-    cursor: pointer;
-  }
-  .search-clear:hover { background: var(--surface-hover); color: var(--ink); }
-  [hidden] { display: none !important; }
-
-  .tabs { display: flex; gap: var(--sp-1); border-block-end: 1px solid var(--rule); }
-  .tab {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-2);
-    min-height: 40px;
-    padding-inline: var(--sp-3);
-    border: 0;
-    border-block-end: 2px solid transparent;
-    margin-block-end: -1px;
-    background: transparent;
-    color: var(--ink-muted);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-  }
-  .tab:hover { color: var(--ink); }
-  .tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-block-end-color: var(--accent); }
-  .tab-count { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
-
-  .state-bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--sp-3);
-    margin-block: var(--sp-5) var(--sp-2);
-  }
-  .state-label { font-size: 13px; color: var(--ink-muted); }
-  .segmented {
-    display: inline-flex;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-  }
-  .segment {
-    min-height: 32px;
-    padding-inline: var(--sp-3);
-    border: 0;
-    border-inline-end: 1px solid var(--rule);
-    background: transparent;
-    color: var(--ink-muted);
-    font-size: 13px;
-    cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-  .segment:last-child { border-inline-end: 0; }
-  .segment:hover { background: var(--surface-hover); color: var(--ink); }
-  .segment[aria-pressed="true"] {
-    background: var(--surface-tint);
-    color: var(--ink);
-    font-weight: 600;
-    box-shadow: inset 0 -2px 0 var(--accent);
-  }
-
-  /* Borderless, horizontal-rule table — the ledger signature */
-  .invoice-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .invoice-table thead th {
-    padding: var(--sp-3) var(--sp-2);
-    border-block-end: 1px solid var(--rule-strong);
-    color: var(--ink-muted);
-    font-size: 13px;
-    font-weight: 500;
-    text-align: start;
-    white-space: nowrap;
-  }
-  .invoice-table tbody tr {
-    border-block-end: 1px solid var(--rule);
-    cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out);
-  }
-  .invoice-table tbody tr:hover { background: var(--surface); }
-  .invoice-table tbody tr:last-child { border-block-end: 0; }
-  .invoice-table th, .invoice-table td { padding: var(--sp-3) var(--sp-2); text-align: start; font-weight: 400; }
-  .invoice-table th[scope="row"] { white-space: nowrap; }
-  .invoice-table .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .invoice-table .amount { font-family: var(--font-num); font-size: 13px; }
-  .invoice-table .date { color: var(--ink-muted); white-space: nowrap; }
-  .invoice-table .client-name { color: var(--ink); }
-
-  .invoice-link {
-    padding: 0;
-    border: 0;
-    border-block-end: 1px solid var(--rule-strong);
-    background: transparent;
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-  }
-  .invoice-link:hover { color: var(--accent); border-block-end-color: var(--accent); }
-  .open-detail {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--ink-muted);
-    cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-  .open-detail:hover { background: var(--surface-hover); color: var(--ink); }
-  .open-detail-cell { text-align: end; }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: var(--radius-sm);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.5;
-    white-space: nowrap;
-  }
-  .badge-overdue { background: var(--overdue-bg); color: var(--overdue-ink); }
-  .badge-pending { background: var(--pending-bg); color: var(--pending-ink); }
-  .badge-paid { background: var(--paid-bg); color: var(--paid-ink); }
-
-  /* State panels: loading, empty, error, no matches */
-  .skeleton { height: 12px; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--surface) 25%, var(--surface-hover) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
-  .skeleton.wide { width: 80%; }
-  .skeleton.short { width: 45%; }
-  .skeleton-cell { padding: var(--sp-3) var(--sp-2); border-block-end: 1px solid var(--rule); }
-
-  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-  @keyframes drawer-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
-  @keyframes pop-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-  .state-panel {
-    padding: var(--sp-10) var(--sp-6);
-    border-block: 1px solid var(--rule);
-    text-align: center;
-  }
-  .state-panel svg { color: var(--ink-muted); }
-  .state-panel h2 { margin: var(--sp-3) 0 var(--sp-2); font-size: 18px; font-weight: 600; }
-  .state-panel p { max-width: 46ch; margin: 0 auto var(--sp-5); color: var(--ink-muted); font-size: 14px; text-wrap: pretty; }
-  .state-panel .btn { margin-inline: auto; }
-
-  .secondary-view h1 { margin-block-end: var(--sp-2); }
-  .secondary-view p { color: var(--ink-muted); max-width: 52ch; text-wrap: pretty; }
-
-  /* Dialogs */
-  dialog { color: var(--ink); background: var(--paper); }
-  dialog::backdrop { background: var(--scrim); }
-
-  .drawer {
-    position: fixed;
-    inset: 0 0 0 auto;
-    width: min(440px, 100%);
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-inline-start: 1px solid var(--rule);
-    border-radius: 0;
-    box-shadow: var(--shadow);
-  }
-  .drawer[open] { animation: drawer-in var(--dur-mid) var(--ease-out); }
-
-  .drawer-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--sp-3);
-    padding: var(--sp-5) var(--sp-6);
-    border-block-end: 1px solid var(--rule);
-  }
-  .drawer-kicker { margin: 0; color: var(--ink-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .drawer-head h2 { margin: var(--sp-1) 0 0; font-size: 20px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
-  .drawer-body { padding: var(--sp-6); overflow-y: auto; max-height: calc(100vh - 168px); }
-  .drawer-status { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-block-end: var(--sp-6); }
-  .drawer-status .due { font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-  .detail-meta { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin: 0 0 var(--sp-6); }
-  .detail-meta div { min-width: 0; }
-  .detail-meta dt { color: var(--ink-muted); font-size: 12px; }
-  .detail-meta dd { margin: 2px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
-  .drawer-body h3 { margin: var(--sp-6) 0 var(--sp-2); font-size: 14px; font-weight: 600; }
-  .line-items { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .line-items td { padding: var(--sp-2) 0; border-block-end: 1px solid var(--rule); }
-  .line-items td:last-child { text-align: end; font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .line-detail { display: block; color: var(--ink-muted); font-size: 12px; }
-  .totals { display: flex; justify-content: space-between; gap: var(--sp-4); padding-block-start: var(--sp-3); font-size: 14px; font-weight: 600; }
-  .totals .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-  .detail-note { margin: var(--sp-5) 0 0; padding: var(--sp-3); border-inline-start: 2px solid var(--accent); background: var(--surface); color: var(--ink-muted); font-size: 13px; }
-  .drawer-foot { display: flex; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) var(--sp-6); border-block-start: 1px solid var(--rule); }
-
-  .modal {
-    width: min(480px, calc(100% - var(--sp-8)));
-    max-width: none;
-    padding: 0;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
-  }
-  .modal[open] { animation: pop-in var(--dur-mid) var(--ease-out); }
-  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-5) var(--sp-6) 0; }
-  .modal-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
-  .modal-body { padding: var(--sp-5) var(--sp-6); }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
-  .field { min-width: 0; }
-  .field.full { grid-column: 1 / -1; }
-  .field label { display: block; margin-block-end: var(--sp-1); font-size: 13px; font-weight: 500; }
-  .field input, .field select, .field textarea {
-    width: 100%;
-    min-height: 40px;
-    padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-sm);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 14px;
-    transition: border-color var(--dur-fast) var(--ease-out);
-  }
-  .field textarea { min-height: 72px; resize: vertical; }
-  .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink-muted); }
-  .field input[type="number"] { font-variant-numeric: tabular-nums; }
-  .form-hint { margin: var(--sp-3) 0 0; color: var(--ink-muted); font-size: 12px; }
-  .form-error { margin: var(--sp-3) 0 0; color: var(--overdue-ink); font-size: 13px; font-weight: 500; }
-  .modal-foot { display: flex; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) var(--sp-6); border-block-start: 1px solid var(--rule); }
-
-  .toast {
-    position: fixed;
-    z-index: 60;
-    inset-inline-start: 50%;
-    inset-block-end: var(--sp-6);
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    max-width: calc(100% - var(--sp-8));
-    padding: var(--sp-3) var(--sp-4);
-    border-radius: var(--radius-md);
-    background: var(--ink);
-    color: var(--paper);
-    box-shadow: var(--shadow);
-    font-size: 14px;
-  }
-  .toast button {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--paper);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-
-  @media (max-width: 900px) {
-    .app-shell { grid-template-columns: 1fr; }
-    .sidebar { position: static; height: auto; overflow: visible; padding: var(--sp-4); gap: var(--sp-3); border-block-end: 1px solid var(--rule); }
-    .brand { padding: 0; }
-    .workspace-note { margin-block-start: 0; padding-inline: 0; }
-    .nav { flex-direction: row; flex-wrap: wrap; gap: var(--sp-2); }
-    .nav-item { width: auto; min-height: 40px; }
-    .nav-count { display: none; }
-    .sidebar-foot { display: none; }
-  }
-
-  @media (max-width: 720px) {
-    .invoice-table thead { display: none; }
-    .invoice-table, .invoice-table tbody { display: block; width: 100%; }
-    .invoice-table tbody tr { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) 0; }
-    .invoice-table tbody th, .invoice-table tbody td { padding: 0; border: 0; }
-    .invoice-table tbody th { grid-column: 1; }
-    .invoice-table tbody td.open-detail-cell { grid-column: 2; grid-row: 1; }
-    .invoice-table tbody td[data-label]::before { content: attr(data-label); display: block; margin-block-start: var(--sp-2); color: var(--ink-muted); font-size: 12px; font-weight: 400; }
-    .invoice-table .num, .invoice-table .amount { text-align: start; }
-    .invoice-table tbody td[data-label="Amount"] { grid-column: 1; }
-    .form-grid { grid-template-columns: 1fr; }
-    .detail-meta { gap: var(--sp-3); }
-  }
-
-  @media (pointer: coarse) {
-    .btn, .nav-item, .tab, .segment, .icon-button, .search-clear, .open-detail { min-height: 44px; }
-    .segment { min-width: 64px; }
-    .open-detail { width: 44px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+      box-sizing: border-box;
     }
-  }
-</style>
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: clip;
+      overscroll-behavior: none;
+      caret-color: var(--color-accent);
+      accent-color: var(--color-accent);
+      scrollbar-color: var(--color-rule-strong) transparent;
+    }
+
+    ::selection {
+      background-color: var(--color-accent-soft);
+      color: var(--color-accent-text);
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    p {
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell Layout (Workbench: rail + primary ledger + inspector) */
+    .workspace {
+      display: grid;
+      grid-template-columns: var(--rail-width) minmax(0, 1fr) var(--inspector-width);
+      min-height: 100dvh;
+      max-width: 1600px;
+      margin-inline: auto;
+    }
+
+    .workspace.is-settings-open {
+      grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    }
+
+    /* Left Rail */
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px 16px;
+      background-color: var(--color-surface);
+      border-inline-end: 1px solid var(--color-rule);
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-inline: 4px;
+    }
+
+    .brand-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      color: var(--color-accent);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--color-ink-muted);
+      line-height: 1.25;
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--color-accent-hover);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--color-surface-hover);
+      }
+      .btn-ghost:hover:not(:disabled) {
+        background-color: var(--color-surface-hover);
+        color: var(--color-ink);
+      }
+    }
+
+    .btn-secondary {
+      background-color: var(--color-paper);
+      border-color: var(--color-rule-strong);
+      color: var(--color-ink);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--color-ink-secondary);
+      padding: 0 10px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 0.84rem;
+    }
+
+    /* Rail Navigation */
+    .rail-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rail-group-label {
+      padding: 4px 10px 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-height: 36px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: calc(var(--radius-md) - 2px);
+      background-color: transparent;
+      color: var(--color-ink-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: start;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .nav-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-item-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--color-ink-muted);
+    }
+
+    .nav-count {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink-muted);
+    }
+
+    .nav-item[aria-current="page"],
+    .nav-item[aria-pressed="true"] {
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-weight: 600;
+      box-shadow: inset 2px 0 0 var(--color-accent);
+    }
+
+    .nav-item[aria-current="page"] .nav-item-icon,
+    .nav-item[aria-pressed="true"] .nav-item-icon {
+      color: var(--color-accent);
+    }
+
+    .nav-item[aria-current="page"] .nav-count,
+    .nav-item[aria-pressed="true"] .nav-count {
+      color: var(--color-ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .nav-item:hover:not([aria-current="page"]):not([aria-pressed="true"]) {
+        background-color: var(--color-surface-hover);
+        color: var(--color-ink);
+      }
+    }
+
+    .rail-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-rule);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rail-note {
+      padding-inline: 10px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--color-ink-muted);
+    }
+
+    /* Mobile top header + filter strip (hidden on desktop >= 1024px) */
+    .mobile-header {
+      display: none;
+    }
+
+    /* Primary Ledger Column */
+    .ledger-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 20px 24px 32px;
+      gap: 16px;
+    }
+
+    .ledger-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+    }
+
+    .ledger-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ledger-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .ledger-subtitle {
+      font-size: 0.88rem;
+      color: var(--color-ink-muted);
+    }
+
+    .ledger-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Inline hairline reconciliation strip (replaces generic 3-KPI cards) */
+    .reconcile-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--color-rule);
+      border-bottom: 1px solid var(--color-rule);
+      padding: 12px 0;
+      gap: 16px;
+    }
+
+    .reconcile-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding-inline-end: 16px;
+      border-inline-end: 1px solid var(--color-rule);
+    }
+
+    .reconcile-cell:last-child {
+      border-inline-end: 0;
+      padding-inline-end: 0;
+    }
+
+    .reconcile-label {
+      font-size: 0.82rem;
+      color: var(--color-ink-muted);
+    }
+
+    .reconcile-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reconcile-figure {
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.015em;
+    }
+
+    .reconcile-delta {
+      font-size: 0.8rem;
+      color: var(--color-ink-muted);
+    }
+
+    .reconcile-delta.is-urgent {
+      color: var(--status-overdue-ink);
+      font-weight: 600;
+    }
+
+    /* Filter & Search Bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--color-ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding-inline: 36px 52px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-rule-strong);
+      background-color: var(--color-paper);
+      font-size: 0.92rem;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--color-ink-muted);
+    }
+
+    .kbd-hint {
+      position: absolute;
+      inset-inline-end: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-rule-strong);
+      background-color: var(--color-surface);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--color-ink-muted);
+      pointer-events: none;
+    }
+
+    .sort-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sort-label {
+      font-size: 0.84rem;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .select-control {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-rule-strong);
+      background-color: var(--color-paper);
+      font-size: 0.88rem;
+    }
+
+    /* Connectivity / Error Notice Banner (only rendered when active) */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--status-pending-bg);
+      color: var(--status-pending-ink);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .status-banner.is-error {
+      background-color: var(--status-overdue-bg);
+      color: var(--status-overdue-ink);
+    }
+
+    .status-banner[hidden] {
+      display: none;
+    }
+
+    /* Borderless Horizontal-Rule Ledger Table */
+    .table-region {
+      min-width: 0;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .ledger-table thead th {
+      padding: 8px 10px;
+      text-align: start;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      border-bottom: 1px solid var(--color-rule-strong);
+      white-space: nowrap;
+    }
+
+    .ledger-table thead th.col-num,
+    .ledger-table tbody td.col-num {
+      text-align: end;
+    }
+
+    .col-invoice { width: 31%; }
+    .col-client { width: 22%; }
+    .col-due { width: 17%; }
+    .col-status { width: 15%; }
+    .col-amount { width: 15%; }
+
+    .ledger-row {
+      position: relative;
+      border-bottom: 1px solid var(--color-rule);
+      transition: background-color 120ms ease;
+    }
+
+    .ledger-row td {
+      padding: 12px 10px;
+      vertical-align: middle;
+      min-width: 0;
+    }
+
+    .ledger-row.is-selected {
+      background-color: var(--color-surface);
+      box-shadow: inset 3px 0 0 var(--color-accent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .ledger-row:hover:not(.is-selected) {
+        background-color: var(--color-surface);
+      }
+    }
+
+    .row-trigger {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: start;
+      min-width: 0;
+    }
+
+    .row-trigger::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .row-trigger:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    .inv-code {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .inv-project {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--color-ink-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .client-cell {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--color-ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .due-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-size: 0.85rem;
+      color: var(--color-ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .due-cell.is-overdue {
+      color: var(--status-overdue-ink);
+      font-weight: 600;
+    }
+
+    .due-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--status-overdue-ink);
+    }
+
+    .amount-cell {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+
+    /* Status Pill (icon + text, never decorative dot) */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .status-pill svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .status-pill.is-overdue {
+      background-color: var(--status-overdue-bg);
+      color: var(--status-overdue-ink);
+    }
+
+    .status-pill.is-pending {
+      background-color: var(--status-pending-bg);
+      color: var(--status-pending-ink);
+    }
+
+    .status-pill.is-paid {
+      background-color: var(--status-paid-bg);
+      color: var(--status-paid-ink);
+    }
+
+    /* Skeleton Loading State */
+    .skeleton-bar {
+      height: 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--color-surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skeleton-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, var(--color-surface-hover), transparent);
+      animation: skeleton-sweep 1.2s infinite;
+    }
+
+    @keyframes skeleton-sweep {
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 36px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+    }
+
+    .empty-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .empty-desc {
+      font-size: 0.9rem;
+      color: var(--color-ink-muted);
+      max-width: 48ch;
+    }
+
+    /* Right Inspector Pane */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--color-surface);
+      border-inline-start: 1px solid var(--color-rule);
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 20px 22px 28px;
+      gap: 20px;
+    }
+
+    .inspector-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .inspector-id-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inspector-id {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .inspector-client {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      margin-top: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .inspector-project {
+      font-size: 0.88rem;
+      color: var(--color-ink-muted);
+      margin-top: 2px;
+    }
+
+    .inspector-close-btn {
+      display: none;
+    }
+
+    .inspector-total-block {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .inspector-amount {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .inspector-due-note {
+      font-size: 0.84rem;
+      color: var(--color-ink-muted);
+    }
+
+    .inspector-due-note.is-overdue {
+      color: var(--status-overdue-ink);
+      font-weight: 600;
+    }
+
+    .inspector-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inspector-actions .btn {
+      flex: 1 1 130px;
+    }
+
+    /* Inline Reminder Composer (hairline-separated, no nested cards) */
+    .reminder-composer {
+      padding-top: 14px;
+      border-top: 1px solid var(--color-rule-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .composer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .composer-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-ink-secondary);
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: calc(var(--radius-md) - 2px);
+      border: 1px solid var(--color-rule-strong);
+      background-color: var(--color-paper);
+      font-size: 0.9rem;
+    }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    .field-error {
+      font-size: 0.8rem;
+      color: var(--status-overdue-ink);
+      font-weight: 500;
+    }
+
+    /* Inspector Metadata Grid */
+    .meta-dl {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      margin: 0;
+      padding: 14px 0;
+      border-top: 1px solid var(--color-rule);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .meta-item dt {
+      font-size: 0.78rem;
+      color: var(--color-ink-muted);
+    }
+
+    .meta-item dd {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    /* Inspector Section Heading */
+    .section-heading {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--color-ink);
+      margin-bottom: 8px;
+    }
+
+    /* Line Items Table */
+    .line-items-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .line-items-table th {
+      padding: 6px 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      text-align: start;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .line-items-table th.num,
+    .line-items-table td.num {
+      text-align: end;
+      padding-inline-start: 14px;
+      white-space: nowrap;
+    }
+
+    .line-items-table td {
+      padding: 9px 0;
+      font-size: 0.85rem;
+      vertical-align: top;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .li-desc {
+      font-weight: 500;
+      color: var(--color-ink);
+      padding-inline-end: 10px;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .li-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--color-ink-muted);
+    }
+
+    .totals-summary {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: var(--color-ink-secondary);
+    }
+
+    .total-line.is-grand {
+      padding-top: 6px;
+      border-top: 1px solid var(--color-rule-strong);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    /* Payment Timeline */
+    .timeline-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      gap: 10px;
+      position: relative;
+    }
+
+    .timeline-item:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 9.5px;
+      top: 22px;
+      bottom: -14px;
+      width: 1px;
+      background-color: var(--color-rule-strong);
+    }
+
+    .timeline-marker {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-ink-muted);
+      background-color: var(--color-surface);
+      position: relative;
+      z-index: 1;
+    }
+
+    .timeline-marker.is-paid {
+      color: var(--status-paid-ink);
+    }
+
+    .timeline-marker.is-reminder {
+      color: var(--color-accent);
+    }
+
+    .timeline-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .timeline-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .timeline-detail {
+      font-size: 0.82rem;
+      color: var(--color-ink-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .timeline-time {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-ink-muted);
+    }
+
+    /* Settings View (grouped-settings-column without nested cards) */
+    .settings-view {
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .settings-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .save-status {
+      font-size: 0.85rem;
+      color: var(--color-ink-muted);
+    }
+
+    /* Native Dialog (Create Invoice) */
+    dialog.invoice-dialog {
+      margin: auto;
+      width: min(640px, calc(100vw - 24px));
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-lg);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+    }
+
+    dialog.invoice-dialog::backdrop {
+      background-color: oklch(14% 0.01 230 / 0.45);
+    }
+
+    .dialog-shell {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - 32px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .dialog-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .dialog-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .line-builder {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .line-builder-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .line-builder-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) 78px 98px 88px 36px;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .line-row-total {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--color-ink-secondary);
+    }
+
+    .dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--color-rule);
+      background-color: var(--color-surface);
+      flex-wrap: wrap;
+    }
+
+    .dialog-total-preview {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .dialog-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Floating Undo Toast */
+    .toast-region {
+      position: fixed;
+      inset-block-end: max(20px, env(safe-area-inset-bottom));
+      inset-inline-end: 20px;
+      z-index: 60;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      box-shadow: var(--shadow-float);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .toast[hidden] {
+      display: none;
+    }
+
+    .toast-undo {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid oklch(100% 0 0 / 0.25);
+      background-color: transparent;
+      color: inherit;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+
+    .toast-close {
+      padding: 4px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      opacity: 0.78;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1360px) {
+      :root {
+        --rail-width: 212px;
+        --inspector-width: 376px;
+      }
+
+      .ledger-main {
+        padding-inline: 20px;
+      }
+    }
+
+    @media (max-width: 1199px) {
+      .workspace {
+        grid-template-columns: var(--rail-width) minmax(0, 1fr);
+      }
+
+      .inspector {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-end: 0;
+        width: min(440px, 100vw);
+        z-index: 40;
+        box-shadow: var(--shadow-float);
+        visibility: hidden;
+        transform: translateX(100%);
+        transition: transform 220ms var(--ease-out), visibility 220ms linear;
+      }
+
+      .workspace.is-inspector-open .inspector {
+        visibility: visible;
+        transform: translateX(0);
+      }
+
+      .inspector-close-btn {
+        display: inline-flex;
+      }
+
+      .inspector-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: oklch(14% 0.01 230 / 0.36);
+        z-index: 35;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .workspace,
+      .workspace.is-settings-open {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .rail {
+        display: none;
+      }
+
+      .mobile-header {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 16px;
+        background-color: var(--color-surface);
+        border-bottom: 1px solid var(--color-rule);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .mobile-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .mobile-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .mobile-filter-strip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .mobile-filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-rule-strong);
+        background-color: var(--color-paper);
+        color: var(--color-ink-secondary);
+        font-size: 0.86rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .mobile-filter-chip[aria-pressed="true"] {
+        background-color: var(--color-accent);
+        border-color: var(--color-accent);
+        color: var(--color-accent-ink);
+        font-weight: 600;
+      }
+
+      .ledger-main {
+        padding: 16px 16px 32px;
+      }
+    }
+
+    @media (max-width: 719px) {
+      .reconcile-strip {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .reconcile-cell {
+        border-inline-end: 0;
+        padding-inline-end: 0;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--color-rule);
+      }
+
+      .reconcile-cell:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .ledger-table thead {
+        display: none;
+      }
+
+      .ledger-table,
+      .ledger-table tbody {
+        display: block;
+        width: 100%;
+        table-layout: auto;
+      }
+
+      .ledger-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "invoice amount"
+          "client client"
+          "due status";
+        gap: 6px 12px;
+        padding: 14px 8px;
+        width: 100%;
+      }
+
+      .ledger-row td {
+        display: block;
+        width: auto;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .ledger-row td.col-invoice { grid-area: invoice; }
+      .ledger-row td.col-client { grid-area: client; }
+      .ledger-row td.col-due {
+        grid-area: due;
+        align-self: center;
+      }
+      .ledger-row td.col-due .due-cell {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .ledger-row td.col-status {
+        grid-area: status;
+        align-self: center;
+        justify-self: end;
+      }
+      .ledger-row td.col-amount {
+        grid-area: amount;
+        align-self: start;
+        justify-self: end;
+        text-align: end;
+      }
+
+      .form-grid-2,
+      .settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .line-builder-row {
+        grid-template-columns: minmax(0, 1fr) 72px 88px;
+        grid-template-areas:
+          "desc desc desc"
+          "qty rate total"
+          "remove remove remove";
+      }
+
+      .line-builder-row .li-field-desc { grid-area: desc; }
+      .line-builder-row .li-field-qty { grid-area: qty; }
+      .line-builder-row .li-field-rate { grid-area: rate; }
+      .line-builder-row .line-row-total { grid-area: total; justify-content: flex-end; }
+      .line-builder-row .li-field-remove { grid-area: remove; justify-self: start; }
+
+      .search-input,
+      .select-control,
+      .field-input,
+      .field-textarea {
+        font-size: 16px;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media (pointer: coarse), (max-width: 767px) {
+      .btn,
+      .nav-item,
+      .mobile-filter-chip,
+      .search-input,
+      .select-control {
+        min-height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .skeleton-bar::after {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to invoices</a>
+  <div class="workspace" id="workspace">
+    <!-- Left App Rail -->
+    <aside class="rail" aria-label="Workspace navigation">
+      <div class="brand-bar">
+        <div class="brand-id">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 10h12M8 14h8M8 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">Pulseboard</span>
+            <span class="brand-sub">12-person studio</span>
+          </div>
+        </div>
+      </div>
 
-<div class="app-shell">
-  <aside class="sidebar" aria-label="Workspace">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 5 14 3-7h5"/></svg>
-      </span>
-      <span class="brand-name">Pulseboard</span>
-    </div>
-    <p class="workspace-note">Billing for a 12-person studio</p>
+      <button type="button" class="btn btn-primary btn-full" id="rail-new-invoice">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3.25v9.5M3.25 8h9.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+        New invoice
+      </button>
 
-    <nav class="nav" aria-label="Main navigation">
-      <a class="nav-item is-active" href="#invoices" data-view="invoices" aria-current="page">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>
-        <span>Invoices</span>
-        <span class="nav-count" id="nav-count">6</span>
-      </a>
-      <a class="nav-item" href="#clients" data-view="clients">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5M18 20c0-2 1-3.5 3-4"/></svg>
-        <span>Clients</span>
-      </a>
-      <a class="nav-item" href="#payouts" data-view="payouts">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H5a2 2 0 0 1-2-2z"/><path d="M3 8V6a2 2 0 0 1 2-2h11"/><circle cx="16" cy="13" r="1"/></svg>
-        <span>Payouts</span>
-      </a>
-      <a class="nav-item" href="#settings" data-view="settings">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21H9v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L3.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H2v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L3.2 7 6 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L20.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H22v4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-        <span>Settings</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-foot">
-      <p>Invoice data in this preview is sample data.</p>
-    </div>
-  </aside>
-
-  <div class="content">
-    <header class="topbar">
-      <div class="breadcrumb">Workspace / Billing / <strong id="breadcrumb-current">Invoices</strong></div>
-      <div class="topbar-end">
-        <button class="icon-button" type="button" id="about-button" aria-label="About this preview" title="About this preview">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <nav class="rail-group" aria-label="Invoice status filters">
+        <span class="rail-group-label">Invoices</span>
+        <button type="button" class="nav-item" data-filter="all" aria-pressed="true">
+          <span class="nav-item-left">
+            <svg class="nav-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M5.5 6h5M5.5 8.5h5M5.5 11h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>All invoices</span>
+          </span>
+          <span class="nav-count" data-count="all">0</span>
         </button>
-        <span class="avatar" title="Signed in as studio admin">SA</span>
+        <button type="button" class="nav-item" data-filter="overdue" aria-pressed="false">
+          <span class="nav-item-left">
+            <svg class="nav-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 5.25v3.25M8 10.75h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <span>Overdue</span>
+          </span>
+          <span class="nav-count" data-count="overdue">0</span>
+        </button>
+        <button type="button" class="nav-item" data-filter="pending" aria-pressed="false">
+          <span class="nav-item-left">
+            <svg class="nav-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 5v3.25l2 1.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Pending</span>
+          </span>
+          <span class="nav-count" data-count="pending">0</span>
+        </button>
+        <button type="button" class="nav-item" data-filter="paid" aria-pressed="false">
+          <span class="nav-item-left">
+            <svg class="nav-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M5.75 8.25l1.5 1.5 3-3.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Paid</span>
+          </span>
+          <span class="nav-count" data-count="paid">0</span>
+        </button>
+      </nav>
+
+      <div class="rail-group">
+        <span class="rail-group-label">Workspace</span>
+        <button type="button" class="nav-item" id="nav-settings-btn" aria-current="false">
+          <span class="nav-item-left">
+            <svg class="nav-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.25" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 2.25v1.3M8 12.45v1.3M2.25 8h1.3M12.45 8h1.3M3.9 3.9l.95.95M11.15 11.15l.95.95M12.1 3.9l-.95.95M4.85 11.15l-.95.95" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>Billing settings</span>
+          </span>
+        </button>
+        <button type="button" class="nav-item" id="theme-cycle-btn">
+          <span class="nav-item-left">
+            <svg class="nav-item-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M8 2v1.25M8 12.75V14M2 8h1.25M12.75 8H14M3.75 3.75l.9.9M11.35 11.35l.9.9M12.25 3.75l-.9.9M4.65 11.35l-.9.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span id="theme-cycle-label">Theme: System</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="rail-footer">
+        <p class="rail-note">Illustrative studio ledger. Edits, reminders, and new invoices persist locally in this browser.</p>
+      </div>
+    </aside>
+
+    <!-- Mobile / Tablet Sticky Bar -->
+    <header class="mobile-header">
+      <div class="mobile-header-row">
+        <div class="brand-id">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 10h12M8 14h8M8 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">Pulseboard</span>
+            <span class="brand-sub">Studio billing</span>
+          </div>
+        </div>
+        <div class="mobile-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="mobile-settings-btn">Settings</button>
+          <button type="button" class="btn btn-primary btn-sm" id="mobile-new-invoice">New invoice</button>
+        </div>
+      </div>
+      <div class="mobile-filter-strip" role="group" aria-label="Filter invoices by status">
+        <button type="button" class="mobile-filter-chip" data-filter="all" aria-pressed="true">
+          All <span class="mono" data-count-mobile="all">0</span>
+        </button>
+        <button type="button" class="mobile-filter-chip" data-filter="overdue" aria-pressed="false">
+          Overdue <span class="mono" data-count-mobile="overdue">0</span>
+        </button>
+        <button type="button" class="mobile-filter-chip" data-filter="pending" aria-pressed="false">
+          Pending <span class="mono" data-count-mobile="pending">0</span>
+        </button>
+        <button type="button" class="mobile-filter-chip" data-filter="paid" aria-pressed="false">
+          Paid <span class="mono" data-count-mobile="paid">0</span>
+        </button>
       </div>
     </header>
 
-    <main id="main-content" tabindex="-1">
-      <section id="invoices" aria-labelledby="page-title">
-        <div class="page-head">
-          <div>
-            <h1 id="page-title">Invoices</h1>
-            <p class="page-sub" id="page-summary"></p>
+    <!-- Primary Working View -->
+    <main class="ledger-main" id="main-content">
+      <div id="invoices-view">
+        <div class="ledger-header">
+          <div class="ledger-title-group">
+            <h1 class="ledger-title" id="view-heading">All invoices</h1>
+            <span class="ledger-subtitle" id="view-subtitle">December 2026 billing cycle</span>
           </div>
-          <button class="btn btn-primary" type="button" id="create-button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Create invoice
-          </button>
-        </div>
-
-        <div class="toolbar">
-          <div class="search-field">
-            <label class="sr-only" for="search-input">Search invoices by number or client</label>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
-            <input id="search-input" type="search" placeholder="Search by invoice or client" autocomplete="off">
-            <button class="search-clear" type="button" id="search-clear" aria-label="Clear search" hidden>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          <div class="ledger-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M13.25 8a5.25 5.25 0 1 1-1.35-3.5M13.25 2.75v2.5h-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Refresh
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.75v7.5m0 0l-2.75-2.75M8 10.25l2.75-2.75M3 13.25h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Export CSV
             </button>
           </div>
+        </div>
 
-          <div class="tabs" role="tablist" aria-label="Filter invoices by status">
-            <button class="tab" type="button" role="tab" id="tab-all" data-status="all" aria-selected="true" aria-controls="result-region" tabindex="0">All <span class="tab-count" data-count="all"></span></button>
-            <button class="tab" type="button" role="tab" id="tab-overdue" data-status="overdue" aria-selected="false" aria-controls="result-region" tabindex="-1">Overdue <span class="tab-count" data-count="overdue"></span></button>
-            <button class="tab" type="button" role="tab" id="tab-pending" data-status="pending" aria-selected="false" aria-controls="result-region" tabindex="-1">Pending <span class="tab-count" data-count="pending"></span></button>
-            <button class="tab" type="button" role="tab" id="tab-paid" data-status="paid" aria-selected="false" aria-controls="result-region" tabindex="-1">Paid <span class="tab-count" data-count="paid"></span></button>
+        <section class="reconcile-strip" aria-label="Billing reconciliation summary">
+          <div class="reconcile-cell">
+            <span class="reconcile-label">Open receivables</span>
+            <div class="reconcile-value-row">
+              <span class="reconcile-figure" id="metric-outstanding">$0.00</span>
+              <span class="reconcile-delta" id="metric-outstanding-note">0 open invoices</span>
+            </div>
+          </div>
+          <div class="reconcile-cell">
+            <span class="reconcile-label">Overdue balance</span>
+            <div class="reconcile-value-row">
+              <span class="reconcile-figure" id="metric-overdue">$0.00</span>
+              <span class="reconcile-delta is-urgent" id="metric-overdue-note">0 overdue</span>
+            </div>
+          </div>
+          <div class="reconcile-cell">
+            <span class="reconcile-label">Collected (Nov–Dec)</span>
+            <div class="reconcile-value-row">
+              <span class="reconcile-figure" id="metric-collected">$0.00</span>
+              <span class="reconcile-delta" id="metric-collected-note">0 settled</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <label for="invoice-search" class="sr-only">Search invoices by ID, client, or project</label>
+            <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input
+              id="invoice-search"
+              class="search-input"
+              type="search"
+              placeholder="Search invoice #, client, project, or lead"
+              autocomplete="off"
+            >
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </div>
+
+          <div class="sort-group">
+            <label for="sort-select" class="sort-label">Sort by</label>
+            <select id="sort-select" class="select-control">
+              <option value="priority">Priority (Overdue first)</option>
+              <option value="due-asc">Due date (Earliest)</option>
+              <option value="amount-desc">Amount (High to low)</option>
+              <option value="id-desc">Invoice # (Newest)</option>
+            </select>
           </div>
         </div>
 
-        <div class="state-bar">
-          <span class="state-label" id="state-label">Preview state</span>
-          <div class="segmented" role="group" aria-labelledby="state-label">
-            <button class="segment" type="button" data-preview="full" aria-pressed="true">Full data</button>
-            <button class="segment" type="button" data-preview="loading" aria-pressed="false">Loading</button>
-            <button class="segment" type="button" data-preview="empty" aria-pressed="false">Empty</button>
-            <button class="segment" type="button" data-preview="error" aria-pressed="false">Error</button>
+        <div class="status-banner" id="status-banner" role="status" hidden>
+          <span id="status-banner-text"></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="status-banner-action">Retry</button>
+        </div>
+
+        <div class="table-region" id="table-region" aria-live="polite">
+          <table class="ledger-table" id="ledger-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-invoice">Invoice &amp; scope</th>
+                <th scope="col" class="col-client">Client</th>
+                <th scope="col" class="col-due">Due date</th>
+                <th scope="col" class="col-status">Status</th>
+                <th scope="col" class="col-amount col-num">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <h2 class="empty-title" id="empty-title">No matching invoices</h2>
+            <p class="empty-desc" id="empty-desc">Try clearing the active search or switching back to all invoices.</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="empty-reset-btn">Clear filters</button>
           </div>
-        </div>
-
-        <div id="result-region" role="tabpanel" aria-labelledby="tab-all" aria-busy="false"></div>
-        <p class="sr-only" id="result-status" role="status" aria-live="polite"></p>
-      </section>
-
-      <section class="secondary-view" id="secondary-view" aria-labelledby="secondary-title" hidden>
-        <h1 id="secondary-title"></h1>
-        <p id="secondary-copy"></p>
-        <button class="btn btn-secondary" type="button" id="back-to-invoices">Back to invoices</button>
-      </section>
-    </main>
-  </div>
-</div>
-
-<dialog class="drawer" id="detail-dialog" aria-labelledby="detail-title">
-  <div class="drawer-head">
-    <div>
-      <p class="drawer-kicker" id="detail-number"></p>
-      <h2 id="detail-title"></h2>
-    </div>
-    <button class="icon-button" type="button" id="detail-close" aria-label="Close invoice details">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-    </button>
-  </div>
-  <div class="drawer-body" id="detail-body"></div>
-  <div class="drawer-foot">
-    <button class="btn btn-secondary" type="button" id="copy-link">Copy invoice link</button>
-    <button class="btn btn-primary" type="button" id="mark-paid">Mark as paid</button>
-  </div>
-</dialog>
-
-<dialog class="modal" id="create-dialog" aria-labelledby="create-title">
-  <form id="create-form" novalidate>
-    <div class="modal-head">
-      <h2 id="create-title">Create invoice</h2>
-      <button class="icon-button" type="button" id="create-close" aria-label="Close create invoice form">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <div class="form-grid">
-        <div class="field full">
-          <label for="form-client">Client</label>
-          <input id="form-client" name="client" type="text" placeholder="e.g. Northstar Labs" required autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="form-number">Invoice number</label>
-          <input id="form-number" name="number" type="text" required>
-        </div>
-        <div class="field">
-          <label for="form-amount">Amount (USD)</label>
-          <input id="form-amount" name="amount" type="number" min="1" step="1" placeholder="0" required>
-        </div>
-        <div class="field">
-          <label for="form-issued">Issue date</label>
-          <input id="form-issued" name="issued" type="date" required>
-        </div>
-        <div class="field">
-          <label for="form-due">Due date</label>
-          <input id="form-due" name="due" type="date" required>
-        </div>
-        <div class="field full">
-          <label for="form-status">Status</label>
-          <select id="form-status" name="status">
-            <option value="Pending" selected>Pending</option>
-            <option value="Overdue">Overdue</option>
-            <option value="Paid">Paid</option>
-          </select>
-        </div>
-        <div class="field full">
-          <label for="form-note">Note (optional)</label>
-          <textarea id="form-note" name="note" placeholder="Payment terms or context for the client"></textarea>
         </div>
       </div>
-      <p class="form-error" id="form-error" role="alert" hidden></p>
-      <p class="form-hint">Adds to this preview queue only. Nothing is sent to a client.</p>
+
+      <!-- Studio Billing Settings View -->
+      <section class="settings-view" id="settings-view" hidden aria-labelledby="settings-heading">
+        <div class="ledger-header">
+          <div class="ledger-title-group">
+            <h1 class="ledger-title" id="settings-heading">Billing settings</h1>
+            <span class="ledger-subtitle">Studio defaults for new invoices and reminders</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="back-to-invoices-btn">Back to invoices</button>
+        </div>
+
+        <form id="settings-form" novalidate>
+          <div class="settings-section">
+            <h2 class="section-heading">Studio profile</h2>
+            <div class="settings-grid">
+              <div class="field-group">
+                <label class="field-label" for="set-studio-name">Studio name</label>
+                <input class="field-input" id="set-studio-name" type="text" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="set-prefix">Invoice prefix</label>
+                <input class="field-input mono" id="set-prefix" type="text" maxlength="8" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-heading">Invoice &amp; reminder defaults</h2>
+            <div class="settings-grid">
+              <div class="field-group">
+                <label class="field-label" for="set-terms">Default payment terms</label>
+                <select class="field-input" id="set-terms">
+                  <option value="15">Net 15</option>
+                  <option value="30">Net 30</option>
+                  <option value="0">Due on receipt</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="set-tax">Default tax rate (%)</label>
+                <input class="field-input tabular" id="set-tax" type="number" min="0" max="30" step="0.5">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="set-rate">Default studio hourly rate ($)</label>
+                <input class="field-input tabular" id="set-rate" type="number" min="25" max="1000" step="5">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="set-theme">Workspace appearance</label>
+                <select class="field-input" id="set-theme">
+                  <option value="system">System default</option>
+                  <option value="light">Light (Ledger paper)</option>
+                  <option value="dark">Dark (Low-glare)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-heading">Local workspace data</h2>
+            <p class="empty-desc">Restore the initial 8 studio invoices if you want a clean slate.</p>
+            <div class="settings-footer">
+              <button type="submit" class="btn btn-primary">Save settings</button>
+              <button type="button" class="btn btn-secondary" id="restore-defaults-btn">Restore initial ledger</button>
+              <span class="save-status" id="settings-save-status" role="status"></span>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Mobile Inspector Backdrop -->
+    <div class="inspector-backdrop" id="inspector-backdrop" hidden></div>
+
+    <!-- Right Inspector Column -->
+    <aside class="inspector" id="inspector" aria-label="Invoice inspector">
+      <div id="inspector-content"></div>
+    </aside>
+  </div>
+
+  <!-- Create New Invoice Modal (<dialog>) -->
+  <dialog class="invoice-dialog" id="new-invoice-dialog" aria-labelledby="new-invoice-title">
+    <form class="dialog-shell" id="new-invoice-form" novalidate>
+      <div class="dialog-header">
+        <h2 class="dialog-title" id="new-invoice-title">Create invoice</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-dialog-btn" aria-label="Close new invoice dialog">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="new-client">Client organization</label>
+            <input class="field-input" id="new-client" type="text" placeholder="e.g. Harborline Marine Insurance" required>
+            <span class="field-error" id="err-client" hidden></span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="new-email">Billing email</label>
+            <input class="field-input" id="new-email" type="email" placeholder="ap@client.com" required>
+            <span class="field-error" id="err-email" hidden></span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="new-project">Project or retainer scope</label>
+          <input class="field-input" id="new-project" type="text" placeholder="e.g. Design system sprint — December" required>
+          <span class="field-error" id="err-project" hidden></span>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="new-issue-date">Issue date</label>
+            <input class="field-input" id="new-issue-date" type="date" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="new-terms">Payment terms</label>
+            <select class="field-input" id="new-terms">
+              <option value="15">Net 15</option>
+              <option value="30" selected>Net 30</option>
+              <option value="0">Due on receipt</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="new-lead">Studio project lead</label>
+            <select class="field-input" id="new-lead">
+              <option value="Maren Lind">Maren Lind (Design Director)</option>
+              <option value="Devon Park">Devon Park (Staff Engineer)</option>
+              <option value="Sora Takahashi">Sora Takahashi (Product Design)</option>
+              <option value="Tessa Vance">Tessa Vance (Producer)</option>
+              <option value="Lukas Novak">Lukas Novak (Frontend Lead)</option>
+              <option value="Priya Nair">Priya Nair (Accessibility &amp; QA)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="new-tax">Tax rate (%)</label>
+            <input class="field-input tabular" id="new-tax" type="number" min="0" max="30" step="0.5" value="0">
+          </div>
+        </div>
+
+        <div class="line-builder">
+          <div class="line-builder-head">
+            <span class="field-label">Line items</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="add-line-item-btn">Add line item</button>
+          </div>
+          <div id="line-items-builder"></div>
+          <span class="field-error" id="err-lines" hidden></span>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <div class="dialog-total-preview" id="dialog-total-preview">Total: $0.00</div>
+        <div class="dialog-btn-group">
+          <button type="button" class="btn btn-secondary" id="cancel-dialog-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submit-invoice-btn">Create invoice</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Undo Toast -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast" hidden>
+      <span id="toast-message"></span>
+      <button type="button" class="toast-undo" id="toast-undo-btn" hidden>Undo</button>
+      <button type="button" class="toast-close" id="toast-close-btn" aria-label="Dismiss notification">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
-    <div class="modal-foot">
-      <button class="btn btn-secondary" type="button" id="create-cancel">Cancel</button>
-      <button class="btn btn-primary" type="submit">Add to queue</button>
-    </div>
-  </form>
-</dialog>
+  </div>
 
-<div class="toast" id="toast" role="status" hidden></div>
+  <script>
+    (function () {
+      "use strict";
 
-<script>
-  const invoices = [
-    {
-      id: "INV-2048", client: "Northstar Labs", issued: "2026-09-12", due: "2026-10-12", amount: 18400, status: "Overdue", terms: "Net 30",
-      note: "Second follow-up sent to the client on Oct 24.",
-      items: [
-        { label: "Discovery and UX sprint", detail: "2 weeks", amount: 7200 },
-        { label: "Design system build", detail: "Component library", amount: 8000 },
-        { label: "QA handoff", detail: "Testing and fixes", amount: 3200 }
-      ]
-    },
-    {
-      id: "INV-2047", client: "Fieldnote Studio", issued: "2026-09-18", due: "2026-10-18", amount: 9600, status: "Overdue", terms: "Net 30",
-      note: "Awaiting approved purchase order from the client.",
-      items: [
-        { label: "Frontend milestone 2", detail: "Dashboard screens", amount: 6400 },
-        { label: "Bug-fix block", detail: "16 hours", amount: 3200 }
-      ]
-    },
-    {
-      id: "INV-2046", client: "Vela Health", issued: "2026-11-04", due: "2026-12-04", amount: 12750, status: "Pending", terms: "Net 30",
-      note: "Payment is scheduled with the client's finance team.",
-      items: [
-        { label: "Platform architecture", detail: "Technical design", amount: 7650 },
-        { label: "API integration", detail: "Three services", amount: 5100 }
-      ]
-    },
-    {
-      id: "INV-2045", client: "Brightline Retail", issued: "2026-11-12", due: "2026-12-12", amount: 6450, status: "Pending", terms: "Net 30",
-      note: "Deposit received; balance due at milestone sign-off.",
-      items: [
-        { label: "Mobile onboarding UI", detail: "iOS and Android", amount: 4200 },
-        { label: "Analytics wiring", detail: "Event tracking", amount: 2250 }
-      ]
-    },
-    {
-      id: "INV-2044", client: "Orbital Freight", issued: "2026-10-12", due: "2026-11-11", amount: 7200, status: "Paid", terms: "Net 30",
-      note: "Paid in full on Nov 6.",
-      items: [
-        { label: "Data migration", detail: "Legacy to new schema", amount: 4800 },
-        { label: "Deployment support", detail: "Launch week", amount: 2400 }
-      ]
-    },
-    {
-      id: "INV-2043", client: "Kite and Compass", issued: "2026-10-05", due: "2026-11-04", amount: 14800, status: "Paid", terms: "Net 30",
-      note: "Paid in full on Oct 29.",
-      items: [
-        { label: "Q4 product build", detail: "Feature scope", amount: 11100 },
-        { label: "Accessibility pass", detail: "Audit and fixes", amount: 3700 }
-      ]
-    }
-  ];
+      const TODAY_ISO = "2026-12-01";
+      const STORAGE_KEY = "pulseboard.billing.v1";
 
-  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-  const state = { status: "all", query: "", preview: "full", view: "invoices" };
-  let nextNumber = 2049;
-  let activeId = null;
-  let lastFocus = null;
-  let toastTimer = null;
+      const INITIAL_SETTINGS = {
+        studioName: "Pulseboard Studio",
+        prefix: "INV-",
+        defaultTerms: 30,
+        defaultTax: 0,
+        defaultRate: 180,
+        theme: "system"
+      };
 
-  const el = (id) => document.getElementById(id);
-  const region = el("result-region");
-  const detailDialog = el("detail-dialog");
-  const createDialog = el("create-dialog");
+      const INITIAL_INVOICES = [
+        {
+          id: "INV-2049",
+          client: "Nordvik-Kallström Architectural Partners GmbH & Co. KG",
+          contactName: "Henrik Lindqvist",
+          contactEmail: "finance@nordvik-kallstrom.example",
+          project: "Design system & multi-region web platform (Phase 3)",
+          lead: "Maren Lind",
+          issueDate: "2026-10-18",
+          dueDate: "2026-11-17",
+          terms: "Net 30",
+          status: "overdue",
+          paidDate: null,
+          taxRate: 0,
+          lineItems: [
+            { description: "Design system token architecture & Figma library", role: "2 Senior Designers · 96 hrs", qty: 96, rate: 185 },
+            { description: "Component engineering & accessibility audit", role: "3 Engineers · 128 hrs", qty: 128, rate: 195 },
+            { description: "Release governance & studio handoff workshop", role: "Producer + Lead · 32 hrs", qty: 32, rate: 188.4375 }
+          ],
+          timeline: [
+            { type: "created", title: "Invoice created", detail: "Prepared by Maren Lind for Phase 3 milestone", time: "2026-10-18 09:15" },
+            { type: "sent", title: "Sent to Henrik Lindqvist", detail: "Delivered to finance@nordvik-kallstrom.example", time: "2026-10-18 09:22" },
+            { type: "viewed", title: "Viewed by client finance", detail: "Opened from Munich accounting office", time: "2026-10-21 14:08" },
+            { type: "reminder", title: "Payment reminder sent", detail: "Automated 7-day overdue follow-up delivered", time: "2026-11-24 10:00" }
+          ]
+        },
+        {
+          id: "INV-2048",
+          client: "Kestrel Freight Systems",
+          contactName: "Nadia Okafor",
+          contactEmail: "ap@kestrelfreight.example",
+          project: "Dispatch console & route telemetry UI",
+          lead: "Devon Park",
+          issueDate: "2026-11-09",
+          dueDate: "2026-11-24",
+          terms: "Net 15",
+          status: "overdue",
+          paidDate: null,
+          taxRate: 0,
+          lineItems: [
+            { description: "Live fleet map & route exception table", role: "2 Engineers · 64 hrs", qty: 64, rate: 190 },
+            { description: "Operator keyboard workflow & QA pass", role: "Design + QA · 36 hrs", qty: 36, rate: 173.3333 }
+          ],
+          timeline: [
+            { type: "created", title: "Invoice created", detail: "Sprint 4 telemetry delivery", time: "2026-11-09 11:10" },
+            { type: "sent", title: "Sent to Nadia Okafor", detail: "Delivered to ap@kestrelfreight.example", time: "2026-11-09 11:14" },
+            { type: "viewed", title: "Viewed by client AP", detail: "Confirmed receipt in procurement queue", time: "2026-11-12 16:40" }
+          ]
+        },
+        {
+          id: "INV-2047",
+          client: "Cairn BioLabs",
+          contactName: "Dr. Samira Patel",
+          contactEmail: "billing@cairnbiolabs.example",
+          project: "Lab sample tracker & clinician portal",
+          lead: "Sora Takahashi",
+          issueDate: "2026-11-08",
+          dueDate: "2026-12-08",
+          terms: "Net 30",
+          status: "pending",
+          paidDate: null,
+          taxRate: 0,
+          lineItems: [
+            { description: "Specimen intake flow & barcode validation", role: "Product Design · 56 hrs", qty: 56, rate: 180 },
+            { description: "Clinician dashboard & audit export", role: "Frontend + Backend · 76 hrs", qty: 76, rate: 191.0526 }
+          ],
+          timeline: [
+            { type: "created", title: "Invoice created", detail: "November milestone billing", time: "2026-11-08 10:00" },
+            { type: "sent", title: "Sent to Dr. Samira Patel", detail: "Delivered to billing@cairnbiolabs.example", time: "2026-11-08 10:06" },
+            { type: "viewed", title: "Viewed by client", detail: "Approved for Dec 5 ACH batch", time: "2026-11-14 09:32" }
+          ]
+        },
+        {
+          id: "INV-2046",
+          client: "Harborline Marine Insurance",
+          contactName: "Claire Beaumont",
+          contactEmail: "payables@harborlinemarine.example",
+          project: "Underwriting workflow audit & prototype",
+          lead: "Tessa Vance",
+          issueDate: "2026-11-12",
+          dueDate: "2026-12-12",
+          terms: "Net 30",
+          status: "pending",
+          paidDate: null,
+          taxRate: 0,
+          lineItems: [
+            { description: "Field interviews & claim triage mapping", role: "Research + Producer · 40 hrs", qty: 40, rate: 175 },
+            { description: "Interactive quoting workbench prototype", role: "Design + Frontend · 38 hrs", qty: 38, rate: 190.7895 }
+          ],
+          timeline: [
+            { type: "created", title: "Invoice created", detail: "Discovery phase complete", time: "2026-11-12 15:20" },
+            { type: "sent", title: "Sent to Claire Beaumont", detail: "Delivered to payables@harborlinemarine.example", time: "2026-11-12 15:25" }
+          ]
+        },
+        {
+          id: "INV-2045",
+          client: "Fieldwork Roasters",
+          contactName: "Owen Callahan",
+          contactEmail: "accounts@fieldworkroasters.example",
+          project: "Wholesale ordering portal retainer (Nov)",
+          lead: "Maren Lind",
+          issueDate: "2026-11-18",
+          dueDate: "2026-12-18",
+          terms: "Net 30",
+          status: "pending",
+          paidDate: null,
+          taxRate: 0,
+          lineItems: [
+            { description: "Monthly product & engineering retainer", role: "Studio pod · Fixed monthly", qty: 1, rate: 6800 },
+            { description: "Roast schedule CSV import tool", role: "Engineering · 5 hrs", qty: 5, rate: 200 }
+          ],
+          timeline: [
+            { type: "created", title: "Invoice created", detail: "November monthly retainer", time: "2026-11-18 08:45" },
+            { type: "sent", title: "Sent to Owen Callahan", detail: "Delivered to accounts@fieldworkroasters.example", time: "2026-11-18 08:48" }
+          ]
+        },
+        {
+          id: "INV-2044",
+          client: "Sable & Pine Press",
+          contactName: "Miriam Hale",
+          contactEmail: "miriam@sablepine.example",
+          project: "Catalog typography & storefront build",
+          lead: "Lukas Novak",
+          issueDate: "2026-10-21",
+          dueDate: "2026-11-20",
+          terms: "Net 30",
+          status: "paid",
+          paidDate: "2026-11-18",
+          taxRate: 0,
+          lineItems: [
+            { description: "Editorial catalog layout & webfont pairing", role: "Design · 45 hrs", qty: 45, rate: 180 },
+            { description: "Static storefront & checkout integration", role: "Engineering · 42 hrs", qty: 42, rate: 200 }
+          ],
+          timeline: [
+            { type: "created", title: "Invoice created", detail: "Final launch invoice", time: "2026-10-21 13:10" },
+            { type: "sent", title: "Sent to Miriam Hale", detail: "Delivered to miriam@sablepine.example", time: "2026-10-21 13:12" },
+            { type: "paid", title: "Payment received ($16,500.00)", detail: "ACH transfer #ACH-99214 cleared", time: "2026-11-18 11:04" }
+          ]
+        },
+        {
+          id: "INV-2043",
+          client: "Vespera Acoustic Lab",
+          contactName: "Jonas Richter",
+          contactEmail: "finance@vespera-audio.example",
+          project: "Hardware companion app v2.4 sprint",
+          lead: "Devon Park",
+          issueDate: "2026-10-15",
+          dueDate: "2026-11-14",
+          terms: "Net 30",
+          status: "paid",
+          paidDate: "2026-11-12",
+          taxRate: 0,
+          lineItems: [
+            { description: "EQ preset sync & firmware updater UI", role: "Design + Mobile · 96 hrs", qty: 96, rate: 195 },
+            { description: "Bluetooth calibration test harness", role: "Systems Engineer · 64 hrs", qty: 64, rate: 195 }
+          ],
+          timeline: [
+            { type: "created", title: "Invoice created", detail: "v2.4 release milestone", time: "2026-10-15 16:00" },
+            { type: "sent", title: "Sent to Jonas Richter", detail: "Delivered to finance@vespera-audio.example", time: "2026-10-15 16:04" },
+            { type: "paid", title: "Payment received ($31,200.00)", detail: "SEPA wire settled", time: "2026-11-12 09:41" }
+          ]
+        },
+        {
+          id: "INV-2042",
+          client: "Clearwater Civic Transit",
+          contactName: "Elena Morales",
+          contactEmail: "ap@clearwatertransit.example",
+          project: "Rider timetable accessibility remediation",
+          lead: "Priya Nair",
+          issueDate: "2026-10-06",
+          dueDate: "2026-11-05",
+          terms: "Net 30",
+          status: "paid",
+          paidDate: "2026-11-04",
+          taxRate: 0,
+          lineItems: [
+            { description: "WCAG 2.2 AA audit & screen-reader fixes", role: "Accessibility Lead · 38 hrs", qty: 38, rate: 185 },
+            { description: "High-contrast timetable templates", role: "Frontend · 26 hrs", qty: 26, rate: 187.3077 }
+          ],
+          timeline: [
+            { type: "created", title: "Invoice created", detail: "Remediation sign-off", time: "2026-10-06 10:30" },
+            { type: "sent", title: "Sent to Elena Morales", detail: "Delivered to ap@clearwatertransit.example", time: "2026-10-06 10:35" },
+            { type: "paid", title: "Payment received ($11,900.00)", detail: "Municipal check #44180 cleared", time: "2026-11-04 15:18" }
+          ]
+        }
+      ];
 
-  function formatDate(iso) {
-    return new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  }
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
 
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-  }
-
-  function statusClass(status) {
-    return "badge badge-" + status.toLowerCase();
-  }
-
-  function badge(status) {
-    return '<span class="' + statusClass(status) + '">' + escapeHtml(status) + "</span>";
-  }
-
-  function chevronIcon() {
-    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  }
-
-  function readUrl() {
-    const params = new URL(window.location.href).searchParams;
-    const status = (params.get("status") || "all").toLowerCase();
-    state.status = ["all", "overdue", "pending", "paid"].includes(status) ? status : "all";
-    state.query = params.get("q") || "";
-    const preview = (params.get("state") || "full").toLowerCase();
-    state.preview = ["full", "loading", "empty", "error"].includes(preview) ? preview : "full";
-    const hash = window.location.hash.replace("#", "");
-    if (["clients", "payouts", "settings"].includes(hash)) state.view = hash;
-  }
-
-  function writeUrl() {
-    try {
-      const url = new URL(window.location.href);
-      if (state.status === "all") url.searchParams.delete("status"); else url.searchParams.set("status", state.status);
-      if (state.query) url.searchParams.set("q", state.query); else url.searchParams.delete("q");
-      if (state.preview === "full") url.searchParams.delete("state"); else url.searchParams.set("state", state.preview);
-      window.history.replaceState(null, "", url);
-    } catch (error) {
-      // File URLs can refuse history writes; the in-page state still works.
-    }
-  }
-
-  function counts() {
-    return {
-      all: invoices.length,
-      overdue: invoices.filter((invoice) => invoice.status === "Overdue").length,
-      pending: invoices.filter((invoice) => invoice.status === "Pending").length,
-      paid: invoices.filter((invoice) => invoice.status === "Paid").length
-    };
-  }
-
-  function renderSummary() {
-    if (state.preview !== "full") {
-      const previewCopy = { loading: "Loading invoice queue", empty: "No invoices in this queue", error: "Invoice queue unavailable" };
-      el("page-summary").textContent = previewCopy[state.preview];
-      el("nav-count").textContent = "—";
-      document.querySelectorAll(".tab-count").forEach((node) => { node.textContent = "—"; });
-      return;
-    }
-
-    const unpaid = invoices.filter((invoice) => invoice.status !== "Paid");
-    const total = unpaid.reduce((sum, invoice) => sum + invoice.amount, 0);
-    const overdueCount = invoices.filter((invoice) => invoice.status === "Overdue").length;
-    el("page-summary").innerHTML =
-      '<span class="summary-item">' + invoices.length + " in queue</span>" +
-      '<span class="summary-item">' + money.format(total) + " unpaid</span>" +
-      '<span class="summary-item">' + overdueCount + " overdue</span>";
-    el("nav-count").textContent = invoices.length;
-
-    const byStatus = counts();
-    document.querySelectorAll(".tab-count").forEach((node) => {
-      node.textContent = byStatus[node.dataset.count];
-    });
-  }
-
-  function renderControls() {
-    document.querySelectorAll(".tab").forEach((tab) => {
-      const active = tab.dataset.status === state.status;
-      tab.setAttribute("aria-selected", String(active));
-      tab.tabIndex = active ? 0 : -1;
-    });
-    region.setAttribute("aria-labelledby", "tab-" + state.status);
-    document.querySelectorAll(".segment").forEach((segment) => {
-      segment.setAttribute("aria-pressed", String(segment.dataset.preview === state.preview));
-    });
-    const searchInput = el("search-input");
-    if (searchInput.value !== state.query) searchInput.value = state.query;
-    el("search-clear").hidden = state.query.length === 0;
-  }
-
-  function announce(message) {
-    const status = el("result-status");
-    if (status.textContent !== message) status.textContent = message;
-  }
-
-  function filteredInvoices() {
-    const query = state.query.trim().toLowerCase();
-    return invoices.filter((invoice) => {
-      const matchesStatus = state.status === "all" || invoice.status.toLowerCase() === state.status;
-      const matchesQuery = !query || invoice.id.toLowerCase().includes(query) || invoice.client.toLowerCase().includes(query);
-      return matchesStatus && matchesQuery;
-    });
-  }
-
-  function skeletonTable() {
-    let rows = "";
-    for (let i = 0; i < 5; i += 1) {
-      rows +=
-        '<tr aria-hidden="true">' +
-        '<td class="skeleton-cell"><div class="skeleton"></div></td>' +
-        '<td class="skeleton-cell"><div class="skeleton wide"></div></td>' +
-        '<td class="skeleton-cell"><div class="skeleton short"></div></td>' +
-        '<td class="skeleton-cell"><div class="skeleton short"></div></td>' +
-        '<td class="skeleton-cell"><div class="skeleton short"></div></td>' +
-        '<td class="skeleton-cell"><div class="skeleton"></div></td>' +
-        '<td class="skeleton-cell"></td>' +
-        "</tr>";
-    }
-    return '<table class="invoice-table"><caption class="sr-only">Loading invoice queue</caption>' +
-      "<thead><tr><th scope=\"col\">Invoice</th><th scope=\"col\">Client</th><th scope=\"col\">Issued</th><th scope=\"col\">Due</th><th scope=\"col\" class=\"num\">Amount</th><th scope=\"col\">Status</th><th scope=\"col\"><span class=\"sr-only\">Details</span></th></tr></thead>" +
-      "<tbody>" + rows + "</tbody></table>";
-  }
-
-  function statePanel(icon, heading, copy, buttonLabel, action) {
-    return '<div class="state-panel">' + icon +
-      "<h2>" + heading + "</h2><p>" + copy + "</p>" +
-      '<button class="btn btn-secondary" type="button" data-action="' + action + '">' + buttonLabel + "</button></div>";
-  }
-
-  const inboxIcon = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg>';
-  const warningIcon = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>';
-  const searchIcon = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>';
-
-  function table(invoiceList) {
-    const rows = invoiceList.map((invoice) =>
-      '<tr data-id="' + escapeHtml(invoice.id) + '">' +
-      '<th scope="row"><button class="invoice-link" type="button" data-open="' + escapeHtml(invoice.id) + '">' + escapeHtml(invoice.id) + "</button></th>" +
-      '<td class="client-name" data-label="Client">' + escapeHtml(invoice.client) + "</td>" +
-      '<td class="date" data-label="Issued">' + formatDate(invoice.issued) + "</td>" +
-      '<td class="date" data-label="Due">' + formatDate(invoice.due) + "</td>" +
-      '<td class="num amount" data-label="Amount">' + money.format(invoice.amount) + "</td>" +
-      "<td data-label=\"Status\">" + badge(invoice.status) + "</td>" +
-      '<td class="open-detail-cell"><button class="open-detail" type="button" data-open="' + escapeHtml(invoice.id) + '" aria-label="View details for invoice ' + escapeHtml(invoice.id) + '">' + chevronIcon() + "</button></td>" +
-      "</tr>"
-    ).join("");
-
-    return '<table class="invoice-table"><caption class="sr-only">Invoice queue, filtered by ' + escapeHtml(state.status) + "</caption>" +
-      "<thead><tr><th scope=\"col\">Invoice</th><th scope=\"col\">Client</th><th scope=\"col\">Issued</th><th scope=\"col\">Due</th><th scope=\"col\" class=\"num\">Amount</th><th scope=\"col\">Status</th><th scope=\"col\"><span class=\"sr-only\">Details</span></th></tr></thead>" +
-      "<tbody>" + rows + "</tbody></table>";
-  }
-
-  function renderResults() {
-    region.setAttribute("aria-busy", String(state.preview === "loading"));
-
-    if (state.preview === "loading") {
-      region.innerHTML = skeletonTable();
-      announce("Loading invoices");
-      return;
-    }
-    if (state.preview === "empty") {
-      region.innerHTML = statePanel(inboxIcon, "No invoices yet", "Add an invoice to start tracking payments. This preview begins with an empty queue.", "Create invoice", "create");
-      announce("Invoice queue is empty");
-      return;
-    }
-    if (state.preview === "error") {
-      region.innerHTML = statePanel(warningIcon, "Couldn't load invoices", "The preview data source didn't respond. Check your connection and try again.", "Retry", "retry");
-      announce("Invoice queue failed to load. Retry is available.");
-      return;
-    }
-
-    const matches = filteredInvoices();
-    if (matches.length === 0) {
-      region.innerHTML = statePanel(searchIcon, "No invoices match", "No invoice in this queue matches the current search and status filter. Clear the filters to see all invoices.", "Clear filters", "clear");
-      announce("No invoices match the current filters");
-      return;
-    }
-    region.innerHTML = table(matches);
-    announce(matches.length + (matches.length === 1 ? " invoice shown" : " invoices shown"));
-  }
-
-  function renderView() {
-    const isInvoices = state.view === "invoices";
-    el("invoices").hidden = !isInvoices;
-    el("secondary-view").hidden = isInvoices;
-    document.querySelectorAll(".nav-item").forEach((item) => {
-      const active = item.dataset.view === state.view;
-      item.classList.toggle("is-active", active);
-      if (active) item.setAttribute("aria-current", "page"); else item.removeAttribute("aria-current");
-    });
-
-    if (isInvoices) {
-      el("breadcrumb-current").textContent = "Invoices";
-      return;
-    }
-    const copy = {
-      clients: "Client records aren't part of this preview. The invoice queue is the working screen; each row shows its client name and contact details in the detail panel.",
-      payouts: "Payouts aren't part of this preview. Invoice status and amounts are tracked in the invoice queue.",
-      settings: "Settings aren't part of this preview. Billing preferences would live here in the full product."
-    };
-    el("breadcrumb-current").textContent = state.view.charAt(0).toUpperCase() + state.view.slice(1);
-    el("secondary-title").textContent = el("breadcrumb-current").textContent;
-    el("secondary-copy").textContent = copy[state.view];
-  }
-
-  function render() {
-    renderSummary();
-    renderControls();
-    renderView();
-    renderResults();
-  }
-
-  function showToast(message, actionLabel, onAction) {
-    const toast = el("toast");
-    window.clearTimeout(toastTimer);
-    toast.innerHTML = "";
-    toast.appendChild(document.createTextNode(message));
-    if (actionLabel) {
-      const action = document.createElement("button");
-      action.type = "button";
-      action.textContent = actionLabel;
-      action.addEventListener("click", () => {
-        hideToast();
-        onAction();
+      const moneyFmt = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       });
-      toast.appendChild(action);
-    }
-    toast.hidden = false;
-    toastTimer = window.setTimeout(hideToast, 6000);
-  }
 
-  function hideToast() {
-    el("toast").hidden = true;
-    window.clearTimeout(toastTimer);
-  }
+      function formatMoney(n) {
+        return moneyFmt.format(Math.round((Number(n) + Number.EPSILON) * 100) / 100);
+      }
 
-  function openDetail(id) {
-    const invoice = invoices.find((item) => item.id === id);
-    if (!invoice) return;
-    activeId = id;
-    setUrlInvoice(id);
-    if (!detailDialog.open) {
-      lastFocus = document.activeElement;
-    }
-    el("detail-number").textContent = "Invoice " + invoice.id;
-    el("detail-title").textContent = invoice.client;
+      function computeInvoiceTotals(inv) {
+        const subtotal = inv.lineItems.reduce((sum, item) => sum + item.qty * item.rate, 0);
+        const tax = subtotal * ((inv.taxRate || 0) / 100);
+        const total = subtotal + tax;
+        return { subtotal, tax, total };
+      }
 
-    const items = invoice.items.length
-      ? invoice.items.map((item) =>
-          "<tr><td>" + escapeHtml(item.label) + '<span class="line-detail">' + escapeHtml(item.detail) + "</span></td><td>" + money.format(item.amount) + "</td></tr>"
-        ).join("")
-      : "<tr><td>No line items recorded in this preview</td><td></td></tr>";
+      function formatShortDate(iso) {
+        if (!iso) return "—";
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+      }
 
-    el("detail-body").innerHTML =
-      '<div class="drawer-status">' + badge(invoice.status) + '<span class="due">Due ' + formatDate(invoice.due) + "</span></div>" +
-      '<dl class="detail-meta">' +
-      "<div><dt>Issued</dt><dd>" + formatDate(invoice.issued) + "</dd></div>" +
-      "<div><dt>Terms</dt><dd>" + escapeHtml(invoice.terms) + "</dd></div>" +
-      "<div><dt>Invoice number</dt><dd>" + escapeHtml(invoice.id) + "</dd></div>" +
-      "<div><dt>Amount</dt><dd>" + money.format(invoice.amount) + "</dd></div>" +
-      "</dl>" +
-      "<h3>Line items</h3>" +
-      '<table class="line-items"><caption class="sr-only">Line items for ' + escapeHtml(invoice.id) + "</caption><tbody>" + items + "</tbody></table>" +
-      '<div class="totals"><span>Total, tax included</span><span class="num">' + money.format(invoice.amount) + "</span></div>" +
-      '<p class="detail-note">' + escapeHtml(invoice.note) + "</p>";
+      function daysDiff(isoA, isoB) {
+        const [ya, ma, da] = isoA.split("-").map(Number);
+        const [yb, mb, db] = isoB.split("-").map(Number);
+        const a = Date.UTC(ya, ma - 1, da);
+        const b = Date.UTC(yb, mb - 1, db);
+        return Math.round((a - b) / 86400000);
+      }
 
-    const paid = invoice.status === "Paid";
-    el("mark-paid").disabled = paid;
-    el("mark-paid").textContent = paid ? "Already paid" : "Mark as paid";
-    if (!detailDialog.open) detailDialog.showModal();
-  }
+      function addDaysIso(iso, days) {
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + days));
+        return dt.toISOString().slice(0, 10);
+      }
 
-  function setHash(view) {
-    try {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + view);
-    } catch (error) {
-      // A file URL may refuse history writes; the view still changes in-page.
-    }
-  }
+      function nowStamp() {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return TODAY_ISO + " " + hh + ":" + mm;
+      }
 
-  function setUrlInvoice(id) {
-    try {
-      const url = new URL(window.location.href);
-      if (url.searchParams.get("invoice") === id) return;
-      if (id) url.searchParams.set("invoice", id); else url.searchParams.delete("invoice");
-      window.history.replaceState(null, "", url);
-    } catch (error) {
-      // Same file-URL guard as writeUrl.
-    }
-  }
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
-  region.addEventListener("click", (event) => {
-    const openButton = event.target.closest("[data-open]");
-    if (openButton) {
-      openDetail(openButton.dataset.open);
-      return;
-    }
-    const row = event.target.closest("tr[data-id]");
-    if (row) {
-      openDetail(row.dataset.id);
-      return;
-    }
-    const actionButton = event.target.closest("[data-action]");
-    if (!actionButton) return;
-    if (actionButton.dataset.action === "retry") {
-      state.preview = "full";
-      writeUrl();
-      render();
-      showToast("Invoice queue loaded");
-    } else if (actionButton.dataset.action === "create") {
-      el("create-button").click();
-    } else if (actionButton.dataset.action === "clear") {
-      state.query = "";
-      state.status = "all";
-      writeUrl();
-      render();
-    }
-  });
+      // Application state
+      const state = {
+        invoices: [],
+        settings: clone(INITIAL_SETTINGS),
+        filter: "all",
+        search: "",
+        sort: "priority",
+        selectedId: null,
+        view: "invoices",
+        loading: false,
+        storageError: null,
+        reminderOpen: false,
+        mobileInspectorOpen: false,
+        undoTimer: null,
+        undoAction: null
+      };
 
-  document.querySelectorAll(".tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      state.status = tab.dataset.status;
-      writeUrl();
-      render();
-    });
-    tab.addEventListener("keydown", (event) => {
-      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
-      event.preventDefault();
-      const tabs = Array.from(document.querySelectorAll(".tab"));
-      const index = tabs.indexOf(tab);
-      let nextIndex = index;
-      if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
-      if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
-      if (event.key === "Home") nextIndex = 0;
-      if (event.key === "End") nextIndex = tabs.length - 1;
-      const next = tabs[nextIndex];
-      state.status = next.dataset.status;
-      writeUrl();
-      render();
-      next.focus();
-    });
-  });
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.invoices = clone(INITIAL_INVOICES);
+            state.settings = clone(INITIAL_SETTINGS);
+          } else {
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed.invoices) || !parsed.settings) {
+              throw new Error("Saved workspace structure is incomplete");
+            }
+            state.invoices = parsed.invoices;
+            state.settings = { ...clone(INITIAL_SETTINGS), ...parsed.settings };
+          }
+          state.storageError = null;
+        } catch (err) {
+          state.invoices = clone(INITIAL_INVOICES);
+          state.settings = clone(INITIAL_SETTINGS);
+          state.storageError = "Saved browser data could not be read — showing default studio ledger.";
+        }
+      }
 
-  document.querySelectorAll(".segment").forEach((segment) => {
-    segment.addEventListener("click", () => {
-      state.preview = segment.dataset.preview;
-      writeUrl();
-      render();
-    });
-  });
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ invoices: state.invoices, settings: state.settings })
+          );
+          state.storageError = null;
+        } catch (err) {
+          state.storageError = "Browser storage is full or unavailable — changes remain active for this session.";
+          renderStatusBanner();
+        }
+      }
 
-  el("search-input").addEventListener("input", (event) => {
-    state.query = event.target.value;
-    writeUrl();
-    renderControls();
-    renderResults();
-  });
+      function readUrlParams() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const f = params.get("status");
+          if (["all", "overdue", "pending", "paid"].includes(f)) state.filter = f;
+          const q = params.get("q");
+          if (q) state.search = q;
+          const sort = params.get("sort");
+          if (["priority", "due-asc", "amount-desc", "id-desc"].includes(sort)) state.sort = sort;
+          const view = params.get("view");
+          if (view === "settings" || view === "invoices") state.view = view;
+          const inv = params.get("inv");
+          if (inv) state.selectedId = inv;
+        } catch {
+          // Ignore restricted URL access
+        }
+      }
 
-  el("search-clear").addEventListener("click", () => {
-    state.query = "";
-    writeUrl();
-    renderControls();
-    renderResults();
-    el("search-input").focus();
-  });
+      function syncUrl() {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("status", state.filter);
+          if (state.search.trim()) url.searchParams.set("q", state.search.trim());
+          else url.searchParams.delete("q");
+          if (state.sort !== "priority") url.searchParams.set("sort", state.sort);
+          else url.searchParams.delete("sort");
+          if (state.view !== "invoices") url.searchParams.set("view", state.view);
+          else url.searchParams.delete("view");
+          if (state.selectedId) url.searchParams.set("inv", state.selectedId);
+          else url.searchParams.delete("inv");
+          history.replaceState(null, "", url.toString());
+        } catch {
+          // Safe no-op on opaque origins
+        }
+      }
 
-  document.querySelectorAll(".nav-item").forEach((item) => {
-    item.addEventListener("click", (event) => {
-      event.preventDefault();
-      state.view = item.dataset.view;
-      renderView();
-      setHash(state.view);
-      mainFocus();
-    });
-  });
+      // Theme application
+      const THEME_ORDER = ["system", "light", "dark"];
+      const THEME_LABELS = { system: "System", light: "Light", dark: "Dark" };
 
-  function mainFocus() {
-    el("main-content").focus({ preventScroll: true });
-  }
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.settings.theme || "system");
+        const label = document.getElementById("theme-cycle-label");
+        if (label) label.textContent = "Theme: " + (THEME_LABELS[state.settings.theme] || "System");
+      }
 
-  el("back-to-invoices").addEventListener("click", () => {
-    state.view = "invoices";
-    setHash("invoices");
-    renderView();
-    mainFocus();
-  });
+      // Filtering & Sorting
+      function getFilteredInvoices() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = state.invoices.filter((inv) => {
+          if (state.filter !== "all" && inv.status !== state.filter) return false;
+          if (!q) return true;
+          return (
+            inv.id.toLowerCase().includes(q) ||
+            inv.client.toLowerCase().includes(q) ||
+            inv.project.toLowerCase().includes(q) ||
+            inv.lead.toLowerCase().includes(q) ||
+            inv.contactName.toLowerCase().includes(q)
+          );
+        });
 
-  el("about-button").addEventListener("click", () => {
-    showToast("This is a local preview with sample invoices and working controls");
-  });
+        const statusRank = { overdue: 0, pending: 1, paid: 2 };
+        filtered.sort((a, b) => {
+          if (state.sort === "priority") {
+            const sr = statusRank[a.status] - statusRank[b.status];
+            if (sr !== 0) return sr;
+            return a.dueDate.localeCompare(b.dueDate);
+          }
+          if (state.sort === "due-asc") return a.dueDate.localeCompare(b.dueDate);
+          if (state.sort === "amount-desc") return computeInvoiceTotals(b).total - computeInvoiceTotals(a).total;
+          if (state.sort === "id-desc") return b.id.localeCompare(a.id, undefined, { numeric: true });
+          return 0;
+        });
 
-  el("create-button").addEventListener("click", () => {
-    lastFocus = document.activeElement;
-    el("form-error").hidden = true;
-    el("form-number").value = "INV-" + nextNumber;
-    el("form-issued").value = new Date().toISOString().slice(0, 10);
-    const due = new Date();
-    due.setDate(due.getDate() + 30);
-    el("form-due").value = due.toISOString().slice(0, 10);
-    createDialog.showModal();
-    el("form-client").focus();
-  });
+        return filtered;
+      }
 
-  function closeCreate() {
-    createDialog.close();
-  }
+      function statusBadgeHtml(status) {
+        if (status === "overdue") {
+          return '<span class="status-pill is-overdue"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.75v2.5M6 8.25h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Overdue</span>';
+        }
+        if (status === "pending") {
+          return '<span class="status-pill is-pending"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.75V6l1.5 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Pending</span>';
+        }
+        return '<span class="status-pill is-paid"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M4.2 6.2l1.2 1.2 2.4-2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Paid</span>';
+      }
 
-  el("create-close").addEventListener("click", closeCreate);
-  el("create-cancel").addEventListener("click", closeCreate);
-  createDialog.addEventListener("close", () => {
-    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
-  });
+      function timelineIconHtml(type) {
+        if (type === "paid") {
+          return '<span class="timeline-marker is-paid"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8.25l1.6 1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+        }
+        if (type === "reminder") {
+          return '<span class="timeline-marker is-reminder"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.75 4.25h10.5v7.5H2.75z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 4.75l5 3.75 5-3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+        }
+        return '<span class="timeline-marker"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.75" stroke="currentColor" stroke-width="1.5"/></svg></span>';
+      }
 
-  el("create-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const client = el("form-client").value.trim();
-    const number = el("form-number").value.trim();
-    const amount = Number(el("form-amount").value);
-    const issued = el("form-issued").value;
-    const due = el("form-due").value;
-    const status = el("form-status").value;
-    const note = el("form-note").value.trim();
-    const error = el("form-error");
+      function renderCountsAndMetrics() {
+        const counts = { all: state.invoices.length, overdue: 0, pending: 0, paid: 0 };
+        let openTotal = 0;
+        let openCount = 0;
+        let overdueTotal = 0;
+        let collectedTotal = 0;
 
-    if (!client || !number || !issued || !due || !Number.isFinite(amount) || amount < 1) {
-      error.textContent = "Fill in the client, invoice number, amount, and both dates.";
-      error.hidden = false;
-      return;
-    }
-    if (due < issued) {
-      error.textContent = "The due date needs to be on or after the issue date.";
-      error.hidden = false;
-      return;
-    }
-    if (invoices.some((invoice) => invoice.id.toLowerCase() === number.toLowerCase())) {
-      error.textContent = "That invoice number is already in the queue.";
-      error.hidden = false;
-      return;
-    }
+        for (const inv of state.invoices) {
+          counts[inv.status] += 1;
+          const total = computeInvoiceTotals(inv).total;
+          if (inv.status === "overdue") {
+            overdueTotal += total;
+            openTotal += total;
+            openCount += 1;
+          } else if (inv.status === "pending") {
+            openTotal += total;
+            openCount += 1;
+          } else if (inv.status === "paid") {
+            collectedTotal += total;
+          }
+        }
 
-    invoices.unshift({ id: number, client, issued, due, amount, status, terms: "Net 30", note: note || "No note recorded for this invoice.", items: [] });
-    nextNumber += 1;
-    form.reset();
-    closeCreate();
-    render();
-    showToast(number + " added to the preview queue");
-  });
+        document.querySelectorAll("[data-count]").forEach((el) => {
+          el.textContent = counts[el.getAttribute("data-count")] ?? 0;
+        });
+        document.querySelectorAll("[data-count-mobile]").forEach((el) => {
+          el.textContent = counts[el.getAttribute("data-count-mobile")] ?? 0;
+        });
 
-  el("detail-close").addEventListener("click", () => detailDialog.close());
+        document.querySelectorAll("[data-filter]").forEach((btn) => {
+          const isMatch = state.view === "invoices" && btn.getAttribute("data-filter") === state.filter;
+          btn.setAttribute("aria-pressed", String(isMatch));
+        });
 
-  detailDialog.addEventListener("close", () => {
-    setUrlInvoice(null);
-    if (lastFocus && document.contains(lastFocus)) {
-      lastFocus.focus();
-      return;
-    }
-    const rowButton = Array.from(region.querySelectorAll("[data-open]")).find((button) => button.dataset.open === activeId);
-    (rowButton || el("search-input")).focus();
-  });
+        const settingsNav = document.getElementById("nav-settings-btn");
+        if (settingsNav) settingsNav.setAttribute("aria-current", state.view === "settings" ? "page" : "false");
 
-  detailDialog.addEventListener("click", (event) => {
-    if (event.target === detailDialog) detailDialog.close();
-  });
+        document.getElementById("metric-outstanding").textContent = formatMoney(openTotal);
+        document.getElementById("metric-outstanding-note").textContent = openCount + (openCount === 1 ? " open invoice" : " open invoices");
 
-  el("mark-paid").addEventListener("click", () => {
-    const invoice = invoices.find((item) => item.id === activeId);
-    if (!invoice || invoice.status === "Paid") return;
-    const previous = invoice.status;
-    invoice.status = "Paid";
-    invoice.note = invoice.note + " Marked paid in this preview.";
-    render();
-    openDetail(invoice.id);
-    showToast(invoice.id + " marked as paid", "Undo", () => {
-      invoice.status = previous;
-      invoice.note = invoice.note.replace(" Marked paid in this preview.", "");
-      render();
-      if (detailDialog.open) openDetail(invoice.id);
-    });
-  });
+        document.getElementById("metric-overdue").textContent = formatMoney(overdueTotal);
+        const overdueEl = document.getElementById("metric-overdue-note");
+        overdueEl.textContent = counts.overdue === 0 ? "All caught up" : counts.overdue + " past due";
+        overdueEl.classList.toggle("is-urgent", counts.overdue > 0);
 
-  el("copy-link").addEventListener("click", async () => {
-    if (!activeId) return;
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set("invoice", activeId);
-      await navigator.clipboard.writeText(url.toString());
-      showToast("Invoice link copied");
-    } catch (error) {
-      showToast("Couldn't copy the link — copy it from the address bar instead");
-    }
-  });
+        document.getElementById("metric-collected").textContent = formatMoney(collectedTotal);
+        document.getElementById("metric-collected-note").textContent = counts.paid + (counts.paid === 1 ? " settled" : " settled");
 
-  readUrl();
-  render();
-  const initialInvoice = new URL(window.location.href).searchParams.get("invoice");
-  if (state.preview === "full" && initialInvoice && invoices.some((invoice) => invoice.id === initialInvoice)) openDetail(initialInvoice);
-</script>
+        const titles = {
+          all: "All invoices",
+          overdue: "Overdue invoices",
+          pending: "Pending invoices",
+          paid: "Paid invoices"
+        };
+        document.getElementById("view-heading").textContent = titles[state.filter] || "All invoices";
+        document.getElementById("view-subtitle").textContent = state.settings.studioName + " · December 2026";
+      }
+
+      function renderStatusBanner() {
+        const banner = document.getElementById("status-banner");
+        const text = document.getElementById("status-banner-text");
+        const actionBtn = document.getElementById("status-banner-action");
+
+        if (state.storageError) {
+          banner.hidden = false;
+          banner.classList.add("is-error");
+          text.textContent = state.storageError;
+          actionBtn.textContent = "Retry";
+          actionBtn.onclick = () => {
+            loadState();
+            renderAll();
+          };
+          return;
+        }
+
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          banner.hidden = false;
+          banner.classList.remove("is-error");
+          text.textContent = "You appear offline — changes remain saved locally in this browser.";
+          actionBtn.textContent = "Retry";
+          actionBtn.onclick = () => renderStatusBanner();
+          return;
+        }
+
+        banner.hidden = true;
+      }
+
+      function renderLedgerTable() {
+        const tbody = document.getElementById("ledger-tbody");
+        const table = document.getElementById("ledger-table");
+        const emptyState = document.getElementById("empty-state");
+
+        if (state.loading) {
+          table.hidden = false;
+          emptyState.hidden = true;
+          tbody.innerHTML = Array.from({ length: 6 })
+            .map(
+              () =>
+                '<tr class="ledger-row" aria-hidden="true">' +
+                '<td class="col-invoice"><div class="skeleton-bar" style="width: 78%"></div></td>' +
+                '<td class="col-client"><div class="skeleton-bar" style="width: 70%"></div></td>' +
+                '<td class="col-due"><div class="skeleton-bar" style="width: 80%"></div></td>' +
+                '<td class="col-status"><div class="skeleton-bar" style="width: 75%"></div></td>' +
+                '<td class="col-amount col-num"><div class="skeleton-bar" style="width: 85%; margin-inline-start: auto"></div></td>' +
+                "</tr>"
+            )
+            .join("");
+          return;
+        }
+
+        const list = getFilteredInvoices();
+        if (list.length === 0) {
+          table.hidden = true;
+          emptyState.hidden = false;
+          const hasQuery = state.search.trim().length > 0;
+          document.getElementById("empty-title").textContent = hasQuery
+            ? 'No invoices match "' + state.search.trim() + '"'
+            : "No " + state.filter + " invoices";
+          document.getElementById("empty-desc").textContent = hasQuery
+            ? "Check the spelling or clear your search to see all studio invoices."
+            : "Nothing sits in this queue right now. Switch back to all invoices to review the rest of the ledger.";
+          return;
+        }
+
+        table.hidden = false;
+        emptyState.hidden = true;
+
+        if (!list.some((inv) => inv.id === state.selectedId)) {
+          state.selectedId = list[0].id;
+        }
+
+        tbody.innerHTML = list
+          .map((inv) => {
+            const isSelected = inv.id === state.selectedId;
+            const total = computeInvoiceTotals(inv).total;
+            const diff = daysDiff(TODAY_ISO, inv.dueDate);
+            const dueDateHtml =
+              inv.status === "overdue" && diff > 0
+                ? "<span>" + escapeHtml(formatShortDate(inv.dueDate)) + '</span><span class="due-sub">' + diff + "d late</span>"
+                : "<span>" + escapeHtml(formatShortDate(inv.dueDate)) + "</span>";
+
+            return (
+              '<tr class="ledger-row' +
+              (isSelected ? " is-selected" : "") +
+              '" data-invoice-id="' +
+              escapeHtml(inv.id) +
+              '">' +
+              '<td class="col-invoice">' +
+              '<button type="button" class="row-trigger" data-select-id="' +
+              escapeHtml(inv.id) +
+              '" aria-pressed="' +
+              String(isSelected) +
+              '">' +
+              '<span class="inv-code">' +
+              escapeHtml(inv.id) +
+              "</span>" +
+              '<span class="inv-project">' +
+              escapeHtml(inv.project) +
+              "</span>" +
+              "</button>" +
+              "</td>" +
+              '<td class="col-client"><span class="client-cell" title="' +
+              escapeHtml(inv.client) +
+              '">' +
+              escapeHtml(inv.client) +
+              "</span></td>" +
+              '<td class="col-due"><span class="due-cell' +
+              (inv.status === "overdue" ? " is-overdue" : "") +
+              '">' +
+              dueDateHtml +
+              "</span></td>" +
+              '<td class="col-status">' +
+              statusBadgeHtml(inv.status) +
+              "</td>" +
+              '<td class="col-amount col-num"><span class="amount-cell">' +
+              escapeHtml(formatMoney(total)) +
+              "</span></td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+      }
+
+      function renderInspector() {
+        const container = document.getElementById("inspector-content");
+        const workspace = document.getElementById("workspace");
+        const backdrop = document.getElementById("inspector-backdrop");
+
+        if (state.view === "settings") {
+          workspace.classList.add("is-settings-open");
+          workspace.classList.remove("is-inspector-open");
+          backdrop.hidden = true;
+          document.getElementById("inspector").hidden = true;
+          return;
+        }
+
+        workspace.classList.remove("is-settings-open");
+        document.getElementById("inspector").hidden = false;
+
+        if (state.loading) {
+          container.innerHTML =
+            '<div style="display:flex;flex-direction:column;gap:14px">' +
+            '<div class="skeleton-bar" style="width:40%;height:18px"></div>' +
+            '<div class="skeleton-bar" style="width:75%;height:24px"></div>' +
+            '<div class="skeleton-bar" style="width:55%;height:30px"></div>' +
+            '<div class="skeleton-bar" style="width:100%;height:120px"></div>' +
+            "</div>";
+          return;
+        }
+
+        const inv = state.invoices.find((i) => i.id === state.selectedId);
+        if (!inv) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+            '<h2 class="empty-title">No invoice selected</h2>' +
+            '<p class="empty-desc">Choose any invoice row from the ledger to inspect line items and payment activity.</p>' +
+            "</div>";
+          workspace.classList.remove("is-inspector-open");
+          backdrop.hidden = true;
+          return;
+        }
+
+        const isMobileModal = window.matchMedia("(max-width: 1199px)").matches;
+        workspace.classList.toggle("is-inspector-open", isMobileModal && state.mobileInspectorOpen);
+        backdrop.hidden = !(isMobileModal && state.mobileInspectorOpen);
+
+        const totals = computeInvoiceTotals(inv);
+        const diff = daysDiff(TODAY_ISO, inv.dueDate);
+        let dueNote = "Due " + formatShortDate(inv.dueDate);
+        if (inv.status === "overdue" && diff > 0) {
+          dueNote = diff + (diff === 1 ? " day overdue" : " days overdue") + " · Was due " + formatShortDate(inv.dueDate);
+        } else if (inv.status === "paid" && inv.paidDate) {
+          dueNote = "Paid " + formatShortDate(inv.paidDate);
+        }
+
+        const lineItemsHtml = inv.lineItems
+          .map((item) => {
+            const rowTotal = item.qty * item.rate;
+            return (
+              "<tr>" +
+              '<td class="li-desc">' +
+              escapeHtml(item.description) +
+              (item.role ? '<span class="li-sub">' + escapeHtml(item.role) + "</span>" : "") +
+              "</td>" +
+              '<td class="num tabular">' +
+              escapeHtml(String(item.qty)) +
+              "</td>" +
+              '<td class="num tabular">' +
+              escapeHtml(formatMoney(item.rate)) +
+              "</td>" +
+              '<td class="num mono">' +
+              escapeHtml(formatMoney(rowTotal)) +
+              "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        const timelineHtml = [...inv.timeline]
+          .reverse()
+          .map(
+            (ev) =>
+              '<li class="timeline-item">' +
+              timelineIconHtml(ev.type) +
+              '<div class="timeline-body">' +
+              '<span class="timeline-title">' +
+              escapeHtml(ev.title) +
+              "</span>" +
+              '<span class="timeline-detail">' +
+              escapeHtml(ev.detail) +
+              "</span>" +
+              '<span class="timeline-time">' +
+              escapeHtml(ev.time) +
+              "</span>" +
+              "</div>" +
+              "</li>"
+          )
+          .join("");
+
+        const defaultReminderNote =
+          "Hi " +
+          inv.contactName.split(" ")[0] +
+          ",\n\nFollowing up on " +
+          inv.id +
+          " (" +
+          formatMoney(totals.total) +
+          ") for " +
+          inv.project +
+          ". Could you confirm payment timing on your end?\n\nThanks,\n" +
+          state.settings.studioName;
+
+        const reminderHtml = state.reminderOpen
+          ? '<form class="reminder-composer" id="reminder-form">' +
+            '<div class="composer-head">' +
+            '<span class="composer-title">Send payment reminder</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="cancel-reminder-btn">Cancel</button>' +
+            "</div>" +
+            '<div class="field-group">' +
+            '<label class="field-label" for="rem-to">Recipient</label>' +
+            '<input class="field-input" id="rem-to" type="email" value="' +
+            escapeHtml(inv.contactEmail) +
+            '" required>' +
+            "</div>" +
+            '<div class="field-group">' +
+            '<label class="field-label" for="rem-note">Message</label>' +
+            '<textarea class="field-textarea" id="rem-note" required>' +
+            escapeHtml(defaultReminderNote) +
+            "</textarea>" +
+            "</div>" +
+            '<button type="submit" class="btn btn-primary btn-sm">Log &amp; send reminder</button>' +
+            "</form>"
+          : "";
+
+        const primaryActionHtml =
+          inv.status === "paid"
+            ? '<button type="button" class="btn btn-secondary" id="toggle-paid-btn">Reopen as pending</button>'
+            : '<button type="button" class="btn btn-primary" id="toggle-paid-btn">Mark paid</button>' +
+              '<button type="button" class="btn btn-secondary" id="open-reminder-btn"' +
+              (state.reminderOpen ? ' aria-expanded="true"' : ' aria-expanded="false"') +
+              ">Send reminder</button>";
+
+        container.innerHTML =
+          '<div class="inspector-top">' +
+          '<div style="min-width:0">' +
+          '<div class="inspector-id-row">' +
+          '<span class="inspector-id">' +
+          escapeHtml(inv.id) +
+          "</span>" +
+          statusBadgeHtml(inv.status) +
+          "</div>" +
+          '<h2 class="inspector-client">' +
+          escapeHtml(inv.client) +
+          "</h2>" +
+          '<p class="inspector-project">' +
+          escapeHtml(inv.project) +
+          "</p>" +
+          "</div>" +
+          '<button type="button" class="btn btn-ghost btn-sm inspector-close-btn" id="close-inspector-btn" aria-label="Close invoice details">' +
+          '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>' +
+          "</button>" +
+          "</div>" +
+          '<div class="inspector-total-block">' +
+          '<span class="inspector-amount">' +
+          escapeHtml(formatMoney(totals.total)) +
+          "</span>" +
+          '<span class="inspector-due-note' +
+          (inv.status === "overdue" ? " is-overdue" : "") +
+          '">' +
+          escapeHtml(dueNote) +
+          "</span>" +
+          "</div>" +
+          '<div class="inspector-actions">' +
+          primaryActionHtml +
+          "</div>" +
+          reminderHtml +
+          '<dl class="meta-dl">' +
+          '<div class="meta-item"><dt>Billing contact</dt><dd>' +
+          escapeHtml(inv.contactName) +
+          "</dd></div>" +
+          '<div class="meta-item"><dt>Studio lead</dt><dd>' +
+          escapeHtml(inv.lead) +
+          "</dd></div>" +
+          '<div class="meta-item"><dt>Issued</dt><dd class="tabular">' +
+          escapeHtml(formatShortDate(inv.issueDate)) +
+          "</dd></div>" +
+          '<div class="meta-item"><dt>Terms</dt><dd>' +
+          escapeHtml(inv.terms) +
+          "</dd></div>" +
+          "</dl>" +
+          '<section aria-label="Line items">' +
+          '<h3 class="section-heading">Line items</h3>' +
+          '<table class="line-items-table">' +
+          '<thead><tr><th scope="col">Item</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Amount</th></tr></thead>' +
+          "<tbody>" +
+          lineItemsHtml +
+          "</tbody>" +
+          "</table>" +
+          '<div class="totals-summary">' +
+          '<div class="total-line"><span>Subtotal</span><span class="mono">' +
+          escapeHtml(formatMoney(totals.subtotal)) +
+          "</span></div>" +
+          (inv.taxRate > 0
+            ? '<div class="total-line"><span>Tax (' +
+              escapeHtml(String(inv.taxRate)) +
+              '%)</span><span class="mono">' +
+              escapeHtml(formatMoney(totals.tax)) +
+              "</span></div>"
+            : "") +
+          '<div class="total-line is-grand"><span>Total</span><span class="mono">' +
+          escapeHtml(formatMoney(totals.total)) +
+          "</span></div>" +
+          "</div>" +
+          "</section>" +
+          '<section aria-label="Payment timeline">' +
+          '<h3 class="section-heading">Payment timeline</h3>' +
+          '<ol class="timeline-list">' +
+          timelineHtml +
+          "</ol>" +
+          "</section>";
+
+        // Wire inspector buttons
+        const closeBtn = document.getElementById("close-inspector-btn");
+        if (closeBtn) {
+          closeBtn.addEventListener("click", () => {
+            state.mobileInspectorOpen = false;
+            renderInspector();
+          });
+        }
+
+        const togglePaidBtn = document.getElementById("toggle-paid-btn");
+        if (togglePaidBtn) {
+          togglePaidBtn.addEventListener("click", () => toggleInvoicePaid(inv.id));
+        }
+
+        const openRemBtn = document.getElementById("open-reminder-btn");
+        if (openRemBtn) {
+          openRemBtn.addEventListener("click", () => {
+            state.reminderOpen = !state.reminderOpen;
+            renderInspector();
+            if (state.reminderOpen) {
+              const noteField = document.getElementById("rem-note");
+              if (noteField) noteField.focus();
+            }
+          });
+        }
+
+        const cancelRemBtn = document.getElementById("cancel-reminder-btn");
+        if (cancelRemBtn) {
+          cancelRemBtn.addEventListener("click", () => {
+            state.reminderOpen = false;
+            renderInspector();
+          });
+        }
+
+        const remForm = document.getElementById("reminder-form");
+        if (remForm) {
+          remForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const toInput = document.getElementById("rem-to");
+            const noteInput = document.getElementById("rem-note");
+            if (!toInput.value.trim() || !noteInput.value.trim()) return;
+            sendReminder(inv.id, toInput.value.trim(), noteInput.value.trim());
+          });
+        }
+      }
+
+      function renderViewSwitch() {
+        const invoicesView = document.getElementById("invoices-view");
+        const settingsView = document.getElementById("settings-view");
+        if (state.view === "settings") {
+          invoicesView.hidden = true;
+          settingsView.hidden = false;
+          populateSettingsForm();
+        } else {
+          invoicesView.hidden = false;
+          settingsView.hidden = true;
+        }
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderCountsAndMetrics();
+        renderStatusBanner();
+        renderViewSwitch();
+        if (state.view === "invoices") {
+          renderLedgerTable();
+        }
+        renderInspector();
+        syncUrl();
+      }
+
+      // Actions with Undo
+      function showToast(message, undoFn) {
+        const toast = document.getElementById("toast");
+        const msgEl = document.getElementById("toast-message");
+        const undoBtn = document.getElementById("toast-undo-btn");
+
+        if (state.undoTimer) clearTimeout(state.undoTimer);
+        state.undoAction = undoFn || null;
+        msgEl.textContent = message;
+        undoBtn.hidden = !undoFn;
+        toast.hidden = false;
+
+        state.undoTimer = setTimeout(() => {
+          toast.hidden = true;
+          state.undoAction = null;
+        }, 8000);
+      }
+
+      function toggleInvoicePaid(id) {
+        const inv = state.invoices.find((i) => i.id === id);
+        if (!inv) return;
+
+        const prevSnapshot = clone(inv);
+        const total = computeInvoiceTotals(inv).total;
+
+        if (inv.status === "paid") {
+          const isPastDue = daysDiff(TODAY_ISO, inv.dueDate) > 0;
+          inv.status = isPastDue ? "overdue" : "pending";
+          inv.paidDate = null;
+          inv.timeline.push({
+            type: "created",
+            title: "Invoice reopened",
+            detail: "Returned to " + inv.status + " queue",
+            time: nowStamp()
+          });
+          saveState();
+          renderAll();
+          showToast("Reopened " + inv.id + " as " + inv.status, () => restoreInvoiceSnapshot(prevSnapshot));
+        } else {
+          inv.status = "paid";
+          inv.paidDate = TODAY_ISO;
+          state.reminderOpen = false;
+          inv.timeline.push({
+            type: "paid",
+            title: "Marked paid (" + formatMoney(total) + ")",
+            detail: "Recorded in studio billing workspace",
+            time: nowStamp()
+          });
+          saveState();
+          renderAll();
+          showToast("Marked " + inv.id + " as paid", () => restoreInvoiceSnapshot(prevSnapshot));
+        }
+      }
+
+      function sendReminder(id, recipient, message) {
+        const inv = state.invoices.find((i) => i.id === id);
+        if (!inv) return;
+        const prevSnapshot = clone(inv);
+        const preview = message.replace(/\s+/g, " ").trim().slice(0, 72);
+
+        inv.timeline.push({
+          type: "reminder",
+          title: "Payment reminder sent",
+          detail: "To " + recipient + ' — "' + preview + (message.length > 72 ? "…" : "") + '"',
+          time: nowStamp()
+        });
+        state.reminderOpen = false;
+        saveState();
+        renderAll();
+        showToast("Reminder logged for " + inv.id, () => restoreInvoiceSnapshot(prevSnapshot));
+      }
+
+      function restoreInvoiceSnapshot(snapshot) {
+        const idx = state.invoices.findIndex((i) => i.id === snapshot.id);
+        if (idx >= 0) {
+          state.invoices[idx] = snapshot;
+          saveState();
+          renderAll();
+        }
+      }
+
+      // New Invoice Dialog Builder
+      let draftLines = [];
+
+      function getNextInvoiceNumber() {
+        let maxNum = 2049;
+        for (const inv of state.invoices) {
+          const m = inv.id.match(/(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, Number(m[1]));
+        }
+        return state.settings.prefix + String(maxNum + 1);
+      }
+
+      function openNewInvoiceDialog() {
+        const dialog = document.getElementById("new-invoice-dialog");
+        document.getElementById("new-invoice-form").reset();
+        document.getElementById("new-issue-date").value = TODAY_ISO;
+        document.getElementById("new-terms").value = String(state.settings.defaultTerms);
+        document.getElementById("new-tax").value = String(state.settings.defaultTax);
+        document.querySelectorAll("#new-invoice-dialog .field-error").forEach((el) => {
+          el.hidden = true;
+          el.textContent = "";
+        });
+
+        draftLines = [
+          { description: "", qty: 20, rate: state.settings.defaultRate }
+        ];
+        renderDraftLines();
+        dialog.showModal();
+        document.getElementById("new-client").focus();
+      }
+
+      function renderDraftLines() {
+        const host = document.getElementById("line-items-builder");
+        host.innerHTML = draftLines
+          .map(
+            (line, index) =>
+              '<div class="line-builder-row" data-line-index="' +
+              index +
+              '">' +
+              '<div class="field-group li-field-desc">' +
+              '<label class="field-label" for="li-desc-' +
+              index +
+              '">Description</label>' +
+              '<input class="field-input" id="li-desc-' +
+              index +
+              '" data-line-field="description" data-index="' +
+              index +
+              '" type="text" placeholder="e.g. Design sprint — Week 1" value="' +
+              escapeHtml(line.description) +
+              '">' +
+              "</div>" +
+              '<div class="field-group li-field-qty">' +
+              '<label class="field-label" for="li-qty-' +
+              index +
+              '">Qty</label>' +
+              '<input class="field-input tabular" id="li-qty-' +
+              index +
+              '" data-line-field="qty" data-index="' +
+              index +
+              '" type="number" min="1" step="1" value="' +
+              escapeHtml(String(line.qty)) +
+              '">' +
+              "</div>" +
+              '<div class="field-group li-field-rate">' +
+              '<label class="field-label" for="li-rate-' +
+              index +
+              '">Rate ($)</label>' +
+              '<input class="field-input tabular" id="li-rate-' +
+              index +
+              '" data-line-field="rate" data-index="' +
+              index +
+              '" type="number" min="1" step="5" value="' +
+              escapeHtml(String(line.rate)) +
+              '">' +
+              "</div>" +
+              '<div class="line-row-total" data-line-total="' +
+              index +
+              '">' +
+              escapeHtml(formatMoney(line.qty * line.rate)) +
+              "</div>" +
+              '<button type="button" class="btn btn-ghost btn-sm li-field-remove" data-remove-line="' +
+              index +
+              '" aria-label="Remove line item"' +
+              (draftLines.length <= 1 ? " disabled" : "") +
+              ">" +
+              '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+              "</button>" +
+              "</div>"
+          )
+          .join("");
+
+        updateDraftTotalPreview();
+      }
+
+      function updateDraftTotalPreview() {
+        const taxRate = Number(document.getElementById("new-tax").value) || 0;
+        const sub = draftLines.reduce((sum, l) => sum + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
+        const total = sub * (1 + taxRate / 100);
+        document.getElementById("dialog-total-preview").textContent = "Total: " + formatMoney(total);
+      }
+
+      // Settings Form
+      function populateSettingsForm() {
+        document.getElementById("set-studio-name").value = state.settings.studioName;
+        document.getElementById("set-prefix").value = state.settings.prefix;
+        document.getElementById("set-terms").value = String(state.settings.defaultTerms);
+        document.getElementById("set-tax").value = String(state.settings.defaultTax);
+        document.getElementById("set-rate").value = String(state.settings.defaultRate);
+        document.getElementById("set-theme").value = state.settings.theme;
+      }
+
+      // CSV Export
+      function exportFilteredCsv() {
+        const list = getFilteredInvoices();
+        const header = ["Invoice", "Client", "Project", "Issue Date", "Due Date", "Status", "Amount USD"];
+        const rows = list.map((inv) => [
+          inv.id,
+          inv.client,
+          inv.project,
+          inv.issueDate,
+          inv.dueDate,
+          inv.status,
+          computeInvoiceTotals(inv).total.toFixed(2)
+        ]);
+        const csv = [header, ...rows]
+          .map((cols) => cols.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(","))
+          .join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pulseboard-invoices-" + state.filter + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Exported " + list.length + (list.length === 1 ? " invoice" : " invoices") + " to CSV");
+      }
+
+      // Event Wiring
+      function wireEvents() {
+        // Filter buttons (rail + mobile strip)
+        document.querySelectorAll("[data-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.view = "invoices";
+            state.filter = btn.getAttribute("data-filter");
+            state.reminderOpen = false;
+            renderAll();
+          });
+        });
+
+        // Search
+        const searchInput = document.getElementById("invoice-search");
+        searchInput.value = state.search;
+        searchInput.addEventListener("input", () => {
+          state.search = searchInput.value;
+          renderAll();
+        });
+
+        // Sort
+        const sortSelect = document.getElementById("sort-select");
+        sortSelect.value = state.sort;
+        sortSelect.addEventListener("change", () => {
+          state.sort = sortSelect.value;
+          renderAll();
+        });
+
+        // Ledger row selection (event delegation on tbody)
+        document.getElementById("ledger-tbody").addEventListener("click", (e) => {
+          const trigger = e.target.closest("[data-select-id]");
+          if (!trigger) return;
+          state.selectedId = trigger.getAttribute("data-select-id");
+          state.reminderOpen = false;
+          state.mobileInspectorOpen = true;
+          renderAll();
+        });
+
+        // Refresh button (real shape-matched loading state)
+        document.getElementById("refresh-btn").addEventListener("click", () => {
+          state.loading = true;
+          renderAll();
+          setTimeout(() => {
+            state.loading = false;
+            renderAll();
+          }, 340);
+        });
+
+        // Export CSV
+        document.getElementById("export-csv-btn").addEventListener("click", exportFilteredCsv);
+
+        // Empty state reset
+        document.getElementById("empty-reset-btn").addEventListener("click", () => {
+          state.filter = "all";
+          state.search = "";
+          document.getElementById("invoice-search").value = "";
+          renderAll();
+        });
+
+        // Settings navigation
+        document.getElementById("nav-settings-btn").addEventListener("click", () => {
+          state.view = state.view === "settings" ? "invoices" : "settings";
+          renderAll();
+        });
+
+        document.getElementById("mobile-settings-btn").addEventListener("click", () => {
+          state.view = state.view === "settings" ? "invoices" : "settings";
+          renderAll();
+        });
+
+        document.getElementById("back-to-invoices-btn").addEventListener("click", () => {
+          state.view = "invoices";
+          renderAll();
+        });
+
+        // Theme quick cycle in rail
+        document.getElementById("theme-cycle-btn").addEventListener("click", () => {
+          const idx = THEME_ORDER.indexOf(state.settings.theme);
+          state.settings.theme = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+          saveState();
+          applyTheme();
+          if (state.view === "settings") populateSettingsForm();
+        });
+
+        // Settings form save
+        document.getElementById("settings-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const prev = clone(state.settings);
+          state.settings.studioName = document.getElementById("set-studio-name").value.trim() || "Pulseboard Studio";
+          state.settings.prefix = document.getElementById("set-prefix").value.trim() || "INV-";
+          state.settings.defaultTerms = Number(document.getElementById("set-terms").value) || 30;
+          state.settings.defaultTax = Math.max(0, Number(document.getElementById("set-tax").value) || 0);
+          state.settings.defaultRate = Math.max(25, Number(document.getElementById("set-rate").value) || 180);
+          state.settings.theme = document.getElementById("set-theme").value;
+          saveState();
+          renderAll();
+          document.getElementById("settings-save-status").textContent = "Saved";
+          showToast("Studio billing settings saved", () => {
+            state.settings = prev;
+            saveState();
+            renderAll();
+          });
+        });
+
+        document.getElementById("restore-defaults-btn").addEventListener("click", () => {
+          const prevInvoices = clone(state.invoices);
+          state.invoices = clone(INITIAL_INVOICES);
+          state.selectedId = INITIAL_INVOICES[0].id;
+          saveState();
+          renderAll();
+          showToast("Restored initial studio ledger", () => {
+            state.invoices = prevInvoices;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Mobile inspector backdrop close
+        document.getElementById("inspector-backdrop").addEventListener("click", () => {
+          state.mobileInspectorOpen = false;
+          renderInspector();
+        });
+
+        // New invoice modal triggers
+        document.getElementById("rail-new-invoice").addEventListener("click", openNewInvoiceDialog);
+        document.getElementById("mobile-new-invoice").addEventListener("click", openNewInvoiceDialog);
+
+        const dialog = document.getElementById("new-invoice-dialog");
+        document.getElementById("close-dialog-btn").addEventListener("click", () => dialog.close());
+        document.getElementById("cancel-dialog-btn").addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", (e) => {
+          if (e.target === dialog) dialog.close();
+        });
+
+        // Dynamic line item inputs
+        document.getElementById("add-line-item-btn").addEventListener("click", () => {
+          draftLines.push({ description: "", qty: 8, rate: state.settings.defaultRate });
+          renderDraftLines();
+          const lastDesc = document.getElementById("li-desc-" + (draftLines.length - 1));
+          if (lastDesc) lastDesc.focus();
+        });
+
+        document.getElementById("line-items-builder").addEventListener("input", (e) => {
+          const field = e.target.getAttribute("data-line-field");
+          if (!field) return;
+          const idx = Number(e.target.getAttribute("data-index"));
+          if (field === "description") {
+            draftLines[idx].description = e.target.value;
+          } else {
+            draftLines[idx][field] = Math.max(0, Number(e.target.value) || 0);
+            const totalCell = document.querySelector('[data-line-total="' + idx + '"]');
+            if (totalCell) totalCell.textContent = formatMoney(draftLines[idx].qty * draftLines[idx].rate);
+            updateDraftTotalPreview();
+          }
+        });
+
+        document.getElementById("line-items-builder").addEventListener("click", (e) => {
+          const removeBtn = e.target.closest("[data-remove-line]");
+          if (!removeBtn || draftLines.length <= 1) return;
+          const idx = Number(removeBtn.getAttribute("data-remove-line"));
+          draftLines.splice(idx, 1);
+          renderDraftLines();
+        });
+
+        document.getElementById("new-tax").addEventListener("input", updateDraftTotalPreview);
+
+        // Submit new invoice
+        document.getElementById("new-invoice-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const client = document.getElementById("new-client").value.trim();
+          const email = document.getElementById("new-email").value.trim();
+          const project = document.getElementById("new-project").value.trim();
+          const issueDate = document.getElementById("new-issue-date").value || TODAY_ISO;
+          const termsDays = Number(document.getElementById("new-terms").value) || 0;
+          const lead = document.getElementById("new-lead").value;
+          const taxRate = Math.max(0, Number(document.getElementById("new-tax").value) || 0);
+
+          let valid = true;
+          const setErr = (id, msg) => {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.hidden = !msg;
+            if (msg) valid = false;
+          };
+
+          setErr("err-client", client ? "" : "Enter a client organization name.");
+          setErr("err-email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Enter a valid billing email address.");
+          setErr("err-project", project ? "" : "Describe the project or retainer scope.");
+
+          const cleanLines = draftLines
+            .map((l) => ({
+              description: l.description.trim(),
+              role: "Studio team",
+              qty: Number(l.qty) || 0,
+              rate: Number(l.rate) || 0
+            }))
+            .filter((l) => l.description && l.qty > 0 && l.rate > 0);
+
+          setErr("err-lines", cleanLines.length > 0 ? "" : "Add at least one line item with a description, quantity, and rate.");
+          if (!valid) return;
+
+          const dueDate = addDaysIso(issueDate, termsDays);
+          const status = daysDiff(TODAY_ISO, dueDate) > 0 ? "overdue" : "pending";
+          const termsLabel = termsDays === 0 ? "Due on receipt" : "Net " + termsDays;
+          const newId = getNextInvoiceNumber();
+
+          const createdInvoice = {
+            id: newId,
+            client,
+            contactName: email.split("@")[0].replace(/[._-]/g, " "),
+            contactEmail: email,
+            project,
+            lead,
+            issueDate,
+            dueDate,
+            terms: termsLabel,
+            status,
+            paidDate: null,
+            taxRate,
+            lineItems: cleanLines,
+            timeline: [
+              { type: "created", title: "Invoice created", detail: "Prepared by " + lead + " (" + termsLabel + ")", time: nowStamp() }
+            ]
+          };
+
+          state.invoices.unshift(createdInvoice);
+          state.view = "invoices";
+          if (state.filter === "paid") state.filter = "all";
+          state.selectedId = newId;
+          state.mobileInspectorOpen = true;
+          saveState();
+          dialog.close();
+          renderAll();
+
+          showToast("Created " + newId + " for " + client, () => {
+            state.invoices = state.invoices.filter((i) => i.id !== newId);
+            if (state.selectedId === newId) state.selectedId = state.invoices[0]?.id || null;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Toast controls
+        document.getElementById("toast-undo-btn").addEventListener("click", () => {
+          if (state.undoAction) {
+            const fn = state.undoAction;
+            state.undoAction = null;
+            document.getElementById("toast").hidden = true;
+            fn();
+          }
+        });
+
+        document.getElementById("toast-close-btn").addEventListener("click", () => {
+          document.getElementById("toast").hidden = true;
+          state.undoAction = null;
+        });
+
+        // Keyboard shortcuts: / focuses search, ArrowUp/ArrowDown navigate invoices, Escape closes sheet
+        document.addEventListener("keydown", (e) => {
+          const tag = document.activeElement && document.activeElement.tagName;
+          const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+          if (e.key === "/" && !isTyping && state.view === "invoices" && !dialog.open) {
+            e.preventDefault();
+            searchInput.focus();
+            return;
+          }
+
+          if (e.key === "Escape") {
+            if (state.reminderOpen) {
+              state.reminderOpen = false;
+              renderInspector();
+            } else if (state.mobileInspectorOpen) {
+              state.mobileInspectorOpen = false;
+              renderInspector();
+            } else if (document.activeElement === searchInput && searchInput.value) {
+              searchInput.value = "";
+              state.search = "";
+              renderAll();
+            }
+            return;
+          }
+
+          if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !isTyping && state.view === "invoices" && !dialog.open) {
+            const list = getFilteredInvoices();
+            if (list.length === 0) return;
+            e.preventDefault();
+            const idx = list.findIndex((i) => i.id === state.selectedId);
+            const nextIdx = e.key === "ArrowDown" ? Math.min(list.length - 1, idx + 1) : Math.max(0, idx - 1);
+            state.selectedId = list[nextIdx].id;
+            state.reminderOpen = false;
+            renderLedgerTable();
+            renderInspector();
+            syncUrl();
+          }
+        });
+
+        // Connectivity listeners
+        window.addEventListener("online", renderStatusBanner);
+        window.addEventListener("offline", renderStatusBanner);
+        window.addEventListener("resize", () => {
+          if (!window.matchMedia("(max-width: 1199px)").matches && state.mobileInspectorOpen) {
+            state.mobileInspectorOpen = false;
+            renderInspector();
+          }
+        });
+      }
+
+      loadState();
+      readUrlParams();
+      wireEvents();
+      renderAll();
+    })();
+  </script>
 </body>
 </html>

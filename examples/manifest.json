@@ -45,7 +45,7 @@
       "png": "hearth/after.png",
       "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
-      "note": "Dealt Sunlit Market world: warm stone & deep botanical green, honest 07:00 first-bake board, counter-style menu, zero fake illustrations."
+      "note": "Dealt Sunlit Market + bulletin shape (idnd v1.2): warm stone & botanical green, dated Morning Bake Bulletin masthead, 4-col 07:00 bake list, loaded Bricolage Grotesque & Instrument Sans, 0 hits."
     },
     "comparisonPng": "hearth/comparison.png"
   },
@@ -70,7 +70,7 @@
       "png": "pulseboard/after.png",
       "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
-      "note": "Dealt Ledger app mode: opens directly on tabular invoice queue, quiet chrome, semantic status badges, full reversible controls, 0 hits."
+      "note": "Dealt Ledger + workbench shape (idnd v1.2): 3-pane invoice queue with live line-item & timeline inspector, undoable actions, real search/empty/error states without debug bars, 0 hits."
     },
     "comparisonPng": "pulseboard/comparison.png"
   },
@@ -120,7 +120,7 @@
       "png": "solis-studio/after.png",
       "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
-      "note": "Dealt Swiss Grid showcase mode: asymmetric structural layout, honest material-study plates, single signal-red accent, verified contrast, 0 hits."
+      "note": "Dealt Swiss Grid + specimen-sheet shape (idnd v1.2): 4+8 Zurich practice rail beside interactive Built Works Index (2022–2025), loaded Archivo & JetBrains Mono, zero fake CSS boxes, 0 hits."
     },
     "comparisonPng": "solis-studio/comparison.png"
   },
@@ -220,7 +220,7 @@
       "png": "signal-conf/after.png",
       "summary": { "total": 0, "floor": 0, "reflex": 0 },
       "rules": [],
-      "note": "Dealt Broadside world: poster-scale Syne headline on warm newsprint paper, single cobalt CTA, crisp date/venue ledger, day/track schedule, and native pass dialog."
+      "note": "Dealt Broadside + specimen-sheet (idnd v1.2): Barlow Condensed headline on newsprint paper, 4-col spec rail, daily cadence table, day/track schedule, and pass dialog."
     },
     "comparisonPng": "signal-conf/comparison.png"
   },

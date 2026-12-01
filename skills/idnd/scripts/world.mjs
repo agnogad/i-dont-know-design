@@ -187,7 +187,7 @@ if (isMain) {
         console.log(`${idx + 1}. ${w.name} (${w.slug}) [${w.paper} / ${w.posture}]`);
         console.log(`   ${w.tagline}`);
         console.log(`   Palette: paper ${w.palette.paper} · ink ${w.palette.ink} · accent ${w.palette.accent}`);
-        console.log(`   Fonts: ${w.fonts.display} / ${w.fonts.body}`);
+        console.log(`   Fonts: ${w.fonts.display} / ${w.fonts.body} (import webfonts explicitly; never rely on silent fallback)`);
         console.log(`   Signature: ${w.signature}\n`);
       });
     }

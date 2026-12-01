@@ -15,8 +15,8 @@ Prefer semantic HTML and modern CSS over heavy custom re-implementations:
 | Disclosures / FAQs | `<details>` + `<summary>` |
 | Form fields | Real `<label htmlFor>` + `<input>` with proper `type`, `autocomplete`, `inputmode`; native `<select>`, radio, checkbox |
 | Navigation & state | Real routes/links; keep shareable filters, tabs, search, and pagination in the URL so Back and new-tab work |
-| Layout | CSS Grid with `minmax(0, 1fr)` (never bare `1fr` on image/text tracks that can overflow), Flexbox inside controls, Container Queries for reusable widgets |
-| Overflow | `overflow-x: clip` on `html, body` (keeps `position: sticky` working where `hidden` breaks it); never `width: 100vw` |
+| Layout | CSS Grid with `minmax(0, 1fr)` (never bare `1fr` on image/text tracks that can overflow), Flexbox inside controls, Container Queries for reusable widgets. On asymmetric rail+headline heroes, ensure mobile (`< 900px`) places the `<h1>` before the metadata rail. |
+| Overflow & Hidden | `overflow-x: clip` on `html, body` (keeps `position: sticky` working where `hidden` breaks it); never `width: 100vw`. Always include `[hidden] { display: none !important; }` so `.empty-state { display: grid|flex }` never overrides `hidden`. |
 | Theming | `:root` CSS custom properties + `color-scheme: light dark` + themed `::selection`, `caret-color`, `accent-color`, `scrollbar-color` |
 
 ---
@@ -26,7 +26,7 @@ Prefer semantic HTML and modern CSS over heavy custom re-implementations:
 Check four widths on every web build or fix:
 - **375px (Phone):** Zero horizontal scroll; stacked reading order; primary controls ≥ 44px tall; inputs ≥ 16px font size (prevents iOS Safari zoom); tables either restack rows cleanly or scroll inside a clearly scrollable container without pushing the page wide.
 - **768px (Tablet):** Sidebars collapse cleanly or adapt without squeezing content into narrow slivers.
-- **1280×800 (Laptop fold):** On `marketing` pages, headline + 1 sentence + primary action + focal visual all fit without scrolling.
+- **1280×800 (Laptop fold):** On `marketing` and `showcase` pages, headline + 1 sentence + primary action + focal signature all fit without scrolling, and the next section's heading is **never sliced in half** at the bottom of the 800px viewport. If a fixed bottom bar exists, keep clear bottom padding and verify nothing behind it is clipped at `1280×800`.
 - **1920×1080 (Wide desktop):** Container capped and centered (`max-width: 1280px–1520px` for pages, `1440px–1600px` for apps); gutters grow rather than stretching prose past `75ch` or adding extra grid columns.
 
 Also verify **200% browser zoom** and **keyboard-only navigation** (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`).

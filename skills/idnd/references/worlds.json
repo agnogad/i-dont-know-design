@@ -219,7 +219,7 @@
         "rule": "oklch(16% 0.012 260 / 0.18)"
       },
       "fonts": {
-        "display": "Syne, Archivo, system-ui, sans-serif",
+        "display": "Barlow Condensed, Archivo, system-ui, sans-serif",
         "body": "DM Sans, system-ui, sans-serif",
         "mono": "IBM Plex Mono, ui-monospace, monospace"
       },

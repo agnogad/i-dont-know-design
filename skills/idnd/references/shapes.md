@@ -27,20 +27,20 @@ The full deck (16 shapes) lives in [shapes.json](shapes.json). `node <skill-dir>
 
 ## 2. Use the Shape as a Constraint, Not a Script
 
-A shape supplies four things: **hero posture**, **nav**, **first section**, and a **section order**. Keep those; change the content to the product's own nouns.
+A shape supplies five things: **hero posture**, **hero layout (`heroLayout`)**, **nav**, **first section**, and a **section order** (plus an explicit **Forbid** rule). Keep those; change the content to the product's own nouns. **Never collapse a full-width, rail, or stacked shape back into a 50/50 text-left / bordered-box-right hero.**
 
 | Hero posture | What leads from viewport one | Best when |
 |---|---|---|
-| `stage` | The real product working, built in code | A tool the visitor should try |
-| `instrument` | The actual working view, no welcome screen | App screens, dashboards, settings |
-| `editorial` | One large sentence or article opening | Words are the product; docs, essays |
-| `specimen` | The real artifact at true scale | Physical goods, print, type, craft |
-| `field` | One honest picture, map, or place detail | Places, galleries, tangible work |
-| `banner` | A dated, numbered first issue or bulletin | Newsletters, events, launches |
-| `counter` | One real price or offer set huge | A single concrete offer |
-| `manifest` | One statement at poster scale | Movements, launches, hiring |
+| `stage` | The real working software/UI built in code (never fake boxes) | A software tool the visitor should try |
+| `instrument` | The actual working view, no welcome screen or debug bar | App screens, dashboards, settings |
+| `editorial` | Full-width headline or asymmetric 4+8 spread into real content | Words/menus/indexes are the product |
+| `specimen` | Narrow spec rail + 8–9 col full-scale artifact or table | Physical goods, print, type, architecture |
+| `field` | One honest supplied picture, map, or place detail (not CSS rectangles) | Places, galleries with real visuals |
+| `banner` | Full-width dated masthead + horizontal schedule/menu ledger | Newsletters, events, bakeries, launches |
+| `counter` | Full-width offer or price set huge + hairline inclusions list | A single concrete offer |
+| `manifest` | Single-column poster statement + quiet bottom detail band | Movements, launches, conferences |
 
-**One idea per screen.** The hero is the first screen and only the first screen. Its text is a headline (≤ 7 words / ~50 chars), one sentence (≤ 12 words), and one action. Six to nine sections total (five on a thin prompt), about 80 visible words per screen, 450 at most. Fullness comes from scale and real material, never from more words.
+**One idea per screen, clean fold.** The hero is the first screen and only the first screen. Its text is a headline (≤ 7 words / ~50 chars), one sentence (≤ 12 words), and one action. Size the hero cleanly for `1280×800` so the next section's heading is never sliced in half at the bottom edge. Six to nine sections total (five on a thin prompt), about 80 visible words per screen, 450 at most. Fullness comes from scale and real material, never from more words or decorative boxes.
 
 ---
 

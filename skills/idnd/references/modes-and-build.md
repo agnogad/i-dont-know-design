@@ -13,7 +13,7 @@ Then write the **material inventory** in one line before proposing a look:
 - **pictures:** what the page shows and where each image comes from (user's files, screenshots of the real product, the product built in code, or honest empty slots).
 - **absent:** every proof it will not have (logos, quotes, metrics nobody gave).
 
-A picture that is absent becomes a clean, labelled slot or a type-led decision—never a drawn stand-in or an invented fact. If the page looks empty, that is a composition problem, not a content problem.
+A picture that is absent becomes a type-led, table/menu-led, or full-width editorial decision—never a drawn SVG stand-in, abstract CSS colored rectangles, or an oversized box with one giant number/time just to fill a right column. If you have neither real photography nor an interactive software UI to stage, refuse the 50/50 split hero and pick a full-width or rail-led shape (`editorial-spread`, `bulletin`, `manifesto-poster`, `offer-counter`). If the page looks empty, that is a composition problem, not a content problem.
 
 Ask **at most 4 plain questions in one short message**—skipping anything already answered in the prompt:
 
@@ -35,8 +35,9 @@ Pick the mode from **this specific surface**, not the overall company:
 
 ### A. Marketing (`marketing`) — Landing pages, pricing, product launches
 - **Goal:** Visitor understands the offer and acts within seconds.
-- **First screen (`1280×800`):** Headline (≤ 7 words / ~50 chars), 1 plain sentence (≤ 12 words), primary action, and primary visual/product proof—all visible without scrolling.
+- **First screen (`1280×800`):** Headline (≤ 7 words / ~50 chars), 1 plain sentence (≤ 12 words), primary action, and the dealt shape's signature—all visible cleanly above the fold. Size the hero (`min-height: calc(100svh - var(--header-h))` or deliberate spacing) so the next section's heading is **never sliced in half** at `y = 800`, and never let a fixed bottom bar cover content behind it.
 - **Word budget:** ~80 visible words per screen height (~400–450 words total for a landing page). Fullness comes from scale, structure, and real visuals—never filler paragraphs.
+- **No fake right-hand hero boxes:** Only use a 2-column split with a framed product stage on the right when building a real, working software/tool preview (`product-stage`). For physical places, studios, events, and craft without photos, lead with full-width typography, real menus/schedules, or a narrow spec rail beside a full-scale table/index.
 - **Job Anatomy (refuse the generic SaaS template):** Build sections around what the visitor actually came to do:
   - *Software / API / Dev tool (`sign up` / `try`):* Working product view or install command in hero → named capabilities shown as real screens/examples → code/integration → real pricing → FAQ → repeat primary action. Never end with an unasked newsletter box.
   - *Book / Local Venue / Restaurant (`book` / `visit`):* Room/food photo or today's hours + booking action in nav & hero → menu/schedule → location/hours → repeat booking.
@@ -50,14 +51,14 @@ Pick the mode from **this specific surface**, not the overall company:
 - **Goal:** Visitor finishes their task quickly and reliably every day.
 - **Chrome stays quiet:** Neutral surfaces (`Graphite` or native system surfaces) prevent eye fatigue during long sessions; reserve color for the primary action, active selection, semantic status, and 1–2 focal data moments.
 - **World boundary:** A starter world lends **palette, typography, density, and one signature detail**—never weird navigation, marketing heroes, or costume controls.
-- **Content first:** Open directly on what the user came to work on (their orders, tasks, messages, queue)—not *"Welcome back!"* above 3 generic stat cards.
+- **Content first, quiet not lifeless:** Open directly on what the user came to work on (their orders, tasks, messages, queue)—not *"Welcome back!"* above 3 generic stat cards. Quiet chrome does not mean pale empty space: use a clear active selection/detail pane or action drawer so the workspace feels solid and immediately usable.
 - **Density fits frequency:** Daily pro tools should be scannable and crisp (32–40px desktop controls with 44px touch hit-targets; dense tables over stacks of cards).
-- **Mandatory data states:** Every async region designs `loading` (shape-matched skeleton), `empty` (what belongs here + 1 action), `error` (plain cause + Retry), and `full`.
+- **Mandatory data states (wired, never debug chrome):** Every async region supports `loading` (shape-matched skeleton), `empty` (triggered by an unmatched search/filter, with 1 clear action), `error` (plain cause + Retry), and `full`. **Never** render a `"Preview state: Full | Loading | Empty | Error"` toolbar or `"Sample view"` / `"Sample timetable"` badges inside the app UI, and never display contradictory mode banners at the same time (e.g., a Rest Day warning above an active Training checklist).
 - **URL & undo discipline (web):** Filters, tabs, and pagination live in the URL; destructive actions support Undo or explicit confirmation.
 
 ### C. Docs (`docs`) — Guides, articles, changelogs, knowledge bases
 - **Goal:** Effortless reading and fast finding.
-- Body text 16–18px, measure 60–75ch, line-height 1.6–1.75, clear heading hierarchy (more space above headings than below), sticky TOC on desktop, clean code blocks with copy buttons.
+- Body text 16–18px, measure 60–75ch, line-height 1.6–1.75, clear heading hierarchy (more space above headings than below), sticky TOC on desktop, and code blocks on a crisp contrasting surface with copy buttons (never faint border-only boxes that blend into the page).
 
 ### D. Showcase (`showcase`) — Portfolios, galleries, case studies
 - **Goal:** The work itself speaks immediately from viewport one.
@@ -99,11 +100,12 @@ Pick the mode from **this specific surface**, not the overall company:
 
 1. **Write tokens first:** Create or update semantic CSS `:root` variables, Tailwind theme tokens, or native theme roles (`craft-tokens.md`) before styling components.
 2. **Build the first screen only, then stop and look:** On `marketing`/`showcase`, write navigation + hero and render it at `1280×800` and `390×844` before writing a single lower section. On `app`, write the shell + primary working view + its states before secondary panels. If the first screen fails the core job or the agreed direction, rebuild it rather than patching the rest. When a subagent is available, give it only the hero screenshot + Direction for a fresh-context hero review ([reviewer.md](reviewer.md)); in-thread, step back and re-read it cold against the 5 review points.
-3. **Show the real thing, never filler:**
-   - Software: build a realistic interactive or static preview of the actual product with plausible domain data (clearly labeled as sample data where needed).
-   - Physical business/place: use user-supplied photos or honest, cleanly sized slots; never draw clip-art SVGs of loaves, plants, or people to fake photography.
+3. **Show the real thing, never filler or debug leaks:**
+   - Software: build a realistic interactive preview of the actual product with plausible domain data (put any illustrative-data disclaimer quietly in the footer or closing summary—never `"Sample view"` or `"Preview state"` pills in the UI).
+   - Physical business/place without photos: lead with real schedules, menus, prices, dimensions, or a full-width typographic poster/index; never draw clip-art SVGs, abstract CSS colored rectangles, or oversized empty time/number cards to fake a visual column.
    - Missing facts (address, phone, launch date): use an explicit subtle placeholder slot (max 2 per page) and list them in the **Material Ask** at the end.
    - Use one plausible **worst-case fixture** behind the demo: long names, large counts, unbreakable strings. Demo data chosen to make the design look good is itself a defect. Check that fixture at 320px and 200% zoom.
+   - Import every non-system font explicitly (`<link>`, `@import`, `@font-face`, or font package) before referencing it in CSS.
 4. **Verify:**
    - Run `node <skill-dir>/scripts/check.mjs <files> --json` and fix all Floor findings (fix or waive Reflex findings).
    - Render and look at 375, 1280×800, 1920 + dark mode + reduced motion; check that the capture is not blank and matches the current file. If you cannot render, list it under **Not checked**—do not claim a visual pass from code inspection alone.
