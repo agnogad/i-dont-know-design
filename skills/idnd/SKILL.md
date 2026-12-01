@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   display_name: "I Don't Know Design"
-  version: "1.1.0"
+  version: "1.2.0"
   opencode/slash: "true"
 ---
 

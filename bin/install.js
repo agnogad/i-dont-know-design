@@ -122,6 +122,7 @@ Usage:
   npx i-dont-know-design check [paths...] [--json] [--platform web|mobile|universal]
   npx i-dont-know-design world <list|show|deal|log> [options]
   npx i-dont-know-design shape <list|show|deal> [--mode <mode>] [--prompt <text>] [--log <path>]
+  npx i-dont-know-design style <list|show <slug>> [--platform <web|android|ios|...>] [--json]
 
 Install options:
   --agent <list>   Comma-separated agents: ${Object.keys(AGENT_TARGETS).join(",")}
@@ -135,6 +136,7 @@ function main() {
   if (argv[0] === "check") return runSubscript("check.mjs", argv.slice(1));
   if (argv[0] === "world") return runSubscript("world.mjs", argv.slice(1));
   if (argv[0] === "shape") return runSubscript("shape.mjs", argv.slice(1));
+  if (argv[0] === "style") return runSubscript("style.mjs", argv.slice(1));
 
   const installArgv = argv[0] === "install" ? argv.slice(1) : argv;
   let opts;

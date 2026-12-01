@@ -1,7 +1,7 @@
 {
   "name": "i-dont-know-design",
-  "version": "1.1.0",
-  "description": "Zero-jargon AI design skill for developers who don't know design — build, fix, and audit Web and Native Mobile UIs with a zero-dependency linter and anti-convergence starter worlds.",
+  "version": "1.2.0",
+  "description": "Zero-jargon AI design skill for developers who don't know design — build, fix, redesign, and audit Web and Native Mobile UIs with a zero-dependency linter, starter worlds, and style presets.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://agnogad.github.io/i-dont-know-design/",
@@ -27,7 +27,8 @@
     "test": "node --test test/*.test.mjs",
     "check": "node skills/idnd/scripts/check.mjs",
     "world": "node skills/idnd/scripts/world.mjs",
-    "shape": "node skills/idnd/scripts/shape.mjs"
+    "shape": "node skills/idnd/scripts/shape.mjs",
+    "style": "node skills/idnd/scripts/style.mjs"
   },
   "keywords": [
     "agent-skill",
