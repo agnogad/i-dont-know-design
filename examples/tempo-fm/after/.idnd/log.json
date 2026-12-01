@@ -1,5 +1,12 @@
 [
   {
+    "timestamp": "2026-12-01T09:42:00.000Z",
+    "world": "midnight-signal",
+    "mode": "marketing",
+    "summary": "Tempo FM Berlin radio bulletin & two-channel console",
+    "shape": "bulletin"
+  },
+  {
     "timestamp": "2026-11-29T19:15:09.765Z",
     "world": "midnight-signal",
     "mode": "marketing",

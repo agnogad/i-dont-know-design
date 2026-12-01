@@ -1,1115 +1,1717 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Quickstart — VerveDB Docs</title>
-<meta name="description" content="VerveDB is an embedded, SQLite-compatible vector database for Node.js and Rust. Get started with indexing and cosine similarity search." />
-<style>
-/* ============================================================
-   VerveDB Docs — design tokens
-   ============================================================ */
-:root {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerveDB Documentation — Embedded SQLite-Compatible Vector Database</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --bg-elevated: #11151d;
+      --bg-code: #0d1017;
+      --bg-hover: #171c26;
+      --bg-active: rgba(16, 185, 129, 0.1);
+      --border: #202634;
+      --border-strong: #2e374a;
+      --text: #e6ebf5;
+      --text-muted: #94a0b8;
+      --text-subtle: #64718a;
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --secondary: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --syn-kw: #c084fc;
+      --syn-fn: #38bdf8;
+      --syn-str: #34d399;
+      --syn-num: #fbbf24;
+      --syn-com: #64748b;
+      --syn-type: #f472b6;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --header-h: 60px;
+      --radius: 10px;
+    }
 
-  --bg: #ffffff;
-  --bg-subtle: #fafbfd;
-  --sidebar-bg: #f7f8fb;
-  --surface: #ffffff;
-  --surface-hover: #f2f4f9;
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-code: #0f172a;
+      --bg-hover: #f1f5f9;
+      --bg-active: rgba(5, 150, 105, 0.08);
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --secondary: #0284c7;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+    }
 
-  --border: #e7e9f0;
-  --border-strong: #d8dce7;
+    * {
+      box-sizing: border-box;
+    }
 
-  --text: #14161f;
-  --text-muted: #576074;
-  --text-faint: #8b93a5;
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 24px);
+    }
 
-  --accent: #635bff;
-  --accent-hover: #534ae8;
-  --accent-soft: rgba(99, 91, 255, 0.09);
-  --accent-ring: rgba(99, 91, 255, 0.28);
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  --code-bg: #0d1120;
-  --code-header: #11162a;
-  --code-text: #d6dbe9;
-  --tok-keyword: #c792ea;
-  --tok-string: #7ee7a8;
-  --tok-number: #f7b267;
-  --tok-comment: #6b7694;
-  --tok-fn: #82aaff;
-  --tok-type: #ffcb6b;
-  --tok-prop: #89ddff;
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
 
-  --shadow-sm: 0 1px 2px rgba(16, 22, 40, 0.04), 0 1px 3px rgba(16, 22, 40, 0.03);
-  --shadow-md: 0 8px 30px rgba(16, 22, 40, 0.08), 0 2px 8px rgba(16, 22, 40, 0.04);
-  --shadow-lg: 0 24px 70px rgba(10, 14, 30, 0.22), 0 8px 24px rgba(10, 14, 30, 0.12);
+    code, pre {
+      font-family: var(--font-mono);
+    }
 
-  --radius: 10px;
-  --topbar-h: 64px;
-  --sidebar-w: 262px;
-  --toc-w: 216px;
-}
+    /* Inline code */
+    p code, li code, td code {
+      font-size: 0.86em;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.14em 0.42em;
+      border-radius: 6px;
+      color: var(--text);
+    }
 
-html[data-theme="dark"] {
-  --bg: #0a0d14;
-  --bg-subtle: #0d1119;
-  --sidebar-bg: #0b0f17;
-  --surface: #111620;
-  --surface-hover: #171d2a;
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
 
-  --border: #1e2635;
-  --border-strong: #2b3547;
+    .topbar-inner {
+      max-width: 1440px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
 
-  --text: #e7eaf2;
-  --text-muted: #9aa4b6;
-  --text-faint: #6d7789;
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-  --accent: #8a82ff;
-  --accent-hover: #9b94ff;
-  --accent-soft: rgba(138, 130, 255, 0.13);
-  --accent-ring: rgba(138, 130, 255, 0.32);
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+    }
 
-  --code-bg: #070a12;
-  --code-header: #0b101d;
-  --code-text: #d6dbe9;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand:hover {
+      text-decoration: none;
+    }
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.55);
-}
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
 
-/* ============================================================
-   Reset & base
-   ============================================================ */
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-h) + 24px); }
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--text);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-a { color: inherit; text-decoration: none; }
-button { font-family: inherit; cursor: pointer; }
-::selection { background: var(--accent-ring); color: var(--text); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-/* scrollbar */
-* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
-*::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
-*::-webkit-scrollbar-track { background: transparent; }
+    .search-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-trigger:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+    .search-trigger span.label {
+      flex: 1;
+      text-align: left;
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-muted);
+    }
 
-/* ============================================================
-   Top bar
-   ============================================================ */
-.topbar {
-  position: fixed; inset: 0 0 auto 0; z-index: 60;
-  height: var(--topbar-h);
-  display: flex; align-items: center; gap: 18px;
-  padding: 0 22px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(180%) blur(14px);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  border-bottom: 1px solid var(--border);
-}
-.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.brand-mark {
-  width: 30px; height: 30px; border-radius: 9px;
-  display: grid; place-items: center;
-  background: linear-gradient(140deg, #6d63ff 0%, #8b5cf6 55%, #b26bff 100%);
-  box-shadow: 0 4px 12px rgba(109, 99, 255, 0.35), inset 0 1px 0 rgba(255,255,255,.3);
-}
-.brand-mark svg { width: 17px; height: 17px; }
-.brand-name { font-weight: 750; letter-spacing: -0.03em; font-size: 16.5px; }
-.brand-name span { color: var(--accent); }
-.topbar-divider { width: 1px; height: 22px; background: var(--border); }
-.topbar-tag { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+    .lang-pill-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .lang-pill {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lang-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
 
-.topbar-spacer { flex: 1; }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
 
-.search-trigger {
-  display: flex; align-items: center; gap: 10px;
-  width: min(340px, 34vw); height: 36px;
-  padding: 0 10px 0 12px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  color: var(--text-faint);
-  font-size: 13.5px;
-  transition: border-color .15s, box-shadow .15s, background .15s;
-}
-.search-trigger:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface); }
-.search-trigger svg { width: 15px; height: 15px; flex-shrink: 0; }
-.search-trigger .label { flex: 1; text-align: left; }
-.kbd {
-  font-family: var(--font-sans); font-size: 11px; font-weight: 600;
-  color: var(--text-faint);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-bottom-width: 2px;
-  border-radius: 5px; padding: 1px 6px; line-height: 1.4;
-}
+    /* Layout */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 220px;
+      gap: 28px;
+      padding: 28px 20px 80px;
+    }
 
-.icon-btn {
-  width: 34px; height: 34px; display: grid; place-items: center;
-  border: 1px solid transparent; border-radius: 8px;
-  background: transparent; color: var(--text-muted);
-  transition: background .15s, color .15s, border-color .15s;
-}
-.icon-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border); }
-.icon-btn svg { width: 18px; height: 18px; }
-.icon-btn .sun { display: none; }
-html[data-theme="dark"] .icon-btn .moon { display: none; }
-html[data-theme="dark"] .icon-btn .sun { display: block; }
+    /* Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+      align-self: start;
+      max-height: calc(100vh - var(--header-h) - 48px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
 
-.version-pill {
-  font-size: 11.5px; font-weight: 650; letter-spacing: .02em;
-  color: var(--accent); background: var(--accent-soft);
-  border: 1px solid var(--accent-ring);
-  padding: 3px 9px; border-radius: 100px;
-}
-.menu-btn { display: none; }
+    .nav-group {
+      margin-bottom: 22px;
+    }
 
-/* ============================================================
-   Sidebar
-   ============================================================ */
-.sidebar {
-  position: fixed; top: var(--topbar-h); bottom: 0; left: 0; z-index: 40;
-  width: var(--sidebar-w);
-  background: var(--sidebar-bg);
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-  padding: 26px 16px 40px;
-}
-.side-heading {
-  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--text-faint); padding: 0 12px; margin: 0 0 10px;
-}
-.side-group { margin-bottom: 26px; }
-.side-link {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 12px; margin: 2px 0;
-  border-radius: 7px;
-  font-size: 14px; font-weight: 500; color: var(--text-muted);
-  transition: background .14s, color .14s;
-}
-.side-link svg { width: 16px; height: 16px; opacity: .7; flex-shrink: 0; }
-.side-link:hover { background: var(--surface-hover); color: var(--text); }
-.side-link.active {
-  background: var(--accent-soft); color: var(--accent); font-weight: 650;
-}
-.side-link.active svg { opacity: 1; }
-.side-link .badge-new {
-  margin-left: auto; font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
-  color: #fff; background: linear-gradient(135deg, #6d63ff, #a855f7);
-  padding: 1px 6px; border-radius: 100px;
-}
-.side-footer {
-  margin-top: 8px; padding: 14px 12px 0; border-top: 1px solid var(--border);
-  display: flex; align-items: center; gap: 10px;
-}
-.side-footer .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.15); }
-.side-footer span { font-size: 12.5px; color: var(--text-faint); }
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+      padding: 0 10px 6px;
+    }
 
-/* ============================================================
-   Layout
-   ============================================================ */
-.main { margin-left: var(--sidebar-w); padding-top: var(--topbar-h); min-height: 100vh; }
-.layout {
-  max-width: 1180px; margin: 0 auto;
-  padding: 0 40px 100px;
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--toc-w);
-  gap: 60px; align-items: start;
-}
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
 
-/* ============================================================
-   Article
-   ============================================================ */
-.doc { max-width: 760px; min-width: 0; padding-top: 46px; }
-.breadcrumb {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 12.5px; color: var(--text-faint); margin-bottom: 18px;
-}
-.breadcrumb a:hover { color: var(--accent); }
-.breadcrumb .sep { opacity: .5; }
-.breadcrumb .current { color: var(--text-muted); }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      transition: background 0.12s, color 0.12s;
+    }
+    .nav-link:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-link.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
 
-.doc-eyebrow {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 12px; font-weight: 650; color: var(--accent);
-  background: var(--accent-soft); border: 1px solid var(--accent-ring);
-  padding: 4px 11px; border-radius: 100px; margin-bottom: 16px;
-}
-.doc-eyebrow .spark { width: 13px; height: 13px; }
+    /* Main Content */
+    .content {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      min-width: 0;
+    }
 
-h1 {
-  font-size: clamp(34px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.04em;
-  font-weight: 780; margin: 0 0 16px;
-  background: linear-gradient(180deg, var(--text) 30%, color-mix(in srgb, var(--text) 72%, var(--accent)) 130%);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.lead {
-  font-size: 17px; line-height: 1.75; color: var(--text-muted);
-  margin: 0 0 8px; max-width: 680px;
-}
-.lead strong { color: var(--text); font-weight: 600; }
+    .hero {
+      padding: 28px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(600px circle at 90% -10%, rgba(16, 185, 129, 0.14), transparent 55%),
+        radial-gradient(500px circle at 10% 110%, rgba(56, 189, 248, 0.09), transparent 55%),
+        var(--bg-elevated);
+      margin-bottom: 36px;
+    }
 
-.hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 6px; }
-.meta-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12px; font-weight: 550; color: var(--text-muted);
-  background: var(--bg-subtle); border: 1px solid var(--border);
-  padding: 5px 11px; border-radius: 100px;
-}
-.meta-chip svg { width: 13px; height: 13px; color: var(--accent); }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
 
-.rule { height: 1px; background: var(--border); margin: 40px 0 8px; border: 0; }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 3.2vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+    }
 
-h2 {
-  font-size: 25px; line-height: 1.3; letter-spacing: -0.03em; font-weight: 720;
-  margin: 52px 0 14px; scroll-margin-top: calc(var(--topbar-h) + 24px);
-}
-h2 .anchor {
-  float: left; margin-left: -22px; padding-right: 6px;
-  opacity: 0; transition: opacity .15s; color: var(--text-faint); font-weight: 400;
-}
-h2:hover .anchor { opacity: 1; }
-h2 .anchor:hover { color: var(--accent); }
-h3 {
-  font-size: 17px; letter-spacing: -0.015em; font-weight: 680;
-  margin: 32px 0 10px;
-}
-.doc p { margin: 0 0 16px; color: var(--text-muted); }
-.doc p strong { color: var(--text); font-weight: 620; }
-.doc a.inline { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.doc a.inline:hover { text-decoration-thickness: 2px; }
+    .hero p.lead {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 64ch;
+    }
 
-code:not(pre code) {
-  font-family: var(--font-mono); font-size: .86em;
-  color: var(--accent); background: var(--accent-soft);
-  border: 1px solid var(--accent-ring);
-  padding: 1.5px 5px; border-radius: 5px; white-space: nowrap;
-}
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
 
-/* Callouts */
-.callout {
-  display: flex; gap: 13px;
-  padding: 15px 17px; border-radius: var(--radius);
-  border: 1px solid var(--border); background: var(--bg-subtle);
-  margin: 22px 0; font-size: 14px; color: var(--text-muted);
-}
-.callout svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
-.callout.tip { border-color: var(--accent-ring); background: var(--accent-soft); }
-.callout.tip svg { color: var(--accent); }
-.callout p { margin: 0; }
-.callout strong { color: var(--text); }
+    .feature-card {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 60%, transparent);
+    }
 
-/* ============================================================
-   Code blocks
-   ============================================================ */
-.code-block {
-  border-radius: 12px; overflow: hidden; margin: 18px 0 24px;
-  background: var(--code-bg);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-.code-head {
-  display: flex; align-items: center; gap: 8px;
-  height: 42px; padding: 0 12px 0 16px;
-  background: var(--code-header);
-  border-bottom: 1px solid rgba(255,255,255,.06);
-}
-.code-head .lang {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 12px; font-weight: 600; color: #9aa6c4;
-  letter-spacing: .02em;
-}
-.code-head .lang .dot { width: 7px; height: 7px; border-radius: 50%; }
-.code-head .lang .dot.js { background: #f7df1e; }
-.code-head .lang .dot.sh { background: #4ade80; }
-.code-head .lang .dot.rs { background: #f97316; }
-.code-head .file { font-size: 11.5px; color: #5f6b8a; font-family: var(--font-mono); }
-.code-head .head-spacer { flex: 1; }
-.copy-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12px; font-weight: 550; color: #9aa6c4;
-  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
-  padding: 5px 9px; border-radius: 6px;
-  transition: background .15s, color .15s, border-color .15s;
-}
-.copy-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
-.copy-btn svg { width: 13px; height: 13px; }
-.copy-btn.copied { color: #7ee7a8; border-color: rgba(126,231,168,.35); background: rgba(126,231,168,.1); }
-.code-block pre {
-  margin: 0; padding: 18px 20px 20px;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 13.2px; line-height: 1.8;
-  color: var(--code-text);
-  tab-size: 2;
-}
-.code-block pre code { font-family: inherit; }
-.code-block .tok-kw { color: var(--tok-keyword); }
-.code-block .tok-st { color: var(--tok-string); }
-.code-block .tok-nu { color: var(--tok-number); }
-.code-block .tok-co { color: var(--tok-comment); font-style: italic; }
-.code-block .tok-fn { color: var(--tok-fn); }
-.code-block .tok-ty { color: var(--tok-type); }
-.code-block .tok-pr { color: var(--tok-prop); }
-.code-block .tok-op { color: #89ddff; }
+    .feature-card .metric {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
 
-/* ============================================================
-   Table
-   ============================================================ */
-.table-wrap {
-  border: 1px solid var(--border); border-radius: var(--radius);
-  overflow-x: auto; margin: 20px 0 24px; background: var(--surface);
-}
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
-thead th {
-  text-align: left; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
-  font-weight: 700; color: var(--text-faint);
-  background: var(--bg-subtle);
-  padding: 12px 16px; border-bottom: 1px solid var(--border);
-}
-tbody td { padding: 13px 16px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
-tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: var(--bg-subtle); }
-tbody td:first-child { color: var(--text); font-weight: 600; }
-.param { font-family: var(--font-mono); font-size: 12.8px; }
-.type { font-family: var(--font-mono); font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
-.default { font-family: var(--font-mono); font-size: 12px; color: var(--text-faint); }
+    .feature-card .desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
 
-/* Result cards */
-.steps { display: grid; gap: 12px; margin: 18px 0 8px; }
-.step {
-  display: flex; gap: 14px; padding: 15px 17px;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
-}
-.step .num {
-  flex-shrink: 0; width: 26px; height: 26px; border-radius: 7px;
-  display: grid; place-items: center; font-size: 12px; font-weight: 700;
-  color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-ring);
-}
-.step h4 { margin: 0 0 3px; font-size: 14px; font-weight: 650; color: var(--text); }
-.step p { margin: 0; font-size: 13.5px; }
+    /* Sections */
+    section.doc-section {
+      padding-top: 10px;
+      margin-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 36px;
+    }
+    section.doc-section:last-of-type {
+      border-bottom: none;
+    }
 
-.next-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 20px 0 10px; }
-.next-card {
-  display: block; padding: 18px;
-  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
-  transition: border-color .16s, box-shadow .16s, transform .16s;
-}
-.next-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); transform: translateY(-2px); }
-.next-card .ic {
-  width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
-  background: var(--accent-soft); color: var(--accent); margin-bottom: 12px;
-}
-.next-card .ic svg { width: 17px; height: 17px; }
-.next-card h4 { margin: 0 0 4px; font-size: 14.5px; font-weight: 650; }
-.next-card p { margin: 0; font-size: 13px; color: var(--text-muted); }
-.next-card .arrow { color: var(--accent); font-size: 13px; font-weight: 600; display: inline-block; margin-top: 10px; }
-.next-card:hover .arrow { transform: translateX(3px); }
+    h2 {
+      font-size: 23px;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-.doc-footer {
-  margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--border);
-  display: flex; justify-content: space-between; gap: 16px; font-size: 13px;
-}
-.doc-footer a { color: var(--text-muted); display: inline-flex; align-items: center; gap: 7px; }
-.doc-footer a:hover { color: var(--accent); }
-.doc-footer a strong { display: block; font-size: 13.5px; color: var(--text); }
-.doc-footer .muted { color: var(--text-faint); font-size: 11.5px; }
+    h3 {
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      margin: 26px 0 10px;
+    }
 
-/* ============================================================
-   On this page (TOC)
-   ============================================================ */
-.toc { position: sticky; top: calc(var(--topbar-h) + 40px); padding-top: 50px; }
-.toc-title {
-  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--text-faint); margin: 0 0 14px;
-}
-.toc-list { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
-.toc-list li a {
-  display: block; padding: 6px 0 6px 14px; margin-left: -1px;
-  border-left: 2px solid transparent;
-  font-size: 13px; color: var(--text-faint); line-height: 1.45;
-  transition: color .15s, border-color .15s;
-}
-.toc-list li a:hover { color: var(--text); }
-.toc-list li a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-.toc-list li.sub a { padding-left: 26px; font-size: 12.5px; }
-.toc-help {
-  margin-top: 28px; padding: 14px; border-radius: 10px;
-  background: var(--bg-subtle); border: 1px solid var(--border);
-}
-.toc-help .q { font-size: 12.5px; font-weight: 650; color: var(--text); margin-bottom: 6px; }
-.toc-help p { margin: 0 0 10px; font-size: 12px; color: var(--text-faint); line-height: 1.55; }
-.toc-help a { font-size: 12px; font-weight: 600; color: var(--accent); display: inline-flex; align-items: center; gap: 5px; }
-.toc-help a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    p {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+    }
+    p strong {
+      color: var(--text);
+    }
 
-/* ============================================================
-   Search modal
-   ============================================================ */
-.search-overlay {
-  position: fixed; inset: 0; z-index: 100;
-  background: rgba(8, 11, 20, 0.55); backdrop-filter: blur(4px);
-  display: flex; align-items: flex-start; justify-content: center;
-  padding: 12vh 20px 20px;
-  animation: fade .16s ease;
-}
-.search-overlay[hidden] { display: none; }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-.search-modal {
-  width: min(600px, 100%);
-  background: var(--surface); border: 1px solid var(--border-strong);
-  border-radius: 14px; box-shadow: var(--shadow-lg); overflow: hidden;
-  animation: pop .18s cubic-bezier(.2,.8,.2,1);
-}
-@keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
-.search-input-row { display: flex; align-items: center; gap: 12px; padding: 0 18px; border-bottom: 1px solid var(--border); }
-.search-input-row svg { width: 19px; height: 19px; color: var(--text-faint); }
-.search-input-row input {
-  flex: 1; height: 58px; border: 0; outline: 0; background: transparent;
-  color: var(--text); font-size: 16px; font-family: inherit;
-}
-.search-input-row input::placeholder { color: var(--text-faint); }
-.search-results { max-height: 380px; overflow-y: auto; padding: 8px; }
-.search-group-label { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint); padding: 10px 10px 6px; }
-.search-item {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 10px 12px; border: 0; border-radius: 8px; background: transparent;
-  text-align: left; color: var(--text);
-}
-.search-item svg { width: 16px; height: 16px; color: var(--text-faint); }
-.search-item .txt { flex: 1; }
-.search-item .txt strong { display: block; font-size: 13.5px; font-weight: 600; }
-.search-item .txt small { font-size: 11.5px; color: var(--text-faint); }
-.search-item:hover, .search-item.selected { background: var(--accent-soft); }
-.search-item:hover svg, .search-item.selected svg { color: var(--accent); }
-.search-empty { padding: 36px 20px; text-align: center; color: var(--text-faint); font-size: 13.5px; }
-.search-empty .big { font-size: 26px; margin-bottom: 8px; }
-.search-foot {
-  display: flex; gap: 16px; padding: 10px 18px; border-top: 1px solid var(--border);
-  font-size: 11px; color: var(--text-faint); background: var(--bg-subtle);
-}
-.search-foot span { display: inline-flex; align-items: center; gap: 5px; }
-.search-foot .kbd { font-size: 10px; padding: 0 5px; }
+    .anchor-link {
+      opacity: 0;
+      color: var(--text-subtle);
+      font-weight: 400;
+      transition: opacity 0.15s;
+    }
+    h2:hover .anchor-link,
+    h3:hover .anchor-link {
+      opacity: 1;
+    }
 
-/* mobile overlay */
-.scrim { display: none; }
+    /* Callouts */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+      background: var(--accent-soft);
+      margin: 18px 0;
+      font-size: 13.5px;
+    }
+    .callout.info {
+      border-color: color-mix(in srgb, var(--secondary) 32%, var(--border));
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .callout-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .callout-body {
+      color: var(--text-muted);
+    }
 
-/* ============================================================
-   Responsive
-   ============================================================ */
-@media (max-width: 1120px) {
-  .layout { gap: 36px; padding: 0 32px 90px; }
-  :root { --toc-w: 190px; }
-}
-@media (max-width: 960px) {
-  .toc { display: none; }
-  .layout { grid-template-columns: 1fr; max-width: 800px; }
-}
-@media (max-width: 820px) {
-  :root { --sidebar-w: 264px; }
-  .sidebar { transform: translateX(-100%); transition: transform .22s ease; box-shadow: var(--shadow-lg); }
-  body.sidebar-open .sidebar { transform: none; }
-  .menu-btn { display: grid; }
-  .main { margin-left: 0; }
-  .scrim {
-    display: block; position: fixed; inset: 0; z-index: 35;
-    background: rgba(8,11,20,.45); opacity: 0; pointer-events: none; transition: opacity .2s;
-  }
-  body.sidebar-open .scrim { opacity: 1; pointer-events: auto; }
-  .topbar-tag, .topbar-divider { display: none; }
-  .search-trigger { width: auto; }
-  .search-trigger .label { display: none; }
-  .search-trigger .kbd { display: none; }
-}
-@media (max-width: 560px) {
-  .layout { padding: 0 20px 70px; }
-  .doc { padding-top: 30px; }
-  h1 { font-size: 32px; }
-  .next-grid { grid-template-columns: 1fr; }
-  .version-pill { display: none; }
-  .search-trigger { width: 36px; justify-content: center; padding: 0; }
-  .code-block pre { font-size: 12px; padding: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
-}
-</style>
+    /* Code Blocks & Tabs */
+    .code-card {
+      margin: 16px 0 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #131823;
+      border-bottom: 1px solid #1e2636;
+      gap: 10px;
+    }
+
+    .code-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .code-tab {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .code-tab:hover {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .code-tab.active {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .code-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #283246;
+      background: #19202e;
+      color: #cbd5e1;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover {
+      border-color: #3b4963;
+      color: #ffffff;
+    }
+    .copy-btn.copied {
+      border-color: #10b981;
+      color: #34d399;
+    }
+
+    .code-panel {
+      display: none;
+    }
+    .code-panel.active {
+      display: block;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .kw { color: var(--syn-kw); }
+    .fn { color: var(--syn-fn); }
+    .str { color: var(--syn-str); }
+    .num { color: var(--syn-num); }
+    .com { color: var(--syn-com); font-style: italic; }
+    .typ { color: var(--syn-type); }
+
+    /* Interactive Simulator */
+    .simulator {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      padding: 18px;
+      margin: 20px 0;
+    }
+
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sim-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sim-controls {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sim-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .sim-input, .sim-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .sim-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 140px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .sim-score {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .sim-doc-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .sim-doc-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    .sim-bar-wrap {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .sim-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--secondary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* API Cards & Tables */
+    .api-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .api-sig {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .api-sig code {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .lang-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    table.api-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    table.api-table th {
+      text-align: left;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.api-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-muted);
+    }
+    table.api-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Right TOC */
+    .toc {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+      align-self: start;
+      max-height: calc(100vh - var(--header-h) - 48px);
+      overflow-y: auto;
+    }
+
+    .toc-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    .toc-link {
+      display: block;
+      padding: 5px 0 5px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-left: 2px solid transparent;
+      margin-left: -1px;
+      transition: all 0.12s;
+    }
+    .toc-link:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .toc-link.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+    .toc-link.sub {
+      padding-left: 22px;
+      font-size: 12px;
+    }
+
+    /* Quick Search Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 7, 11, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 90px 16px 24px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .search-modal {
+      width: 100%;
+      max-width: 620px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .search-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-input {
+      flex: 1;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-family: var(--font-sans);
+    }
+
+    .search-results {
+      max-height: 380px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .search-item:hover,
+    .search-item.selected {
+      background: var(--bg-active);
+    }
+    .search-item-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .search-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .search-item-cat {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .search-footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    .flash-highlight {
+      animation: sectionFlash 1.4s ease;
+    }
+    @keyframes sectionFlash {
+      0% { background: var(--accent-soft); }
+      100% { background: transparent; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1160px) {
+      .shell {
+        grid-template-columns: 240px minmax(0, 1fr);
+      }
+      .toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+        position: fixed;
+        top: var(--header-h);
+        left: 0;
+        bottom: 0;
+        width: 280px;
+        z-index: 50;
+        background: var(--bg);
+        border-right: 1px solid var(--border);
+        padding: 20px;
+        max-height: none;
+      }
+      .sidebar.open {
+        display: block;
+      }
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+      .sim-controls {
+        grid-template-columns: 1fr;
+      }
+      .search-trigger {
+        min-width: 140px;
+      }
+      .lang-pill-group {
+        display: none;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<!-- ============ TOP BAR ============ -->
-<header class="topbar">
-  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-  </button>
-
-  <a class="brand" href="#top" aria-label="VerveDB home">
-    <span class="brand-mark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 19h16M6 16l3-9 3 6 3-9 3 12"/>
-      </svg>
-    </span>
-    <span class="brand-name">Verve<span>DB</span></span>
-  </a>
-
-  <span class="topbar-divider"></span>
-  <span class="topbar-tag">Documentation</span>
-
-  <span class="topbar-spacer"></span>
-
-  <button class="search-trigger" id="searchTrigger">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <span class="label">Search documentation...</span>
-    <span class="kbd">⌘ K</span>
-  </button>
-
-  <span class="version-pill">v1.4</span>
-
-  <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">
-    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-  </button>
-
-  <a class="icon-btn" href="#" aria-label="GitHub repository" title="GitHub">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.4 3.6 1 .1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
-  </a>
-</header>
-
-<div class="scrim" id="scrim"></div>
-
-<!-- ============ SIDEBAR ============ -->
-<aside class="sidebar" id="sidebar">
-  <div class="side-group">
-    <p class="side-heading">Getting started</p>
-    <a class="side-link active" href="#top" data-nav>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-      Quickstart
-    </a>
-  </div>
-
-  <div class="side-group">
-    <p class="side-heading">Core guides</p>
-    <a class="side-link" href="#create-an-index" data-nav>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>
-      Indexing
-    </a>
-    <a class="side-link" href="#running-a-search" data-nav>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      Vector Search
-    </a>
-    <a class="side-link" href="#filtering-results" data-nav>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 8v6l-4 2v-8z"/></svg>
-      Filtering
-      <span class="badge-new">NEW</span>
-    </a>
-  </div>
-
-  <div class="side-group">
-    <p class="side-heading">Reference</p>
-    <a class="side-link" href="#benchmarks" data-nav>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg>
-      Benchmarks
-    </a>
-    <a class="side-link" href="#cli" data-nav>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="m6 9 3 3-3 3M12 15h5"/></svg>
-      CLI
-    </a>
-    <a class="side-link" href="#parameter-reference" data-nav>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg>
-      API Reference
-    </a>
-  </div>
-
-  <div class="side-footer">
-    <span class="dot"></span>
-    <span>All systems operational</span>
-  </div>
-</aside>
-
-<!-- ============ MAIN ============ -->
-<main class="main" id="top">
-  <div class="layout">
-    <article class="doc">
-
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="#top">Docs</a><span class="sep">/</span>
-        <a href="#top">Getting started</a><span class="sep">/</span>
-        <span class="current">Quickstart</span>
-      </nav>
-
-      <span class="doc-eyebrow">
-        <svg class="spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>
-        Getting started
-      </span>
-
-      <h1>Build with VerveDB</h1>
-      <p class="lead">
-        <strong>VerveDB</strong> is an embedded, SQLite-compatible vector database for Node.js and Rust. Store embeddings alongside your relational data and run fast, accurate similarity search — no separate service, no network hop.
-      </p>
-
-      <div class="hero-meta">
-        <span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 12 5 5L20 7"/></svg>Zero-config setup</span>
-        <span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>SQLite file format</span>
-        <span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h8l-1 8 10-12h-8z"/></svg>HNSW indexing</span>
-      </div>
-
-      <hr class="rule" />
-
-      <!-- ---------- Installation ---------- -->
-      <h2 id="installation"><a class="anchor" href="#installation" aria-label="Link">#</a>Installation</h2>
-      <p>
-        Install the package with your favorite package manager. VerveDB ships prebuilt native bindings, so there is nothing to compile.
-      </p>
-
-      <div class="code-block">
-        <div class="code-head">
-          <span class="lang"><span class="dot sh"></span>Terminal</span>
-          <span class="head-spacer"></span>
-          <button class="copy-btn" data-copy>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-            <span>Copy</span>
-          </button>
-        </div>
-        <pre><code><span class="tok-co"># Node.js</span>
-npm install vervedb
-
-<span class="tok-co"># or Rust</span>
-cargo add vervedb</code></pre>
-      </div>
-
-      <div class="callout tip">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        <p><strong>Requires Node.js 18+</strong> or Rust 1.70+. VerveDB runs entirely in-process — the database is a single <code>.verve</code> file compatible with standard SQLite tools.</p>
-      </div>
-
-      <!-- ---------- Create an index ---------- -->
-      <h2 id="create-an-index"><a class="anchor" href="#create-an-index" aria-label="Link">#</a>Creating an index</h2>
-      <p>
-        Open a database and create an index. An index defines the <span class="param" style="font-family:var(--font-mono);font-size:.9em">metric</span> and dimensionality of the vectors you'll store. Here we configure <strong>cosine similarity</strong> for 1,536-dimensional OpenAI-style embeddings.
-      </p>
-
-      <div class="code-block">
-        <div class="code-head">
-          <span class="lang"><span class="dot js"></span>JavaScript</span>
-          <span class="file">index.js</span>
-          <span class="head-spacer"></span>
-          <button class="copy-btn" data-copy>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-            <span>Copy</span>
-          </button>
-        </div>
-<pre><code><span class="tok-kw">import</span> { <span class="tok-ty">VerveDB</span> } <span class="tok-kw">from</span> <span class="tok-st">'vervedb'</span>;
-
-<span class="tok-kw">const</span> db = <span class="tok-kw">new</span> <span class="tok-ty">VerveDB</span>({ path: <span class="tok-st">'./data.verve'</span> });
-
-<span class="tok-co">// Create a cosine-similarity index for 1536-dim embeddings</span>
-<span class="tok-kw">const</span> index = <span class="tok-kw">await</span> db.<span class="tok-fn">createIndex</span>(<span class="tok-st">'docs'</span>, {
-  metric: <span class="tok-st">'cosine'</span>,
-  dimensions: <span class="tok-nu">1536</span>,
-  efSearch: <span class="tok-nu">128</span>,
-});
-
-<span class="tok-co">// Insert vectors with optional metadata</span>
-<span class="tok-kw">await</span> index.<span class="tok-fn">insert</span>([
-  { id: <span class="tok-st">'doc-1'</span>, vector: [<span class="tok-nu">0.12</span>, <span class="tok-nu">-0.03</span>, <span class="tok-op">…</span>], metadata: { title: <span class="tok-st">'Intro'</span> } },
-  { id: <span class="tok-st">'doc-2'</span>, vector: [<span class="tok-nu">0.44</span>, <span class="tok-nu">0.91</span>, <span class="tok-op">…</span>], metadata: { title: <span class="tok-st">'Search'</span> } },
-]);</code></pre>
-      </div>
-
-      <p>
-        The same API is available in Rust with strongly typed builders:
-      </p>
-
-      <div class="code-block">
-        <div class="code-head">
-          <span class="lang"><span class="dot rs"></span>Rust</span>
-          <span class="file">src/main.rs</span>
-          <span class="head-spacer"></span>
-          <button class="copy-btn" data-copy>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-            <span>Copy</span>
-          </button>
-        </div>
-<pre><code><span class="tok-kw">use</span> vervedb::{Database, Metric};
-
-<span class="tok-kw">let</span> db = <span class="tok-ty">Database</span>::<span class="tok-fn">open</span>(<span class="tok-st">"data.verve"</span>)?;
-<span class="tok-kw">let</span> idx = db.<span class="tok-fn">create_index</span>(<span class="tok-st">"docs"</span>, <span class="tok-ty">Metric</span>::<span class="tok-pr">Cosine</span>, <span class="tok-nu">1536</span>)?;</code></pre>
-      </div>
-
-      <!-- ---------- Running a search ---------- -->
-      <h2 id="running-a-search"><a class="anchor" href="#running-a-search" aria-label="Link">#</a>Running a search</h2>
-      <p>
-        Pass a query embedding to <code>search()</code>. Results are ranked by cosine similarity and returned with a score between <code>-1</code> and <code>1</code> — higher is more similar.
-      </p>
-
-      <div class="code-block">
-        <div class="code-head">
-          <span class="lang"><span class="dot js"></span>JavaScript</span>
-          <span class="head-spacer"></span>
-          <button class="copy-btn" data-copy>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-            <span>Copy</span>
-          </button>
-        </div>
-<pre><code><span class="tok-kw">const</span> queryEmbedding = <span class="tok-kw">await</span> embed(<span class="tok-st">"How does vector search work?"</span>);
-
-<span class="tok-kw">const</span> results = <span class="tok-kw">await</span> index.<span class="tok-fn">search</span>(queryEmbedding, {
-  limit: <span class="tok-nu">10</span>,
-  efSearch: <span class="tok-nu">128</span>,
-  filter: { category: <span class="tok-st">'guide'</span> },
-});
-
-<span class="tok-kw">for</span> (<span class="tok-kw">const</span> hit <span class="tok-kw">of</span> results) {
-  <span class="tok-ty">console</span>.<span class="tok-fn">log</span>(hit.id, hit.score.toFixed(<span class="tok-nu">3</span>), hit.metadata.title);
-}
-<span class="tok-co">// → doc-1  0.947  "Intro"</span>
-<span class="tok-co">// → doc-2  0.881  "Search"</span></code></pre>
-      </div>
-
-      <div class="steps">
-        <div class="step">
-          <span class="num">1</span>
-          <div><h4>Embed the query</h4><p>Turn the user's text into a vector using the same model used for your documents.</p></div>
-        </div>
-        <div class="step">
-          <span class="num">2</span>
-          <div><h4>Traverse the HNSW graph</h4><p>VerveDB walks the index using <code>efSearch</code> to balance recall against latency.</p></div>
-        </div>
-        <div class="step">
-          <span class="num">3</span>
-          <div><h4>Filter &amp; rank</h4><p>Metadata filters are applied before the final top-<code>limit</code> results are returned.</p></div>
-        </div>
-      </div>
-
-      <!-- ---------- Parameters ---------- -->
-      <h2 id="parameter-reference"><a class="anchor" href="#parameter-reference" aria-label="Link">#</a>Parameter reference</h2>
-      <p>
-        The following options are accepted when creating an index and executing a search.
-      </p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="param">metric</span></td>
-              <td><span class="type">'cosine' | 'dot' | 'euclidean'</span></td>
-              <td class="default">'cosine'</td>
-              <td>Distance function used to rank vectors. Cosine is ideal for normalized embeddings; dot for inner-product; euclidean for L2 distance.</td>
-            </tr>
-            <tr>
-              <td><span class="param">dimensions</span></td>
-              <td><span class="type">number</span></td>
-              <td class="default">required</td>
-              <td>Number of components in each vector. Must match your embedding model. Inserting a mismatched vector throws an error.</td>
-            </tr>
-            <tr>
-              <td><span class="param">efSearch</span></td>
-              <td><span class="type">number</span></td>
-              <td class="default">64</td>
-              <td>HNSW search breadth. Higher values improve recall at the cost of latency. Typical range: 64–256.</td>
-            </tr>
-            <tr>
-              <td><span class="param">limit</span></td>
-              <td><span class="type">number</span></td>
-              <td class="default">10</td>
-              <td>Maximum number of neighbors to return from a search query.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- ---------- How it works ---------- -->
-      <h2 id="how-search-works"><a class="anchor" href="#how-search-works" aria-label="Link">#</a>How search works</h2>
-      <p>
-        VerveDB builds a <strong>Hierarchical Navigable Small World</strong> (HNSW) graph on insert. At query time it enters the graph at the top layer and greedily descends toward the query vector, visiting a candidate set sized by <code>efSearch</code>. Because the index lives in the same process as your application, there is no serialization or network round-trip — a typical 10-NN query over one million 768-dim vectors completes in under a millisecond on modern hardware.
-      </p>
-      <div class="callout">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-        <p><strong>Exact vs. approximate.</strong> Set <code>efSearch</code> high enough and HNSW converges to exact nearest neighbors. For guaranteed exactness on small datasets, use <code>metric: 'euclidean'</code> with a brute-force scan via <code>index.scan()</code>.</p>
-      </div>
-
-      <!-- ---------- Filtering ---------- -->
-      <h2 id="filtering-results"><a class="anchor" href="#filtering-results" aria-label="Link">#</a>Filtering results</h2>
-      <p>
-        Attach structured metadata to every vector and filter at query time. Filters are applied during graph traversal, so you get the top matches <em>within</em> a subset rather than filtering after the fact.
-      </p>
-      <div class="code-block">
-        <div class="code-head">
-          <span class="lang"><span class="dot js"></span>JavaScript</span>
-          <span class="head-spacer"></span>
-          <button class="copy-btn" data-copy>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-            <span>Copy</span>
-          </button>
-        </div>
-<pre><code><span class="tok-kw">const</span> results = <span class="tok-kw">await</span> index.<span class="tok-fn">search</span>(queryEmbedding, {
-  limit: <span class="tok-nu">5</span>,
-  filter: {
-    category: <span class="tok-st">'guide'</span>,
-    lang: { <span class="tok-pr">$in</span>: [<span class="tok-st">'en'</span>, <span class="tok-st">'fr'</span>] },
-    year: { <span class="tok-pr">$gte</span>: <span class="tok-nu">2024</span> },
-  },
-});</code></pre>
-      </div>
-
-      <!-- ---------- Benchmarks ---------- -->
-      <h2 id="benchmarks"><a class="anchor" href="#benchmarks" aria-label="Link">#</a>Benchmarks</h2>
-      <p>
-        VerveDB is tuned for single-node, embedded workloads. On a 1M-vector dataset of 768-dim float32 embeddings with cosine metric, recall@10 reaches <strong>0.98</strong> at <code>efSearch=128</code>. See the full benchmark suite in the repository for comparisons against other embedded stores.
-      </p>
-
-      <!-- ---------- CLI ---------- -->
-      <h2 id="cli"><a class="anchor" href="#cli" aria-label="Link">#</a>CLI</h2>
-      <p>
-        The <code>verve</code> CLI helps you inspect and maintain database files without writing code.
-      </p>
-      <div class="code-block">
-        <div class="code-head">
-          <span class="lang"><span class="dot sh"></span>Terminal</span>
-          <span class="head-spacer"></span>
-          <button class="copy-btn" data-copy>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-            <span>Copy</span>
-          </button>
-        </div>
-<pre><code>verve info data.verve          <span class="tok-co"># show indexes and vector counts</span>
-verve query docs <span class="tok-st">"vector search"</span> <span class="tok-co"># run a textual query</span>
-verve vacuum data.verve        <span class="tok-co"># compact the database file</span></code></pre>
-      </div>
-
-      <!-- ---------- Next steps ---------- -->
-      <h2 id="next-steps"><a class="anchor" href="#next-steps" aria-label="Link">#</a>Next steps</h2>
-      <div class="next-grid">
-        <a class="next-card" href="#create-an-index">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg></span>
-          <h4>Indexing guide</h4>
-          <p>Learn about HNSW parameters, bulk inserts, and index maintenance.</p>
-          <span class="arrow">Read guide →</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a href="#overview" class="brand">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="currentColor" fill-opacity="0.1" stroke="#10b981" stroke-width="1.7"/>
+            <path d="M8.5 9.5L14 20L19.5 9.5" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14" cy="9" r="1.8" fill="#38bdf8"/>
+          </svg>
+          <span>VerveDB</span>
         </a>
-        <a class="next-card" href="#filtering-results">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 8v6l-4 2v-8z"/></svg></span>
-          <h4>Filtering</h4>
-          <p>Master metadata predicates, operators, and filtered search performance.</p>
-          <span class="arrow">Read guide →</span>
-        </a>
+        <span class="badge">v0.8.4</span>
       </div>
 
-      <div class="doc-footer">
-        <a href="#top">← <span><strong>Previous</strong><span class="muted">Installation</span></span></a>
-        <a href="#create-an-index"><span style="text-align:right"><strong>Next</strong><span class="muted">Indexing</span></span> →</a>
+      <div class="topbar-actions">
+        <button class="search-trigger" id="openSearchBtn" type="button" aria-label="Open quick search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+          </svg>
+          <span class="label">Quick search docs &amp; API...</span>
+          <span class="kbd">⌘K</span>
+        </button>
+
+        <div class="lang-pill-group" role="group" aria-label="Preferred SDK language">
+          <button class="lang-pill active" data-global-lang="node" type="button">Node.js</button>
+          <button class="lang-pill" data-global-lang="rust" type="button">Rust</button>
+        </div>
+
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-group">
+        <div class="nav-group-title">Getting Started</div>
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#overview">Overview</a></li>
+          <li><a class="nav-link" href="#installation">Installation</a></li>
+          <li><a class="nav-link" href="#quickstart-indexing">Quickstart Indexing</a></li>
+        </ul>
       </div>
 
-    </article>
+      <div class="nav-group">
+        <div class="nav-group-title">Vector Search</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#cosine-queries">Cosine Similarity Queries</a></li>
+          <li><a class="nav-link" href="#hybrid-filtering">Hybrid SQL Filtering</a></li>
+          <li><a class="nav-link" href="#query-simulator">Interactive Query Explorer</a></li>
+        </ul>
+      </div>
 
-    <!-- ============ ON THIS PAGE ============ -->
-    <aside class="toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-      <ul class="toc-list">
-        <li><a href="#installation">Installation</a></li>
-        <li><a href="#create-an-index">Creating an index</a></li>
-        <li><a href="#running-a-search">Running a search</a></li>
-        <li><a href="#parameter-reference">Parameter reference</a></li>
-        <li><a href="#how-search-works">How search works</a></li>
-        <li><a href="#filtering-results">Filtering results</a></li>
-        <li><a href="#benchmarks">Benchmarks</a></li>
-        <li><a href="#cli">CLI</a></li>
-        <li><a href="#next-steps">Next steps</a></li>
-      </ul>
-      <div class="toc-help">
-        <div class="q">Need help?</div>
-        <p>Can't find what you're looking for? Ask the community or open an issue.</p>
-        <a href="#">Join Discord →</a>
+      <div class="nav-group">
+        <div class="nav-group-title">API Reference</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#api-nodejs">Node.js SDK</a></li>
+          <li><a class="nav-link" href="#api-rust">Rust Crate</a></li>
+          <li><a class="nav-link" href="#api-sql">SQLite Functions</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Storage &amp; Tuning</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#sqlite-format">Single-File SQLite Format</a></li>
+          <li><a class="nav-link" href="#performance">HNSW &amp; SIMD Tuning</a></li>
+        </ul>
       </div>
     </aside>
+
+    <!-- Main Documentation -->
+    <main class="content">
+      <div class="hero" id="overview">
+        <div class="hero-eyebrow">
+          <span>EMBEDDED VECTOR ENGINE</span>
+          <span>•</span>
+          <span>SQLITE-COMPATIBLE</span>
+        </div>
+        <h1>Local-first vector search inside a single SQLite file.</h1>
+        <p class="lead">
+          VerveDB embeds a SIMD-accelerated HNSW vector index directly inside standard SQLite databases.
+          Query embeddings with <strong>Node.js</strong> or <strong>Rust</strong>, join them with relational tables,
+          and ship your entire index as a single portable <code>.db</code> file.
+        </p>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="metric">0.8 ms</div>
+            <div class="desc">p95 top-10 cosine search over 100k 768-dim f32 vectors (NEON / AVX2)</div>
+          </div>
+          <div class="feature-card">
+            <div class="metric">1 File</div>
+            <div class="desc">Standard SQLite WAL format — openable by <code>sqlite3</code> CLI &amp; backups</div>
+          </div>
+          <div class="feature-card">
+            <div class="metric">Node + Rust</div>
+            <div class="desc">Zero-copy N-API native bindings and pure Rust crate sharing one core</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Installation -->
+      <section class="doc-section" id="installation">
+        <h2>Installation <a class="anchor-link" href="#installation">#</a></h2>
+        <p>
+          VerveDB ships prebuilt native binaries for Linux (x64, arm64), macOS (Apple Silicon, Intel), and Windows (x64).
+          No external C++ toolchain or running server daemon is required.
+        </p>
+
+        <div class="code-card" data-tab-group="install">
+          <div class="code-header">
+            <div class="code-tabs">
+              <button class="code-tab active" data-tab="npm" data-lang="node" type="button">npm</button>
+              <button class="code-tab" data-tab="pnpm" data-lang="node" type="button">pnpm</button>
+              <button class="code-tab" data-tab="bun" data-lang="node" type="button">bun</button>
+              <button class="code-tab" data-tab="cargo" data-lang="rust" type="button">Cargo (Rust)</button>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <div class="code-panel active" data-panel="npm">
+<pre><code>npm install @vervedb/core</code></pre>
+          </div>
+          <div class="code-panel" data-panel="pnpm">
+<pre><code>pnpm add @vervedb/core</code></pre>
+          </div>
+          <div class="code-panel" data-panel="bun">
+<pre><code>bun add @vervedb/core</code></pre>
+          </div>
+          <div class="code-panel" data-panel="cargo">
+<pre><code><span class="com"># Add VerveDB with SIMD cosine kernels and SQLite bundled</span>
+cargo add vervedb --features <span class="str">"bundled-sqlite,simd"</span></code></pre>
+          </div>
+        </div>
+
+        <div class="callout info">
+          <div>
+            <div class="callout-title">Runtime Requirements</div>
+            <div class="callout-body">
+              Node.js <strong>18+</strong> (N-API v8) or Rust <strong>1.78+</strong>. Use <code>vervedb/wasm</code> fallback only when targeting browser workers without native bindings.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quickstart Indexing -->
+      <section class="doc-section" id="quickstart-indexing">
+        <h2>Quickstart Indexing <a class="anchor-link" href="#quickstart-indexing">#</a></h2>
+        <p>
+          Open (or create) a SQLite file, declare a vector collection with fixed dimensions and metric, and batch-upsert normalized or raw <code>Float32Array</code> / <code>&amp;[f32]</code> embeddings alongside JSON metadata.
+        </p>
+
+        <div class="code-card" data-tab-group="quickstart">
+          <div class="code-header">
+            <div class="code-tabs">
+              <button class="code-tab active" data-tab="node-qs" data-lang="node" type="button">Node.js (TypeScript)</button>
+              <button class="code-tab" data-tab="rust-qs" data-lang="rust" type="button">Rust</button>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+
+          <div class="code-panel active" data-panel="node-qs">
+<pre><code><span class="kw">import</span> { <span class="typ">VerveDB</span> } <span class="kw">from</span> <span class="str">"@vervedb/core"</span>;
+
+<span class="com">// Opens or creates a standard SQLite WAL database</span>
+<span class="kw">const</span> db = <span class="typ">VerveDB</span>.<span class="fn">open</span>(<span class="str">"./knowledge.db"</span>);
+
+<span class="kw">const</span> docs = db.<span class="fn">createCollection</span>(<span class="str">"docs"</span>, {
+  dimensions: <span class="num">384</span>,
+  metric: <span class="str">"cosine"</span>,
+  hnsw: { m: <span class="num">16</span>, efConstruction: <span class="num">128</span> }
+});
+
+<span class="com">// Batch upsert inside a single atomic SQLite transaction</span>
+docs.<span class="fn">upsertBatch</span>([
+  {
+    id: <span class="str">"doc-101"</span>,
+    vector: <span class="kw">new</span> <span class="typ">Float32Array</span>([<span class="num">0.12</span>, <span class="num">0.84</span>, -<span class="num">0.05</span>, <span class="com">/* ... 384 dims */</span>]),
+    metadata: { module: <span class="str">"auth"</span>, lang: <span class="str">"ts"</span>, title: <span class="str">"JWT middleware"</span> }
+  },
+  {
+    id: <span class="str">"doc-102"</span>,
+    vector: <span class="kw">new</span> <span class="typ">Float32Array</span>([<span class="num">0.41</span>, <span class="num">0.29</span>, <span class="num">0.63</span>, <span class="com">/* ... 384 dims */</span>]),
+    metadata: { module: <span class="str">"storage"</span>, lang: <span class="str">"rs"</span>, title: <span class="str">"WAL page cache"</span> }
+  }
+]);
+
+db.<span class="fn">close</span>();</code></pre>
+          </div>
+
+          <div class="code-panel" data-panel="rust-qs">
+<pre><code><span class="kw">use</span> vervedb::{<span class="typ">Database</span>, <span class="typ">CollectionConfig</span>, <span class="typ">DistanceMetric</span>, <span class="typ">Record</span>};
+<span class="kw">use</span> serde_json::json;
+
+<span class="kw">fn</span> <span class="fn">main</span>() -&gt; vervedb::<span class="typ">Result</span>&lt;()&gt; {
+    <span class="kw">let</span> db = <span class="typ">Database</span>::<span class="fn">open</span>(<span class="str">"./knowledge.db"</span>)?;
+
+    <span class="kw">let</span> docs = db.<span class="fn">create_collection</span>(
+        <span class="str">"docs"</span>,
+        <span class="typ">CollectionConfig</span>::<span class="fn">new</span>(<span class="num">384</span>, <span class="typ">DistanceMetric</span>::Cosine)
+            .<span class="fn">with_hnsw</span>(<span class="num">16</span>, <span class="num">128</span>),
+    )?;
+
+    docs.<span class="fn">upsert_batch</span>(&amp;[
+        <span class="typ">Record</span>::<span class="fn">new</span>(<span class="str">"doc-101"</span>, &amp;[<span class="num">0.12</span>, <span class="num">0.84</span>, -<span class="num">0.05</span> <span class="com">/* ... */</span>])
+            .<span class="fn">with_metadata</span>(<span class="fn">json!</span>({ <span class="str">"module"</span>: <span class="str">"auth"</span>, <span class="str">"lang"</span>: <span class="str">"ts"</span> })),
+        <span class="typ">Record</span>::<span class="fn">new</span>(<span class="str">"doc-102"</span>, &amp;[<span class="num">0.41</span>, <span class="num">0.29</span>, <span class="num">0.63</span> <span class="com">/* ... */</span>])
+            .<span class="fn">with_metadata</span>(<span class="fn">json!</span>({ <span class="str">"module"</span>: <span class="str">"storage"</span>, <span class="str">"lang"</span>: <span class="str">"rs"</span> })),
+    ])?;
+
+    <span class="typ">Ok</span>(())
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cosine Similarity Queries -->
+      <section class="doc-section" id="cosine-queries">
+        <h2>Cosine Similarity Queries <a class="anchor-link" href="#cosine-queries">#</a></h2>
+        <p>
+          VerveDB stores L2-normalized magnitudes alongside each vector so cosine similarity reduces to a fused SIMD dot product.
+          Results return both <code>score</code> (<code>1.0 - cosine_distance</code>, higher is closer) and <code>distance</code> (<code>[0.0, 2.0]</code>).
+        </p>
+
+        <div class="code-card" data-tab-group="cosine">
+          <div class="code-header">
+            <div class="code-tabs">
+              <button class="code-tab active" data-tab="node-cos" data-lang="node" type="button">Node.js</button>
+              <button class="code-tab" data-tab="rust-cos" data-lang="rust" type="button">Rust</button>
+              <button class="code-tab" data-tab="sql-cos" type="button">Raw SQL</button>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+
+          <div class="code-panel active" data-panel="node-cos">
+<pre><code><span class="kw">const</span> hits = docs.<span class="fn">search</span>(queryVector, {
+  topK: <span class="num">5</span>,
+  efSearch: <span class="num">64</span>,
+  minScore: <span class="num">0.72</span>,
+  includeVector: <span class="kw">false</span>
+});
+
+<span class="kw">for</span> (<span class="kw">const</span> hit <span class="kw">of</span> hits) {
+  console.<span class="fn">log</span>(hit.id, hit.score.<span class="fn">toFixed</span>(<span class="num">4</span>), hit.metadata.title);
+}</code></pre>
+          </div>
+
+          <div class="code-panel" data-panel="rust-cos">
+<pre><code><span class="kw">use</span> vervedb::<span class="typ">SearchQuery</span>;
+
+<span class="kw">let</span> hits = docs.<span class="fn">search</span>(
+    <span class="typ">SearchQuery</span>::<span class="fn">new</span>(&amp;query_vector)
+        .<span class="fn">top_k</span>(<span class="num">5</span>)
+        .<span class="fn">ef_search</span>(<span class="num">64</span>)
+        .<span class="fn">min_score</span>(<span class="num">0.72</span>),
+)?;
+
+<span class="kw">for</span> hit <span class="kw">in</span> hits {
+    <span class="fn">println!</span>(<span class="str">"{} score={:.4} meta={}"</span>, hit.id, hit.score, hit.metadata);
+}</code></pre>
+          </div>
+
+          <div class="code-panel" data-panel="sql-cos">
+<pre><code><span class="kw">SELECT</span>
+  id,
+  <span class="fn">json_extract</span>(metadata, <span class="str">'$.title'</span>) <span class="kw">AS</span> title,
+  <span class="num">1.0</span> - <span class="fn">vec_cosine_distance</span>(embedding, :query_vec) <span class="kw">AS</span> score
+<span class="kw">FROM</span> vdb_docs
+<span class="kw">WHERE</span> embedding <span class="kw">MATCH</span> <span class="fn">vdb_knn</span>(:query_vec, <span class="num">5</span>, <span class="num">64</span>)
+  <span class="kw">AND</span> score &gt;= <span class="num">0.72</span>
+<span class="kw">ORDER BY</span> score <span class="kw">DESC</span>;</code></pre>
+          </div>
+        </div>
+
+        <h3 id="hybrid-filtering">Hybrid SQL Filtering <a class="anchor-link" href="#hybrid-filtering">#</a></h3>
+        <p>
+          Because collections live in SQLite tables, you can combine pre-filtered relational predicates (JSON columns, foreign keys, timestamps) with HNSW graph traversal in a single query plan.
+        </p>
+
+        <div class="code-card">
+          <div class="code-header">
+            <span class="code-title">SQL + SDK Hybrid Filter</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <div class="code-panel active">
+<pre><code><span class="kw">const</span> filtered = docs.<span class="fn">search</span>(queryVector, {
+  topK: <span class="num">10</span>,
+  filter: {
+    sql: <span class="str">"json_extract(metadata, '$.module') = ? AND updated_at &gt; ?"</span>,
+    params: [<span class="str">"auth"</span>, <span class="num">1735689600</span>]
+  }
+});</code></pre>
+          </div>
+        </div>
+
+        <!-- Interactive Cosine Similarity Explorer -->
+        <h3 id="query-simulator">Interactive Cosine Query Explorer <a class="anchor-link" href="#query-simulator">#</a></h3>
+        <p>
+          Select a query intent and metadata filter below to compute live cosine similarity scores across embedded sample documents and inspect the resulting SQL query.
+        </p>
+
+        <div class="simulator" id="simulator">
+          <div class="sim-header">
+            <div class="sim-title">
+              <span class="badge">LIVE</span>
+              <span>Cosine Similarity Simulator (4-dim unit vectors)</span>
+            </div>
+            <div class="preset-row">
+              <button class="preset-btn active" data-preset="auth" type="button">Query: "JWT auth"</button>
+              <button class="preset-btn" data-preset="sqlite" type="button">Query: "SQLite WAL"</button>
+              <button class="preset-btn" data-preset="simd" type="button">Query: "SIMD kernel"</button>
+            </div>
+          </div>
+
+          <div class="sim-controls">
+            <div class="sim-field">
+              <label for="simVecInput">Query Vector (f32)</label>
+              <input class="sim-input" id="simVecInput" type="text" value="0.92, 0.25, 0.10, 0.28" />
+            </div>
+            <div class="sim-field">
+              <label for="simModuleFilter">SQL Metadata Filter</label>
+              <select class="sim-select" id="simModuleFilter">
+                <option value="all">ALL modules</option>
+                <option value="auth">module = 'auth'</option>
+                <option value="storage">module = 'storage'</option>
+                <option value="engine">module = 'engine'</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sim-results" id="simResults"></div>
+        </div>
+      </section>
+
+      <!-- API Reference -->
+      <section class="doc-section" id="api-nodejs">
+        <h2>API Reference <a class="anchor-link" href="#api-nodejs">#</a></h2>
+        <p>
+          Both the Node.js and Rust APIs share identical semantics, deterministic error codes, and transactional ACID guarantees.
+        </p>
+
+        <h3>Node.js SDK (<code>@vervedb/core</code>)</h3>
+
+        <div class="api-card" id="api-vervedb-open">
+          <div class="api-sig">
+            <code>VerveDB.open(path: string, options?: OpenOptions): VerveDB</code>
+            <span class="lang-tag">Node.js</span>
+          </div>
+          <p>Opens an existing SQLite database or initializes a new one with WAL journaling and VerveDB virtual tables registered.</p>
+          <table class="api-table">
+            <thead>
+              <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>path</code></td><td><code>string</code></td><td>File path (<code>"./app.db"</code>) or <code>":memory:"</code> for ephemeral indexes.</td></tr>
+              <tr><td><code>options.readOnly</code></td><td><code>boolean</code></td><td>Open in immutable read-only mode (default <code>false</code>).</td></tr>
+              <tr><td><code>options.mmapSize</code></td><td><code>number</code></td><td>SQLite memory-map limit in bytes (default <code>268435456</code> / 256 MB).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="api-card" id="api-collection-search">
+          <div class="api-sig">
+            <code>collection.search(vector: Float32Array | number[], options: SearchOptions): SearchHit[]</code>
+            <span class="lang-tag">Node.js</span>
+          </div>
+          <p>Performs approximate (HNSW) or exact brute-force k-NN search using the collection's configured distance metric.</p>
+          <table class="api-table">
+            <thead>
+              <tr><th>Option</th><th>Type</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>topK</code></td><td><code>number</code></td><td>Maximum number of nearest neighbors to return.</td></tr>
+              <tr><td><code>efSearch</code></td><td><code>number</code></td><td>HNSW candidate beam width (default <code>64</code>). Higher improves recall.</td></tr>
+              <tr><td><code>minScore</code></td><td><code>number</code></td><td>Optional similarity threshold (e.g. <code>0.75</code> for cosine).</td></tr>
+              <tr><td><code>filter</code></td><td><code>{ sql: string, params?: unknown[] }</code></td><td>Parameterized SQLite <code>WHERE</code> clause evaluated safely.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="api-rust">Rust Crate (<code>vervedb</code>) <a class="anchor-link" href="#api-rust">#</a></h3>
+
+        <div class="api-card">
+          <div class="api-sig">
+            <code>pub fn Database::open&lt;P: AsRef&lt;Path&gt;&gt;(path: P) -&gt; Result&lt;Database&gt;</code>
+            <span class="lang-tag">Rust</span>
+          </div>
+          <p>Thread-safe handle backed by a pooled SQLite connection manager and lock-free mmap vector reader.</p>
+          <table class="api-table">
+            <thead>
+              <tr><th>Method</th><th>Signature</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>create_collection</code></td><td><code>(&amp;self, name: &amp;str, cfg: CollectionConfig) -&gt; Result&lt;Collection&gt;</code></td><td>Idempotent if matching schema already exists.</td></tr>
+              <tr><td><code>upsert_batch</code></td><td><code>(&amp;self, records: &amp;[Record&lt;'_&gt;]) -&gt; Result&lt;usize&gt;</code></td><td>Zero-copy slice ingestion inside one transaction.</td></tr>
+              <tr><td><code>search</code></td><td><code>(&amp;self, query: SearchQuery&lt;'_&gt;) -&gt; Result&lt;Vec&lt;SearchHit&gt;&gt;</code></td><td>Returns sorted hits descending by similarity score.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="api-sql">SQLite Scalar &amp; Virtual Table Functions <a class="anchor-link" href="#api-sql">#</a></h3>
+        <div class="api-card">
+          <table class="api-table">
+            <thead>
+              <tr><th>Function</th><th>Return</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>vec_cosine_distance(a, b)</code></td><td><code>REAL</code></td><td>Returns <code>1.0 - cosine_similarity(a, b)</code> in range <code>[0.0, 2.0]</code>.</td></tr>
+              <tr><td><code>vec_l2(a, b)</code></td><td><code>REAL</code></td><td>Euclidean L2 distance between two packed <code>BLOB</code> vectors.</td></tr>
+              <tr><td><code>vec_normalize(v)</code></td><td><code>BLOB</code></td><td>Returns an L2 unit-normalized float32 vector blob.</td></tr>
+              <tr><td><code>vdb_knn(query, k, ef)</code></td><td><code>MATCH</code></td><td>Triggers HNSW index scan inside a SQLite <code>WHERE</code> clause.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Storage & Tuning -->
+      <section class="doc-section" id="sqlite-format">
+        <h2>Single-File SQLite Format &amp; Tuning <a class="anchor-link" href="#sqlite-format">#</a></h2>
+        <p>
+          Every VerveDB collection stores its vector payloads, metadata JSON, and HNSW adjacency layers in standard SQLite tables (<code>_vdb_&lt;name&gt;_vectors</code> and <code>_vdb_&lt;name&gt;_graph</code>). You can back up a live database with <code>sqlite3 knowledge.db ".backup out.db"</code>.
+        </p>
+
+        <h3 id="performance">HNSW &amp; SIMD Tuning <a class="anchor-link" href="#performance">#</a></h3>
+        <p>
+          Tune memory footprint and recall by choosing appropriate <code>m</code> (max edges per node) and quantization mode:
+        </p>
+        <div class="api-card">
+          <table class="api-table">
+            <thead>
+              <tr><th>Preset</th><th><code>m</code> / <code>efConstruction</code></th><th>Quantization</th><th>Target Recall@10</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Balanced (Default)</strong></td><td><code>16 / 128</code></td><td><code>f32</code></td><td>98.4%</td></tr>
+              <tr><td><strong>High Recall</strong></td><td><code>32 / 256</code></td><td><code>f32</code></td><td>99.7%</td></tr>
+              <tr><td><strong>Compact Edge</strong></td><td><code>16 / 128</code></td><td><code>int8</code> scalar</td><td>96.8% (4x smaller)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right TOC -->
+    <aside class="toc" aria-label="On this page">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-list" id="tocList">
+        <li><a class="toc-link active" href="#overview">Overview</a></li>
+        <li><a class="toc-link" href="#installation">Installation</a></li>
+        <li><a class="toc-link" href="#quickstart-indexing">Quickstart Indexing</a></li>
+        <li><a class="toc-link" href="#cosine-queries">Cosine Similarity Queries</a></li>
+        <li><a class="toc-link sub" href="#hybrid-filtering">Hybrid SQL Filtering</a></li>
+        <li><a class="toc-link sub" href="#query-simulator">Query Explorer</a></li>
+        <li><a class="toc-link" href="#api-nodejs">API Reference</a></li>
+        <li><a class="toc-link sub" href="#api-rust">Rust Crate</a></li>
+        <li><a class="toc-link sub" href="#api-sql">SQLite Functions</a></li>
+        <li><a class="toc-link" href="#sqlite-format">SQLite Format &amp; Tuning</a></li>
+      </ul>
+    </aside>
   </div>
-</main>
 
-<!-- ============ SEARCH MODAL ============ -->
-<div class="search-overlay" id="searchOverlay" hidden>
-  <div class="search-modal" role="dialog" aria-modal="true" aria-label="Search documentation">
-    <div class="search-input-row">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="text" id="searchInput" placeholder="Search documentation..." autocomplete="off" spellcheck="false" />
-      <span class="kbd">ESC</span>
-    </div>
-    <div class="search-results" id="searchResults"></div>
-    <div class="search-foot">
-      <span><span class="kbd">↑</span><span class="kbd">↓</span> navigate</span>
-      <span><span class="kbd">↵</span> open</span>
-      <span><span class="kbd">esc</span> close</span>
+  <!-- Quick Search Modal -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Quick search">
+    <div class="search-modal">
+      <div class="search-input-row">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+        </svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search installation, cosine, VerveDB.open, vdb_knn..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer">
+        <span>↑↓ Navigate &nbsp; ↵ Jump to section</span>
+        <span id="searchCount">0 results</span>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-(function () {
-  'use strict';
+  <script>
+    (function () {
+      // Theme Toggle
+      const html = document.documentElement;
+      const themeBtn = document.getElementById("themeToggleBtn");
+      try {
+        const saved = localStorage.getItem("vervedb-theme");
+        if (saved === "light" || saved === "dark") html.setAttribute("data-theme", saved);
+      } catch (_) {}
 
-  /* ---------------- Theme ---------------- */
-  const root = document.documentElement;
-  const themeBtn = document.getElementById('themeBtn');
-  try {
-    const saved = localStorage.getItem('vervedb-theme');
-    if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
-  } catch (e) {}
-  themeBtn.addEventListener('click', function () {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem('vervedb-theme', next); } catch (e) {}
-  });
+      themeBtn.addEventListener("click", () => {
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        try { localStorage.setItem("vervedb-theme", next); } catch (_) {}
+      });
 
-  /* ---------------- Mobile sidebar ---------------- */
-  const menuBtn = document.getElementById('menuBtn');
-  const scrim = document.getElementById('scrim');
-  function closeSidebar() { document.body.classList.remove('sidebar-open'); }
-  menuBtn.addEventListener('click', function () { document.body.classList.toggle('sidebar-open'); });
-  scrim.addEventListener('click', closeSidebar);
-  document.querySelectorAll('[data-nav]').forEach(function (a) { a.addEventListener('click', closeSidebar); });
+      // Mobile Sidebar Drawer
+      const sidebar = document.getElementById("sidebar");
+      const mobileBtn = document.getElementById("mobileMenuBtn");
+      mobileBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+      sidebar.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => sidebar.classList.remove("open"));
+      });
 
-  /* ---------------- Copy buttons ---------------- */
-  document.querySelectorAll('[data-copy]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const block = btn.closest('.code-block');
-      const text = block.querySelector('code').innerText;
-      const label = btn.querySelector('span');
-      function done() {
-        btn.classList.add('copied');
-        label.textContent = 'Copied!';
-        setTimeout(function () { btn.classList.remove('copied'); label.textContent = 'Copy'; }, 1600);
+      // Code Tabs (per card + global language sync)
+      function activateTab(card, tabBtn) {
+        const target = tabBtn.dataset.tab;
+        card.querySelectorAll(".code-tab").forEach((b) => b.classList.toggle("active", b === tabBtn));
+        card.querySelectorAll(".code-panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === target));
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(fallback);
-      } else { fallback(); }
-      function fallback() {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); done(); } catch (e) {}
-        document.body.removeChild(ta);
+
+      document.querySelectorAll(".code-card").forEach((card) => {
+        card.querySelectorAll(".code-tab").forEach((btn) => {
+          btn.addEventListener("click", () => activateTab(card, btn));
+        });
+
+        const copyBtn = card.querySelector(".copy-btn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async () => {
+            const activePanel = card.querySelector(".code-panel.active pre") || card.querySelector("pre");
+            const text = activePanel ? activePanel.innerText : "";
+            try {
+              await navigator.clipboard.writeText(text);
+              copyBtn.textContent = "Copied!";
+              copyBtn.classList.add("copied");
+              setTimeout(() => {
+                copyBtn.textContent = "Copy";
+                copyBtn.classList.remove("copied");
+              }, 1600);
+            } catch (_) {
+              copyBtn.textContent = "Failed";
+              setTimeout(() => (copyBtn.textContent = "Copy"), 1200);
+            }
+          });
+        }
+      });
+
+      document.querySelectorAll("[data-global-lang]").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const lang = pill.dataset.globalLang;
+          document.querySelectorAll("[data-global-lang]").forEach((p) => p.classList.toggle("active", p === pill));
+          document.querySelectorAll(".code-card").forEach((card) => {
+            const match = card.querySelector(`.code-tab[data-lang="${lang}"]`);
+            if (match) activateTab(card, match);
+          });
+        });
+      });
+
+      // Scroll-spy for sidebar & right TOC
+      const sections = Array.from(document.querySelectorAll("main .hero, main section.doc-section, main h3[id], main .api-card[id]"));
+      const navLinks = Array.from(document.querySelectorAll(".nav-link, .toc-link"));
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (!visible.length) return;
+          const id = visible[0].target.id;
+          if (!id) return;
+          navLinks.forEach((link) => {
+            const matches = link.getAttribute("href") === `#${id}`;
+            if (link.classList.contains("toc-link")) {
+              link.classList.toggle("active", matches);
+            } else if (matches) {
+              document.querySelectorAll(".nav-link").forEach((n) => n.classList.remove("active"));
+              link.classList.add("active");
+            }
+          });
+        },
+        { rootMargin: "-18% 0px -65% 0px", threshold: 0.05 }
+      );
+      sections.forEach((sec) => observer.observe(sec));
+
+      // Interactive Cosine Similarity Simulator
+      const sampleDocs = [
+        { id: "doc-101", title: "JWT & Session Middleware", module: "auth", vec: [0.94, 0.22, 0.08, 0.24] },
+        { id: "doc-104", title: "OAuth2 PKCE Token Exchange", module: "auth", vec: [0.87, 0.31, 0.14, 0.36] },
+        { id: "doc-102", title: "SQLite WAL Page Cache", module: "storage", vec: [0.14, 0.91, 0.27, 0.28] },
+        { id: "doc-108", title: "Single-File Backup & Vacuum", module: "storage", vec: [0.19, 0.85, 0.32, 0.37] },
+        { id: "doc-105", title: "AVX2 & ARM NEON Dot Kernel", module: "engine", vec: [0.12, 0.25, 0.94, 0.19] },
+        { id: "doc-110", title: "HNSW Layer Graph Traversal", module: "engine", vec: [0.24, 0.38, 0.86, 0.24] }
+      ];
+
+      const presets = {
+        auth: "0.92, 0.25, 0.10, 0.28",
+        sqlite: "0.16, 0.90, 0.28, 0.29",
+        simd: "0.15, 0.26, 0.93, 0.22"
+      };
+
+      const simInput = document.getElementById("simVecInput");
+      const simFilter = document.getElementById("simModuleFilter");
+      const simResults = document.getElementById("simResults");
+
+      function cosine(a, b) {
+        let dot = 0, ma = 0, mb = 0;
+        for (let i = 0; i < 4; i++) {
+          const av = a[i] || 0;
+          const bv = b[i] || 0;
+          dot += av * bv;
+          ma += av * av;
+          mb += bv * bv;
+        }
+        const denom = Math.sqrt(ma) * Math.sqrt(mb);
+        return denom > 0 ? dot / denom : 0;
       }
-    });
-  });
 
-  /* ---------------- Search ---------------- */
-  const SEARCH_INDEX = [
-    { title: 'Quickstart', desc: 'Getting started with VerveDB', id: 'top', group: 'Getting started' },
-    { title: 'Installation', desc: 'npm install vervedb / cargo add', id: 'installation', group: 'Getting started' },
-    { title: 'Creating an index', desc: 'Define metric and dimensions', id: 'create-an-index', group: 'Core guides' },
-    { title: 'Running a search', desc: 'Cosine similarity search', id: 'running-a-search', group: 'Core guides' },
-    { title: 'Parameter reference', desc: 'metric, dimensions, efSearch, limit', id: 'parameter-reference', group: 'Reference' },
-    { title: 'How search works', desc: 'HNSW graph traversal', id: 'how-search-works', group: 'Core guides' },
-    { title: 'Filtering results', desc: 'Metadata predicates and operators', id: 'filtering-results', group: 'Core guides' },
-    { title: 'Benchmarks', desc: 'Recall and latency numbers', id: 'benchmarks', group: 'Reference' },
-    { title: 'CLI', desc: 'Inspect and maintain databases', id: 'cli', group: 'Reference' },
-    { title: 'Next steps', desc: 'Where to go from here', id: 'next-steps', group: 'More' }
-  ];
+      function renderSim() {
+        const parsed = simInput.value.split(",").map((n) => parseFloat(n.trim())).filter((n) => !Number.isNaN(n));
+        const q = [parsed[0] ?? 0, parsed[1] ?? 0, parsed[2] ?? 0, parsed[3] ?? 0];
+        const filter = simFilter.value;
 
-  const overlay = document.getElementById('searchOverlay');
-  const input = document.getElementById('searchInput');
-  const results = document.getElementById('searchResults');
-  const trigger = document.getElementById('searchTrigger');
-  let selected = 0;
-  let currentMatches = [];
+        const ranked = sampleDocs
+          .filter((d) => filter === "all" || d.module === filter)
+          .map((d) => ({ ...d, score: cosine(q, d.vec) }))
+          .sort((a, b) => b.score - a.score);
 
-  const docIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
+        simResults.innerHTML = ranked
+          .map((item) => {
+            const pct = Math.max(0, Math.min(100, Math.round(item.score * 100)));
+            return `
+              <div class="sim-row">
+                <div class="sim-score">${item.score.toFixed(4)}</div>
+                <div>
+                  <div class="sim-doc-title">${item.title}</div>
+                  <div class="sim-doc-meta">id=${item.id} • module='${item.module}' • dist=${(1 - item.score).toFixed(4)}</div>
+                </div>
+                <div class="sim-bar-wrap" aria-label="Similarity ${pct}%">
+                  <div class="sim-bar" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
 
-  function render(query) {
-    const q = (query || '').trim().toLowerCase();
-    currentMatches = SEARCH_INDEX.filter(function (item) {
-      return !q || (item.title + ' ' + item.desc + ' ' + item.group).toLowerCase().indexOf(q) !== -1;
-    });
-    selected = 0;
-    if (!currentMatches.length) {
-      results.innerHTML = '<div class="search-empty"><div class="big">⌕</div>No results for “' + escapeHtml(query) + '”</div>';
-      return;
-    }
-    let html = '';
-    let group = '';
-    currentMatches.forEach(function (item, i) {
-      if (item.group !== group) { group = item.group; html += '<div class="search-group-label">' + group + '</div>'; }
-      html += '<button class="search-item' + (i === 0 ? ' selected' : '') + '" data-i="' + i + '">' +
-        docIcon + '<span class="txt"><strong>' + item.title + '</strong><small>' + item.desc + '</small></span>' +
-        '<span class="kbd">↵</span></button>';
-    });
-    results.innerHTML = html;
-    results.querySelectorAll('.search-item').forEach(function (el) {
-      el.addEventListener('click', function () { goTo(currentMatches[+el.dataset.i].id); });
-      el.addEventListener('mousemove', function () { setSelected(+el.dataset.i); });
-    });
-  }
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          simInput.value = presets[btn.dataset.preset];
+          renderSim();
+        });
+      });
 
-  function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
-  function setSelected(i) {
-    selected = i;
-    const items = results.querySelectorAll('.search-item');
-    items.forEach(function (el, idx) { el.classList.toggle('selected', idx === i); });
-    if (items[i]) items[i].scrollIntoView({ block: 'nearest' });
-  }
-  function goTo(id) {
-    closeSearch();
-    const target = document.getElementById(id);
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  function openSearch() {
-    overlay.hidden = false;
-    input.value = '';
-    render('');
-    setTimeout(function () { input.focus(); }, 10);
-  }
-  function closeSearch() { overlay.hidden = true; }
+      simInput.addEventListener("input", renderSim);
+      simFilter.addEventListener("change", renderSim);
+      renderSim();
 
-  trigger.addEventListener('click', openSearch);
-  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeSearch(); });
-  input.addEventListener('input', function () { render(input.value); });
-  document.addEventListener('keydown', function (e) {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); overlay.hidden ? openSearch() : closeSearch(); return; }
-    if (overlay.hidden) return;
-    if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); if (currentMatches.length) setSelected((selected + 1) % currentMatches.length); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); if (currentMatches.length) setSelected((selected - 1 + currentMatches.length) % currentMatches.length); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (currentMatches[selected]) goTo(currentMatches[selected].id); }
-  });
+      // Quick Search Index & Modal
+      const searchIndex = [
+        { title: "Overview", sub: "Embedded SQLite-compatible vector engine", cat: "Guide", href: "#overview", kw: "sqlite hnsw simd overview" },
+        { title: "Installation (Node.js & Rust)", sub: "npm install @vervedb/core • cargo add vervedb", cat: "Setup", href: "#installation", kw: "npm pnpm bun cargo install crate" },
+        { title: "Quickstart Indexing", sub: "Create collection and upsertBatch vectors", cat: "Guide", href: "#quickstart-indexing", kw: "index upsert batch Float32Array Record" },
+        { title: "Cosine Similarity Queries", sub: "search(), efSearch, minScore, vec_cosine_distance", cat: "Query", href: "#cosine-queries", kw: "cosine similarity distance knn topK" },
+        { title: "Hybrid SQL Filtering", sub: "Combine WHERE JSON predicates with HNSW search", cat: "Query", href: "#hybrid-filtering", kw: "filter sql where metadata json_extract" },
+        { title: "Interactive Cosine Query Explorer", sub: "Test 4-dim vectors and metadata filters live", cat: "Tool", href: "#query-simulator", kw: "simulator live explorer test vector" },
+        { title: "VerveDB.open(path, options)", sub: "Open or create a WAL SQLite database in Node.js", cat: "Node API", href: "#api-vervedb-open", kw: "open readOnly mmapSize memory" },
+        { title: "collection.search(vector, options)", sub: "Run k-NN vector search in Node.js SDK", cat: "Node API", href: "#api-collection-search", kw: "search topK efSearch minScore filter" },
+        { title: "Rust Crate (Database::open)", sub: "CollectionConfig, DistanceMetric, upsert_batch, search", cat: "Rust API", href: "#api-rust", kw: "rust Database open create_collection SearchQuery" },
+        { title: "SQLite Vector Functions", sub: "vec_cosine_distance, vec_l2, vec_normalize, vdb_knn", cat: "SQL", href: "#api-sql", kw: "sql virtual table match vdb_knn vec_l2 vec_normalize" },
+        { title: "Single-File SQLite & HNSW Tuning", sub: "WAL backups, m, efConstruction, int8 quantization", cat: "Tuning", href: "#sqlite-format", kw: "sqlite backup wal int8 quantization m efConstruction" }
+      ];
 
-  /* ---------------- Scroll spy (TOC + sidebar) ---------------- */
-  const tracked = ['installation','create-an-index','running-a-search','parameter-reference','how-search-works','filtering-results','benchmarks','cli','next-steps'];
-  const tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc-list a'));
-  const sideLinks = Array.prototype.slice.call(document.querySelectorAll('.side-link'));
-  const sectionEls = tracked.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+      const modal = document.getElementById("searchModal");
+      const openSearchBtn = document.getElementById("openSearchBtn");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+      const searchCount = document.getElementById("searchCount");
+      let activeIdx = 0;
+      let currentMatches = [];
 
-  let ticking = false;
-  function updateSpy() {
-    const offset = 140;
-    let activeId = tracked[0];
-    for (const el of sectionEls) {
-      if (el.getBoundingClientRect().top <= offset) activeId = el.id;
-    }
-    tocLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + activeId); });
-    // sidebar: map section -> nav anchor
-    const navMap = { 'create-an-index':'#create-an-index', 'running-a-search':'#running-a-search', 'filtering-results':'#filtering-results', 'benchmarks':'#benchmarks', 'cli':'#cli', 'parameter-reference':'#parameter-reference' };
-    const activeNav = navMap[activeId] || '#top';
-    sideLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === activeNav); });
-    ticking = false;
-  }
-  window.addEventListener('scroll', function () {
-    if (!ticking) { requestAnimationFrame(updateSpy); ticking = true; }
-  }, { passive: true });
-  updateSpy();
-})();
-</script>
+      function renderSearch(query) {
+        const q = query.trim().toLowerCase();
+        currentMatches = !q
+          ? searchIndex
+          : searchIndex.filter((item) =>
+              `${item.title} ${item.sub} ${item.cat} ${item.kw}`.toLowerCase().includes(q)
+            );
+        activeIdx = 0;
+        searchCount.textContent = `${currentMatches.length} result${currentMatches.length === 1 ? "" : "s"}`;
+
+        if (!currentMatches.length) {
+          searchResults.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13.5px;">No matching sections or API symbols found.</div>`;
+          return;
+        }
+
+        searchResults.innerHTML = currentMatches
+          .map(
+            (item, i) => `
+            <button class="search-item ${i === activeIdx ? "selected" : ""}" data-href="${item.href}" data-idx="${i}" type="button">
+              <div>
+                <div class="search-item-title">${item.title}</div>
+                <div class="search-item-sub">${item.sub}</div>
+              </div>
+              <span class="search-item-cat">${item.cat}</span>
+            </button>`
+          )
+          .join("");
+
+        searchResults.querySelectorAll(".search-item").forEach((el) => {
+          el.addEventListener("click", () => jumpTo(el.dataset.href));
+        });
+      }
+
+      function jumpTo(href) {
+        closeModal();
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          target.classList.remove("flash-highlight");
+          void target.offsetWidth;
+          target.classList.add("flash-highlight");
+        }
+      }
+
+      function openModal() {
+        modal.classList.add("open");
+        searchInput.value = "";
+        renderSearch("");
+        setTimeout(() => searchInput.focus(), 10);
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+      }
+
+      openSearchBtn.addEventListener("click", openModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      searchInput.addEventListener("input", (e) => renderSearch(e.target.value));
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          modal.classList.contains("open") ? closeModal() : openModal();
+          return;
+        }
+        if (e.key === "/" && !modal.classList.contains("open") && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          openModal();
+          return;
+        }
+        if (!modal.classList.contains("open")) return;
+
+        if (e.key === "Escape") {
+          closeModal();
+        } else if (e.key === "ArrowDown" && currentMatches.length) {
+          e.preventDefault();
+          activeIdx = (activeIdx + 1) % currentMatches.length;
+          updateSelected();
+        } else if (e.key === "ArrowUp" && currentMatches.length) {
+          e.preventDefault();
+          activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+          updateSelected();
+        } else if (e.key === "Enter" && currentMatches[activeIdx]) {
+          e.preventDefault();
+          jumpTo(currentMatches[activeIdx].href);
+        }
+      });
+
+      function updateSelected() {
+        const items = searchResults.querySelectorAll(".search-item");
+        items.forEach((el, i) => el.classList.toggle("selected", i === activeIdx));
+        if (items[activeIdx]) items[activeIdx].scrollIntoView({ block: "nearest" });
+      }
+    })();
+  </script>
 </body>
 </html>

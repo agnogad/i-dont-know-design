@@ -1,5 +1,12 @@
 [
   {
+    "timestamp": "2026-12-01T09:38:45.000Z",
+    "world": "blueprint",
+    "mode": "docs",
+    "summary": "VerveDB developer docs — installation, indexing, cosine queries, API reference, and quick search",
+    "shape": "reading-room"
+  },
+  {
     "timestamp": "2026-11-29T19:15:38.107Z",
     "world": "blueprint",
     "mode": "docs",

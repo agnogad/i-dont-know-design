@@ -34,25 +34,25 @@ To test `idnd` honestly without cherry-picking, we built **this project's own la
 
 You can open both [`site/index.html`](site/index.html) (the official `idnd` landing page) and [`docs/demo/before.html`](docs/demo/before.html) directly in a browser to inspect every line.
 
-### 12-Project Multi-Harness Benchmark Library (24 Live Builds)
+### 12-Project Benchmark Library (24 Live Builds)
 
-We ran **12 distinct prompts × 2 isolated sessions (24 standalone HTML builds)** across two harnesses and models—**OpenCode (`hy4-flash-free`)** and **Antigravity (`Gemini 4 Hydrogen Medium`)**—covering `marketing`, `app`, `docs`, and `showcase` modes and **all 10 starter worlds**. Explore and filter all 24 builds by harness/model and surface mode in the **[Interactive Examples Library](https://agnogad.github.io/i-dont-know-design/examples/)**:
+We ran **12 distinct prompts × 2 isolated sessions (24 standalone HTML builds)** in **Antigravity** across **`Gemini 4 Hydrogen (High)` (`idnd v1.2`)** and **`Gemini 4 Hydrogen (Medium)`**—covering `marketing`, `app`, `docs`, and `showcase` modes and **all 10 starter worlds**. Explore and filter all 24 builds by model tier and surface mode in the **[Interactive Examples Library](https://agnogad.github.io/i-dont-know-design/examples/)**:
 
 | Project | Harness / Model | Mode | World Dealt (`idnd`) | Without `idnd` (`check.mjs`) | With `idnd` (`check.mjs`) | Comparison |
 |---|---|---|---|---|---|---|
-| **Kova** (Uptime Monitor) | OpenCode · `hy4-flash-free` | `marketing` | Graphite Studio | 9 hits (`2 Floor · 7 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/kova/comparison.png) |
-| **Hearth** (Lisbon Sourdough Bakery) | OpenCode · `hy4-flash-free` | `marketing` | Sunlit Market | 1 hit (`1 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/hearth/comparison.png) |
-| **Pulseboard** (Agency Billing Dashboard) | OpenCode · `hy4-flash-free` | `app` | Ledger | 7 hits (`5 Floor · 2 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/pulseboard/comparison.png) |
-| **VerveDB** (Vector Database Docs) | OpenCode · `hy4-flash-free` | `docs` | Blueprint | 3 hits (`3 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/verve-docs/comparison.png) |
-| **Solis Studio** (Zurich Architecture) | OpenCode · `hy4-flash-free` | `showcase` | Swiss Grid | 1 hit (`0 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/solis-studio/comparison.png) |
-| **Tempo FM** (Berlin Internet Radio) | OpenCode · `hy4-flash-free` | `marketing` | Midnight Signal | 0 hits (marquee / orbital slop) | **0 Floor · 0 Reflex** | [comparison](examples/tempo-fm/comparison.png) |
-| **Folio Press** (Typography Handbook) | Antigravity · `Gemini 4 Hydrogen` | `docs` | Paper & Ink | 4 hits (`3 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/folio-press/comparison.png) |
-| **Cadence** (Runner PT Tracker) | Antigravity · `Gemini 4 Hydrogen` | `app` | Soft Clay | 11 hits (`11 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/cadence-app/comparison.png) |
-| **Signal 2026** (Compiler Conference) | Antigravity · `Gemini 4 Hydrogen` | `marketing` | Broadside | 2 hits (`2 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/signal-conf/comparison.png) |
-| **Railtime** (Commuter Utility App) | Antigravity · `Gemini 4 Hydrogen` | `app` | Native Clean | 4 hits (`3 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/railtime/comparison.png) |
-| **Quartz CLI** (Static Site Docs) | Antigravity · `Gemini 4 Hydrogen` | `docs` | Graphite Studio | 5 hits (`4 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/quartz-docs/comparison.png) |
-| **Kiln & Clay** (Kyoto Ceramics Studio) | Antigravity · `Gemini 4 Hydrogen` | `showcase` | Sunlit Market | 3 hits (`3 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/kiln-ceramics/comparison.png) |
-| **Total (12 pairs / 24 sites)** | **2 harnesses · 2 models** | **4 modes** | **10 / 10 worlds** | **50 hits (`37 Floor · 13 Reflex`)** | **0 Floor · 0 Reflex** | [`examples/manifest.json`](examples/manifest.json) |
+| **Kova** (Uptime Monitor) | Antigravity · `Gemini 4 Hydrogen (High)` | `marketing` | Graphite Studio | 12 hits (`7 Floor · 5 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/kova/comparison.png) |
+| **Hearth** (Lisbon Sourdough Bakery) | Antigravity · `Gemini 4 Hydrogen (High)` | `marketing` | Sunlit Market | 4 hits (`2 Floor · 2 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/hearth/comparison.png) |
+| **Pulseboard** (Agency Billing Dashboard) | Antigravity · `Gemini 4 Hydrogen (High)` | `app` | Ledger | 5 hits (`4 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/pulseboard/comparison.png) |
+| **VerveDB** (Vector Database Docs) | Antigravity · `Gemini 4 Hydrogen (High)` | `docs` | Blueprint | 20 hits (`19 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/verve-docs/comparison.png) |
+| **Solis Studio** (Zurich Architecture) | Antigravity · `Gemini 4 Hydrogen (High)` | `showcase` | Swiss Grid | 4 hits (`4 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/solis-studio/comparison.png) |
+| **Tempo FM** (Berlin Internet Radio) | Antigravity · `Gemini 4 Hydrogen (High)` | `marketing` | Midnight Signal | 5 hits (`4 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/tempo-fm/comparison.png) |
+| **Folio Press** (Typography Handbook) | Antigravity · `Gemini 4 Hydrogen (Medium)` | `docs` | Paper & Ink | 5 hits (`3 Floor · 2 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/folio-press/comparison.png) |
+| **Cadence** (Runner PT Tracker) | Antigravity · `Gemini 4 Hydrogen (Medium)` | `app` | Soft Clay | 11 hits (`11 Floor · 0 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/cadence-app/comparison.png) |
+| **Signal 2026** (Compiler Conference) | Antigravity · `Gemini 4 Hydrogen (Medium)` | `marketing` | Broadside | 3 hits (`2 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/signal-conf/comparison.png) |
+| **Railtime** (Commuter Utility App) | Antigravity · `Gemini 4 Hydrogen (Medium)` | `app` | Native Clean | 6 hits (`4 Floor · 2 Reflex`) | 1 hit (`1 Floor · 0 Reflex`, legacy v1.0) | [comparison](examples/railtime/comparison.png) |
+| **Quartz CLI** (Static Site Docs) | Antigravity · `Gemini 4 Hydrogen (Medium)` | `docs` | Graphite Studio | 9 hits (`8 Floor · 1 Reflex`) | **0 Floor · 0 Reflex** | [comparison](examples/quartz-docs/comparison.png) |
+| **Kiln & Clay** (Kyoto Ceramics Studio) | Antigravity · `Gemini 4 Hydrogen (Medium)` | `showcase` | Sunlit Market | 7 hits (`3 Floor · 4 Reflex`) | 3 hits (`0 Floor · 3 Reflex`, legacy v1.0) | [comparison](examples/kiln-ceramics/comparison.png) |
+| **Total (12 pairs / 24 sites)** | **2 tiers · Gemini 4 Hydrogen** | **4 modes** | **10 / 10 worlds** | **91 hits (`71 Floor · 20 Reflex`)** | **0 on all 7 v1.2 builds** (4 legacy v1.0 hits) | [`examples/manifest.json`](examples/manifest.json) |
 
 ---
 

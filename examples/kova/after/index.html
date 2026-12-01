@@ -2,38 +2,45 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Kova checks your HTTP endpoints every 30 seconds from four regions and alerts your team within 15 seconds of a failure.">
-  <title>Kova — uptime and incident status for small engineering teams</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Kova checks HTTP endpoints every 30 seconds from four regions and alerts small engineering teams within 15 seconds.">
+  <title>Kova — Uptime and incident status for small engineering teams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap">
   <style>
     :root {
       color-scheme: dark;
 
-      /* Palette from the Graphite Studio world — the only color source */
+      /* Graphite Studio palette tokens */
       --paper: oklch(16% 0.006 255);
       --surface: oklch(20% 0.007 255);
-      --surface-2: oklch(23% 0.008 255);
+      --surface-2: oklch(24% 0.008 255);
+      --surface-inset: oklch(13.5% 0.005 255);
       --ink: oklch(94% 0.006 255);
       --ink-secondary: oklch(82% 0.007 255);
-      --ink-muted: oklch(70% 0.008 255);
+      --ink-muted: oklch(71% 0.008 255);
       --accent: oklch(72% 0.16 158);
+      --accent-hover: oklch(77% 0.155 158);
       --accent-ink: oklch(16% 0.015 158);
       --accent-quiet: oklch(72% 0.16 158 / 0.12);
       --rule: oklch(94% 0.006 255 / 0.09);
-      --rule-strong: oklch(94% 0.006 255 / 0.16);
-      --edge-light: oklch(100% 0 0 / 0.07);
+      --rule-strong: oklch(94% 0.006 255 / 0.18);
+      --edge-light: oklch(100% 0 0 / 0.08);
 
-      --state-up: oklch(78% 0.14 158);
-      --state-degraded: oklch(84% 0.13 88);
-      --state-down: oklch(76% 0.15 25);
-      --state-up-soft: oklch(78% 0.14 158 / 0.12);
-      --state-down-soft: oklch(76% 0.15 25 / 0.12);
+      /* Semantic probe states */
+      --state-up: oklch(74% 0.155 158);
+      --state-up-bg: oklch(74% 0.155 158 / 0.13);
+      --state-warn: oklch(81% 0.145 84);
+      --state-warn-bg: oklch(81% 0.145 84 / 0.13);
+      --state-down: oklch(71% 0.175 24);
+      --state-down-bg: oklch(71% 0.175 24 / 0.14);
 
-      /* Type voice */
-      --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      /* Typography */
+      --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-      /* Spacing scale, 4px base */
+      /* Spacing scale (4px base) */
       --s-1: 4px;
       --s-2: 8px;
       --s-3: 12px;
@@ -47,37 +54,26 @@
       --s-20: 80px;
       --s-24: 96px;
 
+      /* Geometry & motion */
       --radius-sm: 6px;
       --radius: 10px;
       --radius-lg: 14px;
-      --page: 1200px;
+      --page: 1240px;
+      --header-h: 64px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      caret-color: var(--accent);
+      accent-color: var(--accent);
+      scrollbar-color: var(--rule-strong) var(--paper);
     }
 
-    @media (prefers-color-scheme: light) {
-      :root {
-        color-scheme: light;
-        --paper: oklch(97% 0.004 255);
-        --surface: oklch(94% 0.005 255);
-        --surface-2: oklch(91% 0.006 255);
-        --ink: oklch(21% 0.012 255);
-        --ink-secondary: oklch(33% 0.011 255);
-        --ink-muted: oklch(46% 0.01 255);
-        --accent: oklch(46% 0.12 158);
-        --accent-ink: oklch(98% 0.002 158);
-        --accent-quiet: oklch(46% 0.12 158 / 0.1);
-        --rule: oklch(21% 0.012 255 / 0.12);
-        --rule-strong: oklch(21% 0.012 255 / 0.2);
-        --edge-light: oklch(100% 0 0 / 0.9);
-        --state-up: oklch(45% 0.13 158);
-        --state-degraded: oklch(46% 0.12 82);
-        --state-down: oklch(50% 0.18 25);
-        --state-up-soft: oklch(45% 0.13 158 / 0.1);
-        --state-down-soft: oklch(50% 0.18 25 / 0.1);
-      }
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] {
+      display: none !important;
+    }
 
     html {
       scroll-behavior: smooth;
@@ -89,6 +85,7 @@
     body {
       margin: 0;
       overflow-x: clip;
+      overscroll-behavior: none;
       background: var(--paper);
       color: var(--ink);
       font-family: var(--font-sans);
@@ -96,27 +93,42 @@
       line-height: 1.6;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
     }
 
-    ::selection { background: var(--accent); color: var(--accent-ink); }
-    caret-color: var(--accent);
-    accent-color: var(--accent);
-    scrollbar-color: var(--rule-strong) var(--paper);
+    ::selection {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
 
-    h1, h2, h3, p, ul, ol, figure, table { margin: 0; }
-    ul, ol { padding: 0; list-style: none; }
+    h1, h2, h3, p, ul, ol, dl, dt, dd, figure, pre {
+      margin: 0;
+    }
+
+    ul, ol {
+      padding: 0;
+      list-style: none;
+    }
 
     h1, h2, h3 {
+      font-weight: 600;
       text-wrap: balance;
       overflow-wrap: break-word;
       min-width: 0;
-      font-weight: 600;
     }
 
-    p { text-wrap: pretty; }
+    p {
+      text-wrap: pretty;
+    }
 
-    a { color: inherit; }
-    code, .num { font-variant-numeric: tabular-nums; }
+    a {
+      color: inherit;
+    }
+
+    code, pre, .num, time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
 
     :focus-visible {
       outline: 2px solid var(--accent);
@@ -145,21 +157,49 @@
       border-radius: var(--radius-sm);
       background: var(--surface-2);
       color: var(--ink);
+      text-decoration: none;
       transform: translateY(-200%);
     }
-    .skip-link:focus { transform: translateY(0); }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
 
     .wrap {
       width: 100%;
       max-width: var(--page);
       margin-inline: auto;
-      padding-inline: var(--s-6);
+      padding-inline: var(--s-8);
     }
 
-    /* ---------- Header ---------- */
+    /* Keyboard keycap motif (Graphite Studio signature) */
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding-inline: 5px;
+      border: 1px solid var(--rule-strong);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--surface-inset);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    /* ---------- Header (edge-wordmark-action) ---------- */
     .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
       border-bottom: 1px solid var(--rule);
-      background: var(--paper);
+      background: oklch(16% 0.006 255 / 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     .nav {
@@ -167,28 +207,29 @@
       align-items: center;
       justify-content: space-between;
       gap: var(--s-6);
-      flex-wrap: wrap;
-      min-height: 72px;
-      padding-block: var(--s-3);
+      min-height: var(--header-h);
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
       gap: var(--s-2);
-      font-size: 1.25rem;
+      font-size: 1.125rem;
       font-weight: 600;
       letter-spacing: -0.02em;
       text-decoration: none;
+      min-height: 44px;
     }
 
-    .brand svg { display: block; }
+    .brand svg {
+      display: block;
+      flex: none;
+    }
 
     .nav-links {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: var(--s-1) var(--s-5);
+      gap: var(--s-6);
     }
 
     .nav-links a {
@@ -198,9 +239,12 @@
       color: var(--ink-secondary);
       font-size: 0.9375rem;
       text-decoration: none;
+      transition: color 140ms var(--ease);
     }
 
-    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover {
+      color: var(--ink);
+    }
 
     /* ---------- Buttons ---------- */
     .btn {
@@ -208,192 +252,370 @@
       align-items: center;
       justify-content: center;
       gap: var(--s-2);
-      min-height: 48px;
+      min-height: 46px;
       padding: var(--s-2) var(--s-5);
       border: 1px solid transparent;
       border-radius: var(--radius);
-      font: inherit;
+      font-family: var(--font-sans);
       font-size: 0.9375rem;
       font-weight: 600;
       line-height: 1.2;
       text-decoration: none;
       cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
       transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease);
     }
 
-    .btn:active { transform: translateY(1px); }
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: var(--s-2) var(--s-4);
+      font-size: 0.875rem;
+    }
 
     .btn-primary {
       background: var(--accent);
       color: var(--accent-ink);
     }
-    .btn-primary:hover { background: var(--state-up); }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
 
     .btn-secondary {
       border-color: var(--rule-strong);
+      background: var(--surface);
       color: var(--ink);
+      box-shadow: inset 0 1px 0 var(--edge-light);
     }
-    .btn-secondary:hover { border-color: var(--ink-muted); background: var(--surface); }
 
-    .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary:hover {
+      border-color: var(--ink-muted);
+      background: var(--surface-2);
+    }
 
-    /* ---------- Hero ---------- */
+    /* ---------- Hero (Product stage: split-live-stage) ---------- */
     .hero {
-      padding-block: var(--s-16) var(--s-16);
+      padding-block: var(--s-10) var(--s-12);
+      display: flex;
+      align-items: center;
+      min-height: min(calc(100svh - var(--header-h) - 1px), 760px);
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
-      gap: var(--s-12) var(--s-16);
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: var(--s-10) var(--s-12);
       align-items: center;
     }
 
-    .hero-kicker {
-      color: var(--ink-muted);
-      font-size: 0.9375rem;
-      margin-bottom: var(--s-5);
-    }
-
-    h1 {
-      font-size: clamp(2.5rem, 4.6vw, 4rem);
-      line-height: 1.06;
+    .hero-copy h1 {
+      font-size: clamp(2.375rem, 4.2vw, 3.75rem);
+      line-height: 1.04;
       letter-spacing: -0.03em;
       max-width: 16ch;
     }
 
-    .lede {
+    .hero-lede {
       margin-top: var(--s-5);
-      max-width: 42ch;
+      max-width: 38ch;
       color: var(--ink-secondary);
-      font-size: 1.0625rem;
+      font-size: 1.125rem;
+      line-height: 1.55;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: var(--s-3);
       margin-top: var(--s-8);
     }
 
-    .cmd-line {
+    .cmd-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--s-4);
-      margin-top: var(--s-8);
-      padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
-      border: 1px solid var(--rule);
+      gap: var(--s-3);
+      margin-top: var(--s-6);
+      padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4);
+      border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
       background: var(--surface);
       box-shadow: inset 0 1px 0 var(--edge-light);
-      max-width: 27rem;
+      max-width: 24.5rem;
     }
 
-    .cmd-line code {
-      font-family: var(--font-mono);
+    .cmd-box code {
       font-size: 0.9375rem;
       color: var(--ink);
       white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .cmd-prefix {
+      color: var(--accent);
+      margin-inline-end: var(--s-2);
+      user-select: none;
     }
 
     .copy-btn {
       flex: none;
-      min-width: 64px;
+      min-width: 68px;
       min-height: 44px;
       padding: var(--s-2) var(--s-3);
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius-sm);
       background: var(--surface-2);
       color: var(--ink-secondary);
-      font: inherit;
+      font-family: var(--font-sans);
       font-size: 0.8125rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
     }
-    .copy-btn:hover { color: var(--ink); background: var(--accent-quiet); }
-    .copy-btn.is-copied { color: var(--state-up); border-color: var(--state-up); }
-    .copy-btn.is-error { color: var(--state-down); border-color: var(--state-down); }
 
-    .cmd-note {
+    .copy-btn:hover {
+      color: var(--ink);
+      background: var(--accent-quiet);
+      border-color: var(--accent);
+    }
+
+    .copy-btn.is-copied {
+      color: var(--state-up);
+      border-color: var(--state-up);
+    }
+
+    .copy-btn.is-error {
+      color: var(--state-down);
+      border-color: var(--state-down);
+    }
+
+    .hero-note {
       margin-top: var(--s-3);
       color: var(--ink-muted);
       font-size: 0.875rem;
     }
 
-    /* ---------- Status panel (the one bright moment) ---------- */
-    .status-panel {
-      padding: var(--s-6);
-      border: 1px solid var(--rule);
+    /* ---------- Live Stage Console (the one bright moment) ---------- */
+    .stage-console {
+      border: 1px solid var(--rule-strong);
       border-radius: var(--radius-lg);
       background: var(--surface);
-      box-shadow: inset 0 1px 0 var(--edge-light);
+      box-shadow: inset 0 1px 0 var(--edge-light), 0 18px 40px -16px oklch(0% 0 0 / 0.55);
+      overflow: hidden;
     }
 
-    .status-panel-head {
+    .stage-toolbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: var(--s-3);
-      padding-bottom: var(--s-5);
+      padding: var(--s-3) var(--s-4);
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface-inset);
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-1);
+    }
+
+    .state-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .state-btn:hover {
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .state-btn[aria-pressed="true"] {
+      background: var(--surface-2);
+      border-color: var(--rule-strong);
+      color: var(--ink);
+      box-shadow: inset 0 1px 0 var(--edge-light);
+    }
+
+    .probe-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .probe-btn:hover {
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    .probe-btn[disabled] {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .endpoint-list {
       border-bottom: 1px solid var(--rule);
     }
 
-    .panel-title { font-weight: 600; font-size: 0.9375rem; }
-
-    .tag {
-      display: inline-flex;
+    .endpoint-btn {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      min-height: 24px;
-      padding: 0 var(--s-2);
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      color: var(--ink-muted);
-      font-size: 0.75rem;
+      gap: var(--s-3);
+      padding: var(--s-3) var(--s-5);
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      text-align: start;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background-color 120ms var(--ease);
     }
 
-    .status-line {
+    .endpoint-btn:last-child {
+      border-bottom: 0;
+    }
+
+    .endpoint-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .endpoint-btn[aria-selected="true"] {
+      background: var(--surface-2);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    .ep-main {
       display: flex;
       align-items: center;
       gap: var(--s-3);
-      padding-top: var(--s-5);
-      font-size: 1.0625rem;
-      font-weight: 600;
+      min-width: 0;
     }
 
-    .signal-dot {
-      flex: none;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--state-up);
-      animation: signal 2.4s var(--ease) infinite;
-    }
-
-    @keyframes signal {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-
-    .status-meta {
-      padding-top: var(--s-2);
-      color: var(--ink-muted);
+    .ep-host {
+      font-family: var(--font-mono);
       font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ep-method {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .ep-right {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+    }
+
+    .ep-ms {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .status-badge.is-up {
+      background: var(--state-up-bg);
+      color: var(--state-up);
+    }
+
+    .status-badge.is-warn {
+      background: var(--state-warn-bg);
+      color: var(--state-warn);
+    }
+
+    .status-badge.is-down {
+      background: var(--state-down-bg);
+      color: var(--state-down);
+    }
+
+    .stage-detail {
+      padding: var(--s-4) var(--s-5);
+    }
+
+    .detail-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-2);
+      margin-bottom: var(--s-3);
+    }
+
+    .detail-title {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .detail-meta {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
     }
 
     .region-table {
       width: 100%;
-      margin-top: var(--s-5);
       border-collapse: collapse;
       font-size: 0.875rem;
     }
 
     .region-table th,
     .region-table td {
-      padding-block: var(--s-2);
-      text-align: start;
+      padding-block: 7px;
       border-bottom: 1px solid var(--rule);
+      text-align: start;
     }
 
     .region-table thead th {
@@ -402,328 +624,612 @@
       font-weight: 500;
     }
 
-    .region-table tbody th { font-weight: 500; }
-    .region-table td:last-child,
-    .region-table th:last-child { text-align: end; }
-
-    .state { color: var(--state-up); }
-
-    .status-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--s-2) var(--s-3);
-      padding-top: var(--s-5);
-      color: var(--ink-secondary);
-      font-size: 0.8125rem;
+    .region-table tbody tr:last-child th,
+    .region-table tbody tr:last-child td {
+      border-bottom: 0;
     }
 
-    .panel-incident {
-      margin-top: var(--s-4);
-      padding-top: var(--s-4);
-      border-top: 1px solid var(--rule);
+    .region-table tbody th {
+      font-weight: 500;
+      color: var(--ink);
     }
 
-    .incident-head { color: var(--ink-muted); font-size: 0.75rem; }
-
-    .incident-list { margin-top: var(--s-2); }
-
-    .incident-list li {
-      display: flex;
-      gap: var(--s-3);
-      padding-block: 2px;
-      font-size: 0.75rem;
-    }
-
-    .incident-list time {
-      flex: none;
-      font-family: var(--font-mono);
+    .region-code {
       color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      margin-inline-start: 6px;
     }
 
-    .incident-list span { color: var(--ink-secondary); }
+    .region-table th:last-child,
+    .region-table td:last-child {
+      text-align: end;
+    }
 
-    /* ---------- Sections ---------- */
+    .state-text-up { color: var(--state-up); font-weight: 500; }
+    .state-text-warn { color: var(--state-warn); font-weight: 500; }
+    .state-text-down { color: var(--state-down); font-weight: 500; }
+
+    .stage-log {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-3);
+      padding: var(--s-3) var(--s-5);
+      border-top: 1px solid var(--rule);
+      background: var(--surface-inset);
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+    }
+
+    .stage-log svg {
+      flex: none;
+      margin-top: 2px;
+    }
+
+    /* ---------- Sections (Surface Ladder) ---------- */
     .section {
       padding-block: var(--s-20);
       border-top: 1px solid var(--rule);
     }
 
     .section-tint {
-      border-top: 1px solid var(--rule);
       background: var(--surface);
     }
 
-    .section-head { max-width: 62ch; margin-bottom: var(--s-10); }
-
     h2 {
-      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-size: clamp(1.75rem, 3vw, 2.375rem);
       line-height: 1.12;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
 
-    .section-head p {
-      margin-top: var(--s-4);
+    .section-intro {
+      max-width: 58ch;
+      margin-bottom: var(--s-10);
+    }
+
+    .section-intro p {
+      margin-top: var(--s-3);
       color: var(--ink-secondary);
       font-size: 1.0625rem;
     }
 
-    .region-strip {
+    /* ---------- Section 2: Regions & Consensus Ledger ---------- */
+    .region-ledger {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1px;
-      overflow: hidden;
-      border: 1px solid var(--rule);
+      border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
       background: var(--rule);
+      overflow: hidden;
     }
 
-    .region-strip li {
+    .region-cell {
       padding: var(--s-5);
       background: var(--paper);
     }
 
-    .region-name { font-weight: 600; font-size: 1rem; }
-    .region-note { margin-top: var(--s-1); color: var(--ink-muted); font-size: 0.8125rem; }
-
-    .strap-note {
-      margin-top: var(--s-5);
-      color: var(--ink-muted);
-      font-size: 0.875rem;
+    .region-cell-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-2);
     }
 
-    /* Alerts */
-    .split {
+    .region-cell strong {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .region-cell code {
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .region-cell p {
+      margin-top: var(--s-2);
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .consensus-strip {
       display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-8);
+      margin-top: var(--s-10);
+      padding-top: var(--s-8);
+      border-top: 1px solid var(--rule);
+    }
+
+    .consensus-step h3 {
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .consensus-step p {
+      margin-top: var(--s-2);
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    .step-index {
+      display: inline-block;
+      margin-bottom: var(--s-2);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--accent);
+    }
+
+    /* ---------- Section 3: Capabilities (Asymmetric rail + list + alert payload) ---------- */
+    .cap-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
       gap: var(--s-12) var(--s-16);
       align-items: start;
     }
 
-    .alert-preview {
-      padding: var(--s-5);
-      border: 1px solid var(--rule);
+    .cap-sticky {
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-8));
+    }
+
+    .cap-sticky p {
+      margin-top: var(--s-4);
+      color: var(--ink-secondary);
+      font-size: 1.0625rem;
+      max-width: 38ch;
+    }
+
+    .cap-list {
+      border-top: 1px solid var(--rule);
+    }
+
+    .cap-item {
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      gap: var(--s-4);
+      padding-block: var(--s-6);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .cap-num {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      padding-top: 2px;
+    }
+
+    .cap-item h3 {
+      font-size: 1.0625rem;
+    }
+
+    .cap-item p {
+      margin-top: var(--s-2);
+      color: var(--ink-secondary);
+      font-size: 0.9375rem;
+      max-width: 54ch;
+    }
+
+    /* Interactive Alert Inspector inside left rail */
+    .alert-inspector {
+      margin-top: var(--s-8);
+      border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
       background: var(--surface);
       box-shadow: inset 0 1px 0 var(--edge-light);
+      overflow: hidden;
     }
 
-    .alert-preview-head {
+    .channel-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface-inset);
+      overflow-x: auto;
+    }
+
+    .channel-tab {
+      flex: 1;
+      min-height: 44px;
+      padding: var(--s-2) var(--s-3);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+
+    .channel-tab:hover {
+      color: var(--ink);
+    }
+
+    .channel-tab[aria-selected="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .alert-payload {
+      padding: var(--s-5);
+    }
+
+    .alert-payload-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: var(--s-3);
-      padding-bottom: var(--s-4);
-      border-bottom: 1px solid var(--rule);
-      color: var(--ink-muted);
       font-size: 0.8125rem;
-    }
-
-    .alert-body { padding-top: var(--s-4); }
-    .alert-body strong { font-weight: 600; }
-    .alert-body p { margin-top: var(--s-2); color: var(--ink-secondary); font-size: 0.9375rem; }
-    .alert-time { margin-top: var(--s-4); color: var(--ink-muted); font-size: 0.75rem; }
-
-    .channel-list li {
-      display: grid;
-      grid-template-columns: 8rem minmax(0, 1fr);
-      gap: var(--s-5);
-      padding-block: var(--s-4);
-      border-bottom: 1px solid var(--rule);
-    }
-    .channel-list li:first-child { padding-top: 0; }
-    .channel-list strong { font-weight: 600; }
-    .channel-list span { color: var(--ink-secondary); font-size: 0.9375rem; }
-
-    /* Status page preview + timeline */
-    .page-preview {
-      padding: var(--s-5);
-      border: 1px solid var(--rule);
-      border-radius: var(--radius);
-      background: var(--surface);
-      box-shadow: inset 0 1px 0 var(--edge-light);
-    }
-
-    .url-line {
-      display: block;
-      padding-bottom: var(--s-4);
-      border-bottom: 1px solid var(--rule);
       color: var(--ink-muted);
-      font-family: var(--font-mono);
-      font-size: 0.875rem;
-      overflow-wrap: anywhere;
     }
 
-    .page-state {
-      display: flex;
-      align-items: center;
-      gap: var(--s-3);
-      padding-top: var(--s-5);
+    .alert-payload-title {
+      margin-top: var(--s-3);
       font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--ink);
     }
 
-    .page-caption { margin-top: var(--s-2); color: var(--ink-muted); font-size: 0.875rem; }
-
-    .timeline li {
-      display: grid;
-      grid-template-columns: 6rem minmax(0, 1fr);
-      gap: var(--s-5);
-      padding-block: var(--s-4);
-      border-bottom: 1px solid var(--rule);
+    .alert-payload-body {
+      margin-top: var(--s-2);
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
     }
-    .timeline li:last-child { border-bottom: 0; }
-    .timeline time {
+
+    .alert-payload-code {
+      margin-top: var(--s-3);
+      padding: var(--s-3);
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+      border: 1px solid var(--rule);
       font-family: var(--font-mono);
-      font-size: 0.8125rem;
-      color: var(--ink-muted);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      overflow-x: auto;
     }
-    .timeline strong { font-weight: 600; font-size: 0.9375rem; }
-    .timeline p { margin-top: var(--s-1); color: var(--ink-secondary); font-size: 0.875rem; }
 
-    /* Pricing */
-    .plans {
+    /* ---------- Section 4: Pricing (Hairline architectural ledger) ---------- */
+    .pricing-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--s-5);
+      gap: 1px;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-lg);
+      background: var(--rule);
+      overflow: hidden;
     }
 
-    .plan {
+    .tier {
       display: flex;
       flex-direction: column;
-      gap: var(--s-4);
-      padding: var(--s-6);
-      border: 1px solid var(--rule-strong);
-      border-radius: var(--radius);
+      padding: var(--s-8) var(--s-6);
       background: var(--paper);
     }
 
-    .plan-featured {
-      border-color: var(--accent);
+    .tier-featured {
+      background: var(--surface-2);
       box-shadow: inset 0 2px 0 var(--accent);
     }
 
-    .plan-name { font-size: 1.0625rem; font-weight: 600; }
-    .plan-hint { margin-top: var(--s-1); color: var(--ink-muted); font-size: 0.8125rem; }
-    .price { font-size: 2.25rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
-    .price small { font-size: 0.875rem; font-weight: 400; color: var(--ink-muted); letter-spacing: 0; }
-    .allowance { color: var(--ink-secondary); font-size: 0.9375rem; }
-    .plan .btn { margin-top: auto; width: 100%; }
-
-    .included {
-      margin-top: var(--s-6);
-      padding-top: var(--s-5);
-      border-top: 1px solid var(--rule);
-      color: var(--ink-muted);
-      font-size: 0.875rem;
+    .tier-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-2);
     }
 
-    /* FAQ */
-    .faq { max-width: 760px; }
-    .faq details { border-bottom: 1px solid var(--rule); }
-    .faq summary {
+    .tier-name {
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+
+    .tier-note {
+      font-size: 0.8125rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .tier-price {
+      margin-top: var(--s-5);
+      font-size: 2.5rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tier-price small {
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+      letter-spacing: 0;
+    }
+
+    .tier-monitors {
+      margin-top: var(--s-3);
+      padding-bottom: var(--s-5);
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .tier-list {
+      margin-block: var(--s-5) var(--s-8);
+      display: grid;
+      gap: var(--s-3);
+      flex: 1;
+    }
+
+    .tier-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-2);
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    .tier-list svg {
+      flex: none;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    .tier .btn {
+      width: 100%;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-6);
+      margin-top: var(--s-8);
+      padding-top: var(--s-6);
+      border-top: 1px solid var(--rule);
+    }
+
+    .spec-strip dt {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .spec-strip dd {
+      margin-top: var(--s-1);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* ---------- Section 5: FAQ (2-col rail + details) ---------- */
+    .faq-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      gap: var(--s-10) var(--s-16);
+      align-items: start;
+    }
+
+    .faq-intro p {
+      margin-top: var(--s-3);
+      color: var(--ink-secondary);
+      max-width: 34ch;
+    }
+
+    .faq-list {
+      border-top: 1px solid var(--rule);
+    }
+
+    .faq-list details {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .faq-list summary {
       min-height: 56px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
       padding-block: var(--s-3);
-      font-weight: 600;
       font-size: 1rem;
+      font-weight: 600;
       cursor: pointer;
+      list-style: none;
     }
-    .faq summary:hover { color: var(--state-up); }
-    .faq summary::after {
+
+    .faq-list summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-list summary:hover {
+      color: var(--accent);
+    }
+
+    .faq-list summary::after {
       content: "+";
       flex: none;
-      margin-inline-start: auto;
-      padding-inline-start: var(--s-4);
       color: var(--ink-muted);
       font-size: 1.25rem;
       font-weight: 400;
       line-height: 1;
     }
-    .faq details[open] summary::after { content: "\2212"; }
-    .faq details p {
+
+    .faq-list details[open] summary::after {
+      content: "−";
+    }
+
+    .faq-list details p {
       padding-bottom: var(--s-5);
       color: var(--ink-secondary);
       font-size: 0.9375rem;
-      max-width: 62ch;
-    }
-    .faq code {
-      font-family: var(--font-mono);
-      font-size: 0.875em;
-      color: var(--ink);
+      max-width: 60ch;
     }
 
-    /* Final call */
-    .final {
+    /* ---------- Section 6: Repeat Action ---------- */
+    .closing {
       padding-block: var(--s-20);
       border-top: 1px solid var(--rule);
       border-bottom: 1px solid var(--rule);
       background: var(--surface);
     }
 
-    .final-grid {
+    .closing-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: var(--s-8) var(--s-12);
       align-items: center;
     }
 
-    .final p { margin-top: var(--s-4); color: var(--ink-secondary); max-width: 48ch; }
-    .final .cmd-line { margin-top: 0; width: min(100%, 25rem); }
+    .closing p {
+      margin-top: var(--s-3);
+      color: var(--ink-secondary);
+      max-width: 46ch;
+    }
 
-    /* Footer */
-    .site-footer { padding-block: var(--s-10); }
-    .footer-inner {
+    .closing-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--s-3);
+    }
+
+    .closing-actions .cmd-box {
+      margin-top: 0;
+      width: min(100%, 24.5rem);
+    }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+      padding-block: var(--s-10);
+    }
+
+    .footer-grid {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: var(--s-5);
-    }
-    .footer-inner p { color: var(--ink-muted); font-size: 0.875rem; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
-    .footer-links a { color: var(--ink-secondary); font-size: 0.875rem; text-decoration: none; }
-    .footer-links a:hover { color: var(--ink); }
-
-    @media (max-width: 900px) {
-      .hero-grid, .split, .final-grid { grid-template-columns: minmax(0, 1fr); }
-      .hero { padding-block: var(--s-12) var(--s-12); }
-      h1 { max-width: 20ch; }
-      .status-panel { max-width: 34rem; }
-      .region-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      gap: var(--s-4) var(--s-8);
     }
 
-    @media (max-width: 640px) {
-      .wrap { padding-inline: var(--s-4); }
+    .footer-note {
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2) var(--s-5);
+    }
+
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--ink-secondary);
+      font-size: 0.875rem;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 980px) {
+      .hero {
+        min-height: 0;
+        padding-block: var(--s-12) var(--s-12);
+      }
+      .hero-grid,
+      .cap-layout,
+      .faq-layout,
+      .closing-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .cap-sticky {
+        position: static;
+      }
+      .region-ledger,
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .consensus-strip,
+      .pricing-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .closing-actions {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .wrap {
+        padding-inline: var(--s-4);
+      }
       .nav {
         display: grid;
         grid-template-columns: 1fr auto;
-        gap: var(--s-2) var(--s-3);
-        min-height: 0;
+        gap: var(--s-1) var(--s-3);
         padding-block: var(--s-2);
       }
-      .nav > .btn { grid-column: 2; grid-row: 1; }
       .nav-links {
         grid-column: 1 / -1;
-        flex-wrap: nowrap;
-        gap: var(--s-4);
         overflow-x: auto;
         scrollbar-width: none;
-        padding-bottom: var(--s-1);
+        gap: var(--s-5);
       }
-      .nav-links::-webkit-scrollbar { display: none; }
-      .nav-links a { flex: none; min-height: 44px; }
-      .plans { grid-template-columns: minmax(0, 1fr); }
-      .channel-list li, .timeline li { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
-      .region-strip { grid-template-columns: minmax(0, 1fr); }
-      .section, .section-tint, .final { padding-block: var(--s-16); }
-      .final .cmd-line { width: 100%; }
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-links a {
+        flex: none;
+      }
+      .hero-actions .btn {
+        flex: 1 1 auto;
+      }
+      .region-ledger,
+      .spec-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .section,
+      .closing {
+        padding-block: var(--s-16);
+      }
+      .endpoint-btn {
+        padding-inline: var(--s-4);
+      }
+      .stage-detail,
+      .stage-log {
+        padding-inline: var(--s-4);
+      }
+    }
+
+    @media (pointer: coarse) {
+      .state-btn,
+      .probe-btn,
+      .btn-sm {
+        min-height: 44px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .signal-dot { animation: none; }
-      .btn, .copy-btn { transition: none; }
+      html {
+        scroll-behavior: auto;
+      }
+      .btn,
+      .copy-btn,
+      .state-btn,
+      .probe-btn,
+      .endpoint-btn,
+      .channel-tab,
+      .nav-links a {
+        transition: none;
+      }
+      .btn:active {
+        transform: none;
+      }
     }
   </style>
 </head>
@@ -733,363 +1239,820 @@
   <header class="site-header">
     <nav class="wrap nav" aria-label="Main navigation">
       <a class="brand" href="#top" aria-label="Kova home">
-        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true" focusable="false">
-          <rect x="1" y="1" width="24" height="24" rx="7" stroke="currentColor" stroke-opacity="0.35"></rect>
-          <path d="M4 14h4l2.5-5 3 9 2.5-6 2 2h4" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <rect x="1.5" y="1.5" width="21" height="21" rx="6" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5"></rect>
+          <path d="M4.5 13h3.2l2-4.5 2.8 7 2.2-4.5 1.8 2h3" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
         <span>Kova</span>
       </a>
       <div class="nav-links">
-        <a href="#how-it-works">How it works</a>
-        <a href="#alerts">Alerts</a>
-        <a href="#status-page">Status page</a>
+        <a href="#regions">Regions</a>
+        <a href="#capabilities">Capabilities</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
       </div>
-      <a class="btn btn-primary" href="#quickstart">Start free</a>
+      <a class="btn btn-primary btn-sm" href="#start">Start free</a>
     </nav>
   </header>
 
   <main id="main">
+    <!-- HERO: Product stage -->
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="hero-kicker">Uptime and incident status for small engineering teams</p>
-          <h1 id="hero-title">Your endpoints, checked every 30 seconds.</h1>
-          <p class="lede">Kova checks from four regions and alerts your team within 15 seconds of a failure.</p>
+          <h1 id="hero-title">Know in 15 seconds when endpoints drop.</h1>
+          <p class="hero-lede">HTTP checks every 30 seconds from four regions. Alerts land in 15.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#quickstart">Start free monitoring</a>
-            <a class="btn btn-secondary" href="#how-it-works">See how checks work</a>
+            <a class="btn btn-primary" href="#start">Start free</a>
+            <a class="btn btn-secondary" href="#pricing">See pricing</a>
           </div>
-          <div class="cmd-line">
-            <code id="hero-command">npx kova init</code>
-            <button class="copy-btn" type="button" data-copy="npx kova init" aria-label="Copy quickstart command npx kova init">
+          <div class="cmd-box">
+            <code><span class="cmd-prefix" aria-hidden="true">$</span><span id="hero-cmd">npx kova init</span></code>
+            <button class="copy-btn" type="button" data-copy="npx kova init" aria-label="Copy npx kova init command">
               <span class="copy-label">Copy</span>
             </button>
           </div>
-          <p class="cmd-note">One command creates your first monitor.</p>
+          <p class="hero-note">Free for 5 HTTP monitors. No card required.</p>
         </div>
 
-        <div class="status-panel" aria-label="Example Kova status view">
-          <div class="status-panel-head">
-            <span class="panel-title">Kova status</span>
-            <span class="tag">Sample view</span>
+        <div class="stage-console" aria-label="Interactive Kova endpoint monitor">
+          <div class="stage-toolbar">
+            <div class="stage-controls" role="group" aria-label="Inspect monitor condition">
+              <button class="state-btn" type="button" data-scenario="healthy" aria-pressed="true">
+                <kbd aria-hidden="true">1</kbd> Healthy
+              </button>
+              <button class="state-btn" type="button" data-scenario="degraded" aria-pressed="false">
+                <kbd aria-hidden="true">2</kbd> 1 region slow
+              </button>
+              <button class="state-btn" type="button" data-scenario="down" aria-pressed="false">
+                <kbd aria-hidden="true">3</kbd> Outage
+              </button>
+            </div>
+            <button class="probe-btn" type="button" id="probe-now-btn" aria-label="Run four-region probe sweep">
+              <kbd aria-hidden="true">R</kbd>
+              <span id="probe-btn-label">Run check</span>
+            </button>
           </div>
-          <p class="status-line">
-            <span class="signal-dot" aria-hidden="true"></span>
-            All monitors operational
-          </p>
-          <p class="status-meta">Last check 30 seconds ago across 4 regions</p>
-          <table class="region-table">
-            <caption class="sr-only">Sample check results by region and response time</caption>
-            <thead>
-              <tr>
-                <th scope="col">Region</th>
-                <th scope="col">Status</th>
-                <th scope="col">Response</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Frankfurt</th>
-                <td><span class="state">Operational</span></td>
-                <td class="num">38 ms</td>
-              </tr>
-              <tr>
-                <th scope="row">Virginia</th>
-                <td><span class="state">Operational</span></td>
-                <td class="num">96 ms</td>
-              </tr>
-              <tr>
-                <th scope="row">Singapore</th>
-                <td><span class="state">Operational</span></td>
-                <td class="num">142 ms</td>
-              </tr>
-              <tr>
-                <th scope="row">São Paulo</th>
-                <td><span class="state">Operational</span></td>
-                <td class="num">181 ms</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="panel-incident">
-            <p class="incident-head">Sample incident · api.example.com</p>
-            <ol class="incident-list">
-              <li><time datetime="14:02:03">14:02:03</time><span>Check failed in Frankfurt</span></li>
-              <li><time datetime="14:02:18">14:02:18</time><span>Alert sent to Slack</span></li>
-              <li><time datetime="14:11:40">14:11:40</time><span>Endpoint recovered</span></li>
-            </ol>
+
+          <div class="endpoint-list" role="tablist" aria-label="Monitored endpoints">
+            <button class="endpoint-btn" type="button" role="tab" aria-selected="true" aria-controls="stage-panel" data-endpoint="api">
+              <span class="ep-main">
+                <span class="ep-host">api.northwind.dev/health</span>
+                <span class="ep-method">GET</span>
+              </span>
+              <span class="ep-right">
+                <span class="ep-ms" data-ep-ms="api">58 ms</span>
+                <span class="status-badge is-up" data-ep-badge="api">Operational</span>
+              </span>
+            </button>
+            <button class="endpoint-btn" type="button" role="tab" aria-selected="false" aria-controls="stage-panel" data-endpoint="webhooks">
+              <span class="ep-main">
+                <span class="ep-host">webhooks.northwind.dev/ingest</span>
+                <span class="ep-method">HEAD</span>
+              </span>
+              <span class="ep-right">
+                <span class="ep-ms" data-ep-ms="webhooks">74 ms</span>
+                <span class="status-badge is-up" data-ep-badge="webhooks">Operational</span>
+              </span>
+            </button>
+            <button class="endpoint-btn" type="button" role="tab" aria-selected="false" aria-controls="stage-panel" data-endpoint="auth">
+              <span class="ep-main">
+                <span class="ep-host">auth.northwind.dev/jwks.json</span>
+                <span class="ep-method">GET</span>
+              </span>
+              <span class="ep-right">
+                <span class="ep-ms" data-ep-ms="auth">49 ms</span>
+                <span class="status-badge is-up" data-ep-badge="auth">Operational</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="stage-detail" id="stage-panel" role="tabpanel" aria-label="Selected endpoint regional checks">
+            <div class="detail-head">
+              <span class="detail-title" id="detail-endpoint">api.northwind.dev/health</span>
+              <span class="detail-meta" id="detail-cycle">30s check loop · 4 regions</span>
+            </div>
+            <table class="region-table">
+              <caption class="sr-only">Probe results by region</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Region</th>
+                  <th scope="col">HTTP</th>
+                  <th scope="col">State</th>
+                  <th scope="col">Response</th>
+                </tr>
+              </thead>
+              <tbody id="region-tbody">
+                <tr>
+                  <th scope="row">Frankfurt <span class="region-code">FRA</span></th>
+                  <td class="num">200</td>
+                  <td class="state-text-up">Operational</td>
+                  <td class="num">38 ms</td>
+                </tr>
+                <tr>
+                  <th scope="row">Virginia <span class="region-code">IAD</span></th>
+                  <td class="num">200</td>
+                  <td class="state-text-up">Operational</td>
+                  <td class="num">52 ms</td>
+                </tr>
+                <tr>
+                  <th scope="row">Singapore <span class="region-code">SIN</span></th>
+                  <td class="num">200</td>
+                  <td class="state-text-up">Operational</td>
+                  <td class="num">79 ms</td>
+                </tr>
+                <tr>
+                  <th scope="row">São Paulo <span class="region-code">SAO</span></th>
+                  <td class="num">200</td>
+                  <td class="state-text-up">Operational</td>
+                  <td class="num">96 ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="stage-log" id="stage-log" aria-live="polite">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" stroke="var(--state-up)" stroke-width="1.5"></circle>
+              <path d="M5.2 8.2L7.1 10l3.7-4" stroke="var(--state-up)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span id="stage-log-text">All 4 regions healthy. No active alerts.</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="how-it-works" aria-labelledby="how-title">
+    <!-- SECTION 2: Four regions & confirmation (tinted surface + hairline ledger) -->
+    <section class="section section-tint" id="regions" aria-labelledby="regions-title">
       <div class="wrap">
-        <div class="section-head">
-          <h2 id="how-title">Checks run from four regions, every 30 seconds</h2>
-          <p>Kova requests your HTTP endpoint on a 30-second cycle from each location below. A failed check is a failure you hear about, not a line in a log.</p>
+        <div class="section-intro">
+          <h2 id="regions-title">Four vantage points confirm every outage.</h2>
+          <p>A single slow route should not wake your on-call engineer. Kova probes each endpoint every 30 seconds from four continents and verifies failures before alerting.</p>
         </div>
-        <ul class="region-strip">
-          <li>
-            <p class="region-name">Frankfurt</p>
-            <p class="region-note">30-second checks</p>
+
+        <ul class="region-ledger">
+          <li class="region-cell">
+            <div class="region-cell-head">
+              <strong>Frankfurt</strong>
+              <code>FRA</code>
+            </div>
+            <p>EU Central probe on a 30-second HTTP loop.</p>
           </li>
-          <li>
-            <p class="region-name">Virginia</p>
-            <p class="region-note">30-second checks</p>
+          <li class="region-cell">
+            <div class="region-cell-head">
+              <strong>Virginia</strong>
+              <code>IAD</code>
+            </div>
+            <p>US East probe on a 30-second HTTP loop.</p>
           </li>
-          <li>
-            <p class="region-name">Singapore</p>
-            <p class="region-note">30-second checks</p>
+          <li class="region-cell">
+            <div class="region-cell-head">
+              <strong>Singapore</strong>
+              <code>SIN</code>
+            </div>
+            <p>Asia Pacific probe on a 30-second HTTP loop.</p>
           </li>
-          <li>
-            <p class="region-name">São Paulo</p>
-            <p class="region-note">30-second checks</p>
+          <li class="region-cell">
+            <div class="region-cell-head">
+              <strong>São Paulo</strong>
+              <code>SAO</code>
+            </div>
+            <p>South America probe on a 30-second HTTP loop.</p>
           </li>
         </ul>
-        <p class="strap-note">Four vantage points mean you see a regional outage even when the rest of the world stays up.</p>
+
+        <ol class="consensus-strip">
+          <li class="consensus-step">
+            <span class="step-index">01</span>
+            <h3>Detect in 30 seconds</h3>
+            <p>Every endpoint is requested from all four locations on a fixed 30-second cadence.</p>
+          </li>
+          <li class="consensus-step">
+            <span class="step-index">02</span>
+            <h3>Verify regional consensus</h3>
+            <p>One slow region stays flagged locally. Multi-region failure triggers immediate escalation.</p>
+          </li>
+          <li class="consensus-step">
+            <span class="step-index">03</span>
+            <h3>Alert within 15 seconds</h3>
+            <p>Confirmed failures dispatch straight to Slack, Discord, PagerDuty, or email in under 15 seconds.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="section section-tint" id="alerts" aria-labelledby="alerts-title">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="alerts-title">Alerts land where your team already is</h2>
-          <p>When a check fails, Kova sends a notice within 15 seconds. Pick the destination that fits how your team works.</p>
-        </div>
-        <div class="split">
-          <figure class="alert-preview">
-            <figcaption class="alert-preview-head">
-              <span>Slack alert</span>
-              <span class="tag">Sample alert</span>
-            </figcaption>
-            <div class="alert-body">
-              <strong>Kova</strong>
-              <p>api.example.com failed a check from Frankfurt. The endpoint is not responding.</p>
-              <p class="alert-time">Sent 15 seconds after the failed check · 14:02 UTC</p>
+    <!-- SECTION 3: Capabilities + Interactive Alert Channel Preview -->
+    <section class="section" id="capabilities" aria-labelledby="cap-title">
+      <div class="wrap cap-layout">
+        <div class="cap-sticky">
+          <h2 id="cap-title">Built to catch outages and keep teams quiet when things hold.</h2>
+          <p>Inspect the exact alert Kova sends within 15 seconds across each supported destination.</p>
+
+          <div class="alert-inspector">
+            <div class="channel-tabs" role="tablist" aria-label="Alert destination payload">
+              <button class="channel-tab" type="button" role="tab" aria-selected="true" aria-controls="alert-payload" data-channel="slack">Slack</button>
+              <button class="channel-tab" type="button" role="tab" aria-selected="false" aria-controls="alert-payload" data-channel="discord">Discord</button>
+              <button class="channel-tab" type="button" role="tab" aria-selected="false" aria-controls="alert-payload" data-channel="pagerduty">PagerDuty</button>
+              <button class="channel-tab" type="button" role="tab" aria-selected="false" aria-controls="alert-payload" data-channel="email">Email</button>
             </div>
-          </figure>
-          <ul class="channel-list">
-            <li><strong>Slack</strong><span>Post into the channel your team watches during the day.</span></li>
-            <li><strong>Discord</strong><span>Send the same alert to a server channel.</span></li>
-            <li><strong>PagerDuty</strong><span>Route a failure into your on-call incident flow.</span></li>
-            <li><strong>Email</strong><span>A plain message to any inbox, with no extra app to install.</span></li>
-          </ul>
+            <div class="alert-payload" id="alert-payload" role="tabpanel" aria-live="polite">
+              <div class="alert-payload-meta">
+                <span id="payload-dest">#ops-alerts via Kova</span>
+                <span id="payload-timing">Delivered in 12s</span>
+              </div>
+              <p class="alert-payload-title" id="payload-title">api.northwind.dev/health is down</p>
+              <p class="alert-payload-body" id="payload-body">HTTP 502 from Frankfurt (FRA) and Virginia (IAD). Singapore and São Paulo timed out.</p>
+              <pre class="alert-payload-code" id="payload-code">status: 502 Bad Gateway | check_id: chk_89a4 | regions: 4/4 failed</pre>
+            </div>
+          </div>
         </div>
+
+        <ol class="cap-list">
+          <li class="cap-item">
+            <span class="cap-num">01</span>
+            <div>
+              <h3>30-second HTTP endpoint checks</h3>
+              <p>Monitor APIs, webhooks, and web apps with custom headers, expected status codes, and response-time thresholds from four global locations.</p>
+            </div>
+          </li>
+          <li class="cap-item">
+            <span class="cap-num">02</span>
+            <div>
+              <h3>15-second alert delivery</h3>
+              <p>Route confirmed failures directly to Slack channels, Discord webhooks, PagerDuty on-call schedules, or team email inboxes with region-level context.</p>
+            </div>
+          </li>
+          <li class="cap-item">
+            <span class="cap-num">03</span>
+            <div>
+              <h3>Hosted public status page</h3>
+              <p>Give users one URL showing live service health, active incidents, and maintenance windows instead of answering status questions in support.</p>
+            </div>
+          </li>
+          <li class="cap-item">
+            <span class="cap-num">04</span>
+            <div>
+              <h3>Automatic incident timeline</h3>
+              <p>Kova timestamps first failure, alert dispatch, team acknowledgement, and full recovery automatically so postmortems start with accurate facts.</p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="section" id="status-page" aria-labelledby="status-title">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="status-title">A public status page and incident timeline, ready to share</h2>
-          <p>Give customers a link they can check themselves. When something breaks, the timeline shows what happened and when it cleared.</p>
-        </div>
-        <div class="split">
-          <div class="page-preview">
-            <span class="url-line">status.yourdomain.com</span>
-            <p class="page-state">
-              <span class="signal-dot" aria-hidden="true"></span>
-              All systems operational
-            </p>
-            <p class="page-caption">Sample status page · your domain and monitors go here</p>
-          </div>
-          <div>
-            <p class="panel-title">Sample incident timeline</p>
-            <ol class="timeline">
-              <li>
-                <time>14:02:03</time>
-                <div>
-                  <strong>Check failed in Frankfurt</strong>
-                  <p>api.example.com stopped responding to the scheduled check.</p>
-                </div>
-              </li>
-              <li>
-                <time>14:02:18</time>
-                <div>
-                  <strong>Alert delivered to Slack</strong>
-                  <p>Notice sent 15 seconds after the failed check.</p>
-                </div>
-              </li>
-              <li>
-                <time>14:11:40</time>
-                <div>
-                  <strong>Endpoint recovered</strong>
-                  <p>Checks passed again and the incident was marked resolved.</p>
-                </div>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </section>
-
+    <!-- SECTION 4: Pricing (tinted surface + joined hairline grid) -->
     <section class="section section-tint" id="pricing" aria-labelledby="pricing-title">
       <div class="wrap">
-        <div class="section-head">
-          <h2 id="pricing-title">Start free. Pay when you need more monitors.</h2>
-          <p>Every plan includes 30-second checks, four regions, alerts, a public status page, and incident timelines.</p>
+        <div class="section-intro">
+          <h2 id="pricing-title">Pricing tied to monitor count, nothing else.</h2>
+          <p>All plans run 30-second checks across all four regions and deliver confirmed alerts within 15 seconds.</p>
         </div>
-        <div class="plans">
-          <div class="plan">
-            <div>
-              <p class="plan-name">Free</p>
-              <p class="plan-hint">For a first project</p>
+
+        <div class="pricing-grid">
+          <div class="tier">
+            <div class="tier-head">
+              <h3 class="tier-name">Free</h3>
             </div>
-            <p class="price">$0</p>
-            <p class="allowance">5 monitors</p>
-            <a class="btn btn-secondary" href="#quickstart">Start with 5 monitors</a>
+            <p class="tier-price">$0 <small>/ month</small></p>
+            <p class="tier-monitors">5 monitors</p>
+            <ul class="tier-list">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>30-second checks from 4 regions</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Email alerts within 15 seconds</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Hosted public status page</span>
+              </li>
+            </ul>
+            <a class="btn btn-secondary" href="#start">Start free</a>
           </div>
-          <div class="plan plan-featured">
-            <div>
-              <p class="plan-name">Team</p>
-              <p class="plan-hint">Most teams start here</p>
+
+          <div class="tier tier-featured">
+            <div class="tier-head">
+              <h3 class="tier-name">Team</h3>
+              <span class="tier-note">Small teams</span>
             </div>
-            <p class="price">$19 <small>per month</small></p>
-            <p class="allowance">50 monitors</p>
-            <a class="btn btn-primary" href="#quickstart">Start with 50 monitors</a>
+            <p class="tier-price">$19 <small>/ month</small></p>
+            <p class="tier-monitors">50 monitors</p>
+            <ul class="tier-list">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Everything in Free</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Slack, Discord, and PagerDuty routing</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Automatic incident timelines</span>
+              </li>
+            </ul>
+            <a class="btn btn-primary" href="#start">Start Team trial</a>
           </div>
-          <div class="plan">
-            <div>
-              <p class="plan-name">Scale</p>
-              <p class="plan-hint">For a growing stack</p>
+
+          <div class="tier">
+            <div class="tier-head">
+              <h3 class="tier-name">Scale</h3>
             </div>
-            <p class="price">$49 <small>per month</small></p>
-            <p class="allowance">250 monitors</p>
-            <a class="btn btn-secondary" href="#quickstart">Start with 250 monitors</a>
+            <p class="tier-price">$49 <small>/ month</small></p>
+            <p class="tier-monitors">250 monitors</p>
+            <ul class="tier-list">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Everything in Team</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Custom status page domain</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Priority engineering support</span>
+              </li>
+            </ul>
+            <a class="btn btn-secondary" href="#start">Choose Scale</a>
           </div>
         </div>
-        <p class="included">All prices in USD. Change plans whenever your monitor count outgrows your current one.</p>
+
+        <dl class="spec-strip">
+          <div>
+            <dt>Check cadence</dt>
+            <dd class="num">30 seconds</dd>
+          </div>
+          <div>
+            <dt>Alert speed</dt>
+            <dd class="num">Within 15 seconds</dd>
+          </div>
+          <div>
+            <dt>Probe locations</dt>
+            <dd>FRA, IAD, SIN, SAO</dd>
+          </div>
+          <div>
+            <dt>Billing</dt>
+            <dd>USD monthly, cancel any time</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
+    <!-- SECTION 5: FAQ -->
     <section class="section" id="faq" aria-labelledby="faq-title">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="faq-title">Questions teams ask before they start</h2>
+      <div class="wrap faq-layout">
+        <div class="faq-intro">
+          <h2 id="faq-title">Common questions before setup.</h2>
+          <p>Straight answers on probe timing, false-alarm protection, and plan limits.</p>
         </div>
-        <div class="faq">
+
+        <div class="faq-list">
           <details>
-            <summary>How quickly will I know something is down?</summary>
-            <p>A failed check triggers an alert within 15 seconds, delivered to Slack, Discord, PagerDuty, or email.</p>
+            <summary>How quickly will my team know an endpoint is down?</summary>
+            <p>Kova probes every endpoint every 30 seconds from all four regions and delivers the first alert within 15 seconds of confirming a failure.</p>
           </details>
           <details>
-            <summary>Where do the checks run from?</summary>
-            <p>Frankfurt, Virginia, Singapore, and São Paulo. Each endpoint is checked from all four regions every 30 seconds.</p>
+            <summary>How does Kova avoid false alarms from one slow region?</summary>
+            <p>A single regional timeout is recorded on the check detail without waking your on-call channel. Alerts fire only after multi-region confirmation or consecutive check failure.</p>
           </details>
           <details>
-            <summary>Can I try it before paying?</summary>
-            <p>Yes. The Free plan covers 5 monitors at $0, so you can put a real endpoint under monitoring first.</p>
+            <summary>What counts as one monitor?</summary>
+            <p>One monitor equals one HTTP or HTTPS URL checked from all four regions. Free includes 5 monitors, Team includes 50, and Scale includes 250.</p>
           </details>
           <details>
-            <summary>Do I need to install anything?</summary>
-            <p>No. Run <code>npx kova init</code> in your terminal to create your first monitor.</p>
+            <summary>Which alert channels are included?</summary>
+            <p>Email alerts are included on every plan. Team and Scale add direct integrations for Slack, Discord, and PagerDuty.</p>
+          </details>
+          <details>
+            <summary>How do I create my first monitor?</summary>
+            <p>Run <code>npx kova init</code> in your terminal to configure your first endpoint, interval, and alert destination in under a minute.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <section class="final" id="quickstart" aria-labelledby="quickstart-title">
-      <div class="wrap final-grid">
+    <!-- SECTION 6: Repeat Primary Action -->
+    <section class="closing" id="start" aria-labelledby="start-title">
+      <div class="wrap closing-grid">
         <div>
-          <h2 id="quickstart-title">One command to your first monitor</h2>
-          <p>Run this in your terminal, then point Kova at an endpoint. The Free plan covers 5 monitors.</p>
+          <h2 id="start-title">Put your first endpoint under watch.</h2>
+          <p>Run one command to start checking from Frankfurt, Virginia, Singapore, and São Paulo every 30 seconds. Free for up to 5 monitors.</p>
         </div>
-        <div class="cmd-line">
-          <code id="final-command">npx kova init</code>
-          <button class="copy-btn" type="button" data-copy="npx kova init" aria-label="Copy quickstart command npx kova init">
-            <span class="copy-label">Copy</span>
-          </button>
+        <div class="closing-actions">
+          <div class="cmd-box">
+            <code><span class="cmd-prefix" aria-hidden="true">$</span><span id="final-cmd">npx kova init</span></code>
+            <button class="copy-btn" type="button" data-copy="npx kova init" aria-label="Copy npx kova init command">
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <a class="btn btn-primary" href="#top">Back to status console</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p>Kova — uptime and incident status for small engineering teams.</p>
+    <div class="wrap footer-grid">
+      <p class="footer-note">Kova — endpoint checks and latencies in the interactive console above are illustrative.</p>
       <div class="footer-links">
-        <a href="#how-it-works">How it works</a>
-        <a href="#alerts">Alerts</a>
-        <a href="#status-page">Status page</a>
+        <a href="#regions">Regions</a>
+        <a href="#capabilities">Capabilities</a>
         <a href="#pricing">Pricing</a>
-        <a href="#top">Back to top</a>
+        <a href="#faq">FAQ</a>
+        <a href="#top">Top</a>
       </div>
     </div>
   </footer>
 
-  <p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
+  <p class="sr-only" role="status" aria-live="polite" id="live-announcer"></p>
 
   <script>
     (function () {
-      var statusRegion = document.getElementById("copy-status");
+      "use strict";
 
-      function announce(message) {
-        statusRegion.textContent = message;
+      var announcer = document.getElementById("live-announcer");
+      function announce(msg) {
+        if (announcer) announcer.textContent = msg;
       }
 
-      function selectCode(code) {
-        var selection = window.getSelection();
+      /* ---------- Interactive Status Console (Hero Stage) ---------- */
+      var SCENARIOS = {
+        healthy: {
+          endpoints: {
+            api: {
+              host: "api.northwind.dev/health",
+              badge: "Operational",
+              badgeClass: "is-up",
+              avg: "58 ms",
+              logState: "up",
+              log: "All 4 regions healthy. No active alerts.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "200", state: "Operational", cls: "state-text-up", ms: 38 },
+                { name: "Virginia", code: "IAD", http: "200", state: "Operational", cls: "state-text-up", ms: 52 },
+                { name: "Singapore", code: "SIN", http: "200", state: "Operational", cls: "state-text-up", ms: 79 },
+                { name: "São Paulo", code: "SAO", http: "200", state: "Operational", cls: "state-text-up", ms: 96 }
+              ]
+            },
+            webhooks: {
+              host: "webhooks.northwind.dev/ingest",
+              badge: "Operational",
+              badgeClass: "is-up",
+              avg: "74 ms",
+              logState: "up",
+              log: "All 4 regions healthy. No active alerts.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "200", state: "Operational", cls: "state-text-up", ms: 46 },
+                { name: "Virginia", code: "IAD", http: "200", state: "Operational", cls: "state-text-up", ms: 61 },
+                { name: "Singapore", code: "SIN", http: "200", state: "Operational", cls: "state-text-up", ms: 88 },
+                { name: "São Paulo", code: "SAO", http: "200", state: "Operational", cls: "state-text-up", ms: 102 }
+              ]
+            },
+            auth: {
+              host: "auth.northwind.dev/jwks.json",
+              badge: "Operational",
+              badgeClass: "is-up",
+              avg: "49 ms",
+              logState: "up",
+              log: "All 4 regions healthy. No active alerts.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "200", state: "Operational", cls: "state-text-up", ms: 29 },
+                { name: "Virginia", code: "IAD", http: "200", state: "Operational", cls: "state-text-up", ms: 41 },
+                { name: "Singapore", code: "SIN", http: "200", state: "Operational", cls: "state-text-up", ms: 58 },
+                { name: "São Paulo", code: "SAO", http: "200", state: "Operational", cls: "state-text-up", ms: 68 }
+              ]
+            }
+          }
+        },
+        degraded: {
+          endpoints: {
+            api: {
+              host: "api.northwind.dev/health",
+              badge: "Degraded",
+              badgeClass: "is-warn",
+              avg: "212 ms",
+              logState: "warn",
+              log: "São Paulo (SAO) elevated at 640 ms. Holding page while 3 regions pass.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "200", state: "Operational", cls: "state-text-up", ms: 40 },
+                { name: "Virginia", code: "IAD", http: "200", state: "Operational", cls: "state-text-up", ms: 54 },
+                { name: "Singapore", code: "SIN", http: "200", state: "Operational", cls: "state-text-up", ms: 82 },
+                { name: "São Paulo", code: "SAO", http: "200", state: "Slow", cls: "state-text-warn", ms: 640 }
+              ]
+            },
+            webhooks: {
+              host: "webhooks.northwind.dev/ingest",
+              badge: "Operational",
+              badgeClass: "is-up",
+              avg: "74 ms",
+              logState: "up",
+              log: "All 4 regions healthy for webhooks.northwind.dev.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "200", state: "Operational", cls: "state-text-up", ms: 47 },
+                { name: "Virginia", code: "IAD", http: "200", state: "Operational", cls: "state-text-up", ms: 62 },
+                { name: "Singapore", code: "SIN", http: "200", state: "Operational", cls: "state-text-up", ms: 89 },
+                { name: "São Paulo", code: "SAO", http: "200", state: "Operational", cls: "state-text-up", ms: 99 }
+              ]
+            },
+            auth: {
+              host: "auth.northwind.dev/jwks.json",
+              badge: "Operational",
+              badgeClass: "is-up",
+              avg: "49 ms",
+              logState: "up",
+              log: "All 4 regions healthy for auth.northwind.dev.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "200", state: "Operational", cls: "state-text-up", ms: 30 },
+                { name: "Virginia", code: "IAD", http: "200", state: "Operational", cls: "state-text-up", ms: 42 },
+                { name: "Singapore", code: "SIN", http: "200", state: "Operational", cls: "state-text-up", ms: 57 },
+                { name: "São Paulo", code: "SAO", http: "200", state: "Operational", cls: "state-text-up", ms: 67 }
+              ]
+            }
+          }
+        },
+        down: {
+          endpoints: {
+            api: {
+              host: "api.northwind.dev/health",
+              badge: "Down",
+              badgeClass: "is-down",
+              avg: "Timeout",
+              logState: "down",
+              log: "00:00 Failed in FRA & IAD -> 00:12 Confirmed -> Slack & PagerDuty alerted.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "502", state: "Down", cls: "state-text-down", ms: 184 },
+                { name: "Virginia", code: "IAD", http: "502", state: "Down", cls: "state-text-down", ms: 210 },
+                { name: "Singapore", code: "SIN", http: "—", state: "Timeout", cls: "state-text-down", ms: 5000 },
+                { name: "São Paulo", code: "SAO", http: "—", state: "Timeout", cls: "state-text-down", ms: 5000 }
+              ]
+            },
+            webhooks: {
+              host: "webhooks.northwind.dev/ingest",
+              badge: "Degraded",
+              badgeClass: "is-warn",
+              avg: "310 ms",
+              logState: "warn",
+              log: "Elevated upstream latency following api.northwind.dev failure.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "200", state: "Slow", cls: "state-text-warn", ms: 340 },
+                { name: "Virginia", code: "IAD", http: "200", state: "Slow", cls: "state-text-warn", ms: 380 },
+                { name: "Singapore", code: "SIN", http: "200", state: "Operational", cls: "state-text-up", ms: 220 },
+                { name: "São Paulo", code: "SAO", http: "200", state: "Operational", cls: "state-text-up", ms: 298 }
+              ]
+            },
+            auth: {
+              host: "auth.northwind.dev/jwks.json",
+              badge: "Operational",
+              badgeClass: "is-up",
+              avg: "49 ms",
+              logState: "up",
+              log: "auth.northwind.dev isolated and passing across all 4 regions.",
+              regions: [
+                { name: "Frankfurt", code: "FRA", http: "200", state: "Operational", cls: "state-text-up", ms: 31 },
+                { name: "Virginia", code: "IAD", http: "200", state: "Operational", cls: "state-text-up", ms: 40 },
+                { name: "Singapore", code: "SIN", http: "200", state: "Operational", cls: "state-text-up", ms: 59 },
+                { name: "São Paulo", code: "SAO", http: "200", state: "Operational", cls: "state-text-up", ms: 66 }
+              ]
+            }
+          }
+        }
+      };
+
+      var activeScenario = "healthy";
+      var activeEndpoint = "api";
+      var jitterOffset = 0;
+
+      var scenarioButtons = document.querySelectorAll("[data-scenario]");
+      var endpointButtons = document.querySelectorAll("[data-endpoint]");
+      var detailTitle = document.getElementById("detail-endpoint");
+      var regionTbody = document.getElementById("region-tbody");
+      var stageLog = document.getElementById("stage-log");
+      var stageLogText = document.getElementById("stage-log-text");
+      var probeBtn = document.getElementById("probe-now-btn");
+      var probeBtnLabel = document.getElementById("probe-btn-label");
+
+      function logIconSvg(state) {
+        if (state === "down") {
+          return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--state-down)" stroke-width="1.5"></circle><path d="M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6" stroke="var(--state-down)" stroke-width="1.5" stroke-linecap="round"></path></svg>';
+        }
+        if (state === "warn") {
+          return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.3L14.2 13.2H1.8L8 2.3z" stroke="var(--state-warn)" stroke-width="1.5" stroke-linejoin="round"></path><path d="M8 6.3v3.3M8 11.4h.01" stroke="var(--state-warn)" stroke-width="1.5" stroke-linecap="round"></path></svg>';
+        }
+        return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--state-up)" stroke-width="1.5"></circle><path d="M5.2 8.2L7.1 10l3.7-4" stroke="var(--state-up)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+      }
+
+      function renderConsole() {
+        var scen = SCENARIOS[activeScenario];
+        if (!scen) return;
+
+        scenarioButtons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-scenario") === activeScenario ? "true" : "false");
+        });
+
+        Object.keys(scen.endpoints).forEach(function (key) {
+          var ep = scen.endpoints[key];
+          var badge = document.querySelector('[data-ep-badge="' + key + '"]');
+          var msEl = document.querySelector('[data-ep-ms="' + key + '"]');
+          if (badge) {
+            badge.textContent = ep.badge;
+            badge.className = "status-badge " + ep.badgeClass;
+          }
+          if (msEl) {
+            msEl.textContent = ep.avg;
+          }
+        });
+
+        endpointButtons.forEach(function (btn) {
+          btn.setAttribute("aria-selected", btn.getAttribute("data-endpoint") === activeEndpoint ? "true" : "false");
+        });
+
+        var current = scen.endpoints[activeEndpoint];
+        if (detailTitle) detailTitle.textContent = current.host;
+
+        if (regionTbody) {
+          regionTbody.innerHTML = current.regions.map(function (r) {
+            var msDisplay = r.ms >= 5000 ? "5,000 ms" : (Math.max(12, r.ms + jitterOffset) + " ms");
+            return (
+              "<tr>" +
+                '<th scope="row">' + r.name + ' <span class="region-code">' + r.code + "</span></th>" +
+                '<td class="num">' + r.http + "</td>" +
+                '<td class="' + r.cls + '">' + r.state + "</td>" +
+                '<td class="num">' + msDisplay + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+
+        if (stageLog && stageLogText) {
+          stageLog.innerHTML = logIconSvg(current.logState) + '<span id="stage-log-text">' + current.log + "</span>";
+          stageLogText = document.getElementById("stage-log-text");
+        }
+      }
+
+      scenarioButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeScenario = btn.getAttribute("data-scenario");
+          if (activeScenario === "down" || activeScenario === "degraded") {
+            activeEndpoint = "api";
+          }
+          renderConsole();
+          announce("Monitor view set to " + btn.textContent.replace(/^\d+\s*/, "").trim());
+        });
+      });
+
+      endpointButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeEndpoint = btn.getAttribute("data-endpoint");
+          renderConsole();
+        });
+      });
+
+      function triggerProbe() {
+        if (!probeBtn || probeBtn.disabled) return;
+        probeBtn.disabled = true;
+        probeBtnLabel.textContent = "Probing…";
+        window.setTimeout(function () {
+          jitterOffset = jitterOffset === 0 ? 4 : (jitterOffset > 0 ? -3 : 0);
+          renderConsole();
+          probeBtn.disabled = false;
+          probeBtnLabel.textContent = "Run check";
+          announce("Four-region probe sweep completed.");
+        }, 320);
+      }
+
+      if (probeBtn) {
+        probeBtn.addEventListener("click", triggerProbe);
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "1") { activeScenario = "healthy"; renderConsole(); }
+        else if (e.key === "2") { activeScenario = "degraded"; activeEndpoint = "api"; renderConsole(); }
+        else if (e.key === "3") { activeScenario = "down"; activeEndpoint = "api"; renderConsole(); }
+        else if (e.key === "r" || e.key === "R") { triggerProbe(); }
+      });
+
+      /* ---------- Alert Channel Inspector ---------- */
+      var CHANNELS = {
+        slack: {
+          dest: "#ops-alerts via Kova",
+          timing: "Delivered in 12s",
+          title: "api.northwind.dev/health is down",
+          body: "HTTP 502 from Frankfurt (FRA) and Virginia (IAD). Singapore and São Paulo timed out.",
+          code: "status: 502 Bad Gateway | check_id: chk_89a4 | regions: 4/4 failed"
+        },
+        discord: {
+          dest: "#production-status webhook",
+          timing: "Delivered in 13s",
+          title: "Incident opened: api.northwind.dev/health",
+          body: "Four-region confirmation failed after 30s check cycle. Timeline created at status.northwind.dev.",
+          code: "embed: critical | url: https://api.northwind.dev/health | latency: timeout"
+        },
+        pagerduty: {
+          dest: "Primary On-Call escalation",
+          timing: "Delivered in 11s",
+          title: "[P1] api.northwind.dev/health unreachable",
+          body: "Triggered via Events API v2 after multi-region confirmation. Auto-resolves when all 4 probes pass.",
+          code: "event_action: trigger | dedup_key: kova_api_health | severity: critical"
+        },
+        email: {
+          dest: "oncall@northwind.dev",
+          timing: "Delivered in 14s",
+          title: "Down: api.northwind.dev/health (4 of 4 regions)",
+          body: "Confirmed HTTP 502/timeout across FRA, IAD, SIN, and SAO. Reply or open incident timeline to acknowledge.",
+          code: "From: alerts@kova.dev | Incident: #inc-418 | Interval: 30s"
+        }
+      };
+
+      var channelTabs = document.querySelectorAll("[data-channel]");
+      var payloadDest = document.getElementById("payload-dest");
+      var payloadTiming = document.getElementById("payload-timing");
+      var payloadTitle = document.getElementById("payload-title");
+      var payloadBody = document.getElementById("payload-body");
+      var payloadCode = document.getElementById("payload-code");
+
+      channelTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var key = tab.getAttribute("data-channel");
+          var data = CHANNELS[key];
+          if (!data) return;
+          channelTabs.forEach(function (t) {
+            t.setAttribute("aria-selected", t === tab ? "true" : "false");
+          });
+          payloadDest.textContent = data.dest;
+          payloadTiming.textContent = data.timing;
+          payloadTitle.textContent = data.title;
+          payloadBody.textContent = data.body;
+          payloadCode.textContent = data.code;
+        });
+      });
+
+      /* ---------- Copy CLI Command ---------- */
+      function selectCode(codeEl) {
+        if (!codeEl) return;
+        var sel = window.getSelection();
         var range = document.createRange();
-        range.selectNodeContents(code);
-        selection.removeAllRanges();
-        selection.addRange(range);
+        range.selectNodeContents(codeEl);
+        sel.removeAllRanges();
+        sel.addRange(range);
       }
 
-      async function copyCommand(button) {
-        var command = button.getAttribute("data-copy");
-        var label = button.querySelector(".copy-label");
-        var code = button.parentElement.querySelector("code");
-        var succeeded = false;
+      async function copyCommand(btn) {
+        var cmd = btn.getAttribute("data-copy");
+        var label = btn.querySelector(".copy-label");
+        var codeEl = btn.parentElement.querySelector("code");
+        var ok = false;
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           try {
-            await navigator.clipboard.writeText(command);
-            succeeded = true;
-          } catch (error) {
-            succeeded = false;
+            await navigator.clipboard.writeText(cmd);
+            ok = true;
+          } catch (err) {
+            ok = false;
           }
         }
 
-        if (!succeeded) {
-          var helper = document.createElement("textarea");
-          helper.value = command;
-          helper.setAttribute("readonly", "");
-          helper.style.position = "fixed";
-          helper.style.opacity = "0";
-          document.body.appendChild(helper);
-          helper.select();
+        if (!ok) {
+          var ta = document.createElement("textarea");
+          ta.value = cmd;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
           try {
-            succeeded = document.execCommand("copy");
-          } catch (error) {
-            succeeded = false;
+            ok = document.execCommand("copy");
+          } catch (err) {
+            ok = false;
           }
-          document.body.removeChild(helper);
+          document.body.removeChild(ta);
         }
 
-        button.classList.remove("is-copied", "is-error");
-
-        if (succeeded) {
+        btn.classList.remove("is-copied", "is-error");
+        if (ok) {
           label.textContent = "Copied";
-          button.classList.add("is-copied");
-          announce("Quickstart command copied to clipboard.");
+          btn.classList.add("is-copied");
+          announce("Command copied to clipboard.");
         } else {
-          label.textContent = "Select to copy";
-          button.classList.add("is-error");
-          selectCode(code);
-          announce("Could not copy automatically. The command is selected so you can copy it yourself.");
+          label.textContent = "Select";
+          btn.classList.add("is-error");
+          selectCode(codeEl);
+          announce("Clipboard unavailable. Command selected to copy manually.");
         }
 
         window.setTimeout(function () {
           label.textContent = "Copy";
-          button.classList.remove("is-copied", "is-error");
-        }, 2400);
+          btn.classList.remove("is-copied", "is-error");
+        }, 2200);
       }
 
-      document.querySelectorAll("[data-copy]").forEach(function (button) {
-        button.addEventListener("click", function () {
-          copyCommand(button);
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          copyCommand(btn);
         });
       });
     })();

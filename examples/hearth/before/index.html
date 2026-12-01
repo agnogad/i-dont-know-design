@@ -1,791 +1,1580 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#f6f0e4" />
-<title>Hearth — Sourdough Bakery in Lisbon</title>
-<meta name="description" content="Hearth is a small sourdough bakery in Lisbon. Naturally leavened loaves baked fresh every morning at 07:00. Rua da Escola Politécnica 42." />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hearth — Sourdough Bakery, Lisbon</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --bg-elevated: #fbf8f2;
+      --bg-warm: #ede4d3;
+      --ink: #1e1915;
+      --ink-muted: #5c5349;
+      --ink-faint: #8a7f72;
+      --crust: #9e4728;
+      --crust-dark: #7d351c;
+      --crust-soft: #efe0d6;
+      --sage: #556049;
+      --sage-soft: #e6eae0;
+      --line: #dcd2c1;
+      --line-strong: #c3b5a0;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(30, 25, 21, 0.06);
+      --max-w: 1120px;
+    }
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400,0,0;9..144,500,0,0;9..144,600,0,1;9..144,700,0,1&display=swap" rel="stylesheet" />
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-<style>
-/* ------------------------------------------------------------------
-   Hearth — tokens
--------------------------------------------------------------------*/
-:root{
-  --paper:      #f6f0e4;
-  --paper-2:    #efe7d7;
-  --paper-3:    #e7dcc7;
-  --ink:        #2b231d;
-  --ink-soft:   #6b5d50;
-  --rust:       #b34a2e;
-  --rust-dark:  #8f3823;
-  --olive:      #5f6a43;
-  --amber:      #c88a3c;
-  --line:       rgba(43,35,29,.16);
-  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --sans:  "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --wrap: 1180px;
-  --r: 14px;
-}
+    html {
+      scroll-behavior: smooth;
+    }
 
-/* ------------------------------------------------------------------
-   Reset / base
--------------------------------------------------------------------*/
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:var(--paper);
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:17px;
-  line-height:1.6;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-}
-/* subtle paper grain */
-body::before{
-  content:"";
-  position:fixed; inset:0; z-index:9999; pointer-events:none;
-  opacity:.055; mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-img,svg{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-button,input,select,textarea{font:inherit;color:inherit}
-::selection{background:var(--rust);color:#fff}
-:focus-visible{outline:3px solid var(--rust);outline-offset:3px;border-radius:4px}
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(158, 71, 40, 0.05) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(85, 96, 73, 0.05) 0%, transparent 38%);
+    }
 
-.wrap{width:min(100% - 48px, var(--wrap));margin-inline:auto}
-.section{padding:110px 0;scroll-margin-top:70px}
-.eyebrow{
-  font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
-  color:var(--rust); display:inline-flex; align-items:center; gap:10px; margin:0 0 18px;
-}
-.eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
-.display{font-family:var(--serif);font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:0}
-.h2{font-size:clamp(2.1rem,4.4vw,3.4rem)}
-.lead{font-size:clamp(1.02rem,1.6vw,1.18rem);color:var(--ink-soft);max-width:56ch;margin:0}
-.muted{color:var(--ink-soft)}
-.top{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:46px}
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-/* ------------------------------------------------------------------
-   Header
--------------------------------------------------------------------*/
-.site-header{
-  position:sticky; top:0; z-index:100;
-  background:rgba(246,240,228,.86);
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid transparent;
-  transition:border-color .3s, box-shadow .3s;
-}
-.site-header.stuck{border-bottom-color:var(--line);box-shadow:0 6px 24px rgba(43,35,29,.05)}
-.header-inner{display:flex;align-items:center;justify-content:space-between;height:76px;gap:24px}
-.brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:-.02em}
-.brand-mark{width:30px;height:30px;color:var(--rust)}
-.brand small{display:block;font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);margin-top:-3px}
-.nav{display:flex;align-items:center;gap:32px}
-.nav a{font-size:14px;font-weight:600;color:var(--ink-soft);position:relative;padding:6px 0}
-.nav a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:2px;background:var(--rust);transition:right .25s}
-.nav a:hover{color:var(--ink)}
-.nav a:hover::after{right:0}
-.nav .nav-cta{
-  background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:100px;
-}
-.nav .nav-cta::after{display:none}
-.nav .nav-cta:hover{background:var(--rust);color:#fff}
-.burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;align-items:center;justify-content:center}
-.burger span{display:block;width:18px;height:2px;background:var(--ink);position:relative;transition:.25s}
-.burger span::before,.burger span::after{content:"";position:absolute;left:0;width:18px;height:2px;background:var(--ink);transition:.25s}
-.burger span::before{top:-6px}.burger span::after{top:6px}
-.burger[aria-expanded="true"] span{background:transparent}
-.burger[aria-expanded="true"] span::before{top:0;transform:rotate(45deg)}
-.burger[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg)}
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
 
-/* ------------------------------------------------------------------
-   Hero
--------------------------------------------------------------------*/
-.hero{padding:78px 0 96px;position:relative;overflow:hidden}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}
-.hero h1{font-size:clamp(3.3rem,7vw,6.4rem);letter-spacing:-.045em;line-height:.98}
-.hero h1 em{font-style:italic;color:var(--rust);font-weight:500}
-.hero .lead{margin-top:26px;font-size:clamp(1.05rem,1.8vw,1.25rem)}
-.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  padding:14px 24px;border-radius:100px;font-weight:600;font-size:14.5px;
-  border:1px solid transparent;cursor:pointer;transition:transform .2s, background .2s, color .2s, border-color .2s;
-}
-.btn:hover{transform:translateY(-2px)}
-.btn-primary{background:var(--rust);color:#fff;box-shadow:0 8px 20px rgba(179,74,46,.2)}
-.btn-primary:hover{background:var(--rust-dark)}
-.btn-ghost{border-color:var(--ink);color:var(--ink);background:transparent}
-.btn-ghost:hover{background:var(--ink);color:var(--paper)}
-.btn .arrow{transition:transform .2s}
-.btn:hover .arrow{transform:translateX(4px)}
-.hero-meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:48px;padding-top:26px;border-top:1px solid var(--line)}
-.hero-meta div{display:flex;flex-direction:column}
-.hero-meta strong{font-family:var(--serif);font-size:21px;font-weight:600}
-.hero-meta span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246, 241, 231, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
 
-/* hero art */
-.hero-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:480px}
-.arch{
-  width:min(100%,430px);aspect-ratio:.86;
-  border-radius:50% 50% 16px 16px / 34% 34% 16px 16px;
-  background:
-    radial-gradient(120% 80% at 50% 18%, rgba(255,255,255,.45), transparent 60%),
-    linear-gradient(160deg,#d99a5a,#b66337 55%,#8f4227);
-  box-shadow:0 30px 60px rgba(111,61,34,.28), inset 0 0 0 10px rgba(255,255,255,.07);
-  display:grid;place-items:center;overflow:hidden;position:relative;
-}
-.arch::after{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(70% 55% at 50% 75%,rgba(66,30,16,.45),transparent 70%);
-}
-.loaf-svg{width:88%;position:relative;z-index:1;filter:drop-shadow(0 24px 22px rgba(60,25,12,.4))}
-.steam{position:absolute;z-index:2;top:-6%;left:50%;transform:translateX(-50%);width:60%;height:40%;opacity:.5;pointer-events:none}
-.steam path{stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;animation:rise 4s ease-in-out infinite}
-.steam path:nth-child(2){animation-delay:1.2s}
-.steam path:nth-child(3){animation-delay:2.4s}
-@keyframes rise{0%{opacity:0;transform:translateY(14px)}40%{opacity:.55}100%{opacity:0;transform:translateY(-18px)}}
-.stamp{
-  position:absolute;bottom:-6px;left:-26px;width:148px;height:148px;z-index:3;
-  animation:spin 32s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-.stamp .stamp-center{animation:spin 32s linear infinite reverse;transform-origin:100px 100px}
-.stamp text{fill:var(--rust);font-family:var(--sans);font-size:12.5px;font-weight:700;letter-spacing:.13em}
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 20px;
+    }
 
-/* ------------------------------------------------------------------
-   Ticker
--------------------------------------------------------------------*/
-.ticker{background:var(--ink);color:var(--paper);overflow:hidden;padding:15px 0;transform:rotate(-.55deg) scale(1.02);margin:14px 0 6px}
-.ticker-track{display:flex;gap:0;white-space:nowrap;width:max-content;animation:marquee 32s linear infinite}
-.ticker span{font-family:var(--serif);font-size:15px;letter-spacing:.04em;padding:0 26px}
-.ticker span::after{content:"✳";color:var(--amber);margin-left:52px;font-size:12px}
-@keyframes marquee{to{transform:translateX(-50%)}}
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-/* ------------------------------------------------------------------
-   Story
--------------------------------------------------------------------*/
-.story{background:var(--paper-2)}
-.story-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:80px;align-items:center}
-.story-art{
-  border-radius:var(--r);overflow:hidden;position:relative;
-  background:linear-gradient(150deg,#d8c6a4,#b99873);
-  aspect-ratio:1/1.08;
-  box-shadow:0 18px 40px rgba(43,35,29,.1);
-}
-.story-art svg{width:100%;height:100%}
-.story h2{font-size:clamp(2rem,4vw,3.2rem)}
-.story p{margin:0 0 18px;color:var(--ink-soft);max-width:54ch}
-.story p strong{color:var(--ink);font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px;padding-top:30px;border-top:1px solid var(--line)}
-.stats div span{display:block;font-family:var(--serif);font-size:clamp(1.7rem,3vw,2.4rem);font-weight:600;color:var(--rust);line-height:1}
-.stats div small{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--ink-soft)}
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg);
+      flex-shrink: 0;
+    }
 
-/* ------------------------------------------------------------------
-   Loaves
--------------------------------------------------------------------*/
-.loaves-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.loaf-card{
-  background:#fffdf8;border:1px solid var(--line);border-radius:var(--r);
-  padding:26px 24px 24px;display:flex;flex-direction:column;
-  transition:transform .3s, box-shadow .3s, border-color .3s;position:relative;overflow:hidden;
-}
-.loaf-card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--rust);transform:scaleX(0);transform-origin:left;transition:transform .35s}
-.loaf-card:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(43,35,29,.1);border-color:transparent}
-.loaf-card:hover::before{transform:scaleX(1)}
-.loaf-illustration{height:132px;display:grid;place-items:center;margin-bottom:14px}
-.loaf-illustration svg{width:125px;height:125px}
-.loaf-card h3{font-family:var(--serif);font-size:1.4rem;font-weight:600;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
-.loaf-card p{font-size:14px;color:var(--ink-soft);margin:0 0 22px;flex:1}
-.loaf-foot{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px dashed var(--line)}
-.price{font-family:var(--serif);font-size:1.5rem;font-weight:600;color:var(--rust)}
-.tag{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--olive);background:rgba(95,106,67,.1);padding:5px 9px;border-radius:100px}
-.loaves-note{margin-top:26px;font-size:13px;color:var(--ink-soft);display:flex;align-items:center;gap:10px}
-.loaves-note .dot{width:8px;height:8px;border-radius:50%;background:var(--rust);flex:none}
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
 
-/* ------------------------------------------------------------------
-   Pre-order
--------------------------------------------------------------------*/
-.preorder{background:var(--ink);color:var(--paper)}
-.preorder .eyebrow{color:var(--amber)}
-.preorder .lead{color:rgba(246,240,228,.7)}
-.preorder-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;align-items:start}
-.preorder h2{font-size:clamp(2.1rem,4.4vw,3.4rem)}
-.preorder h2 em{font-style:italic;color:var(--amber);font-weight:500}
-.preorder-info p{color:rgba(246,240,228,.72);margin:22px 0 0;max-width:44ch}
-.demo-flag{display:inline-flex;align-items:center;gap:9px;margin-top:30px;padding:10px 16px;border:1px dashed rgba(246,240,228,.3);border-radius:100px;font-size:12px;color:rgba(246,240,228,.75)}
-.demo-flag b{color:var(--amber)}
-.form-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:36px;box-shadow:0 26px 60px rgba(0,0,0,.25)}
-.form-card h3{font-family:var(--serif);font-size:1.6rem;margin:0 0 4px;font-weight:600}
-.form-card > p{font-size:13.5px;color:var(--ink-soft);margin:0 0 26px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.field{display:flex;flex-direction:column;gap:7px}
-.field.full{grid-column:1/-1}
-.field label{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ink)}
-.field .req{color:var(--rust)}
-.field input,.field select,.field textarea{
-  width:100%;background:#fffdf8;border:1px solid var(--line);border-radius:9px;
-  padding:12px 13px;font-size:14.5px;transition:border-color .2s, box-shadow .2s;
-}
-.field textarea{resize:vertical;min-height:88px}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--rust);box-shadow:0 0 0 3px rgba(179,74,46,.13)}
-.field input::placeholder,.field textarea::placeholder{color:#a29587}
-.check{display:flex;gap:11px;align-items:flex-start;font-size:13px;color:var(--ink-soft);margin-top:20px}
-.check input{width:18px;height:18px;accent-color:var(--rust);margin:1px 0 0;flex:none}
-.form-submit{width:100%;margin-top:24px;background:var(--rust);color:#fff;border:0;padding:15px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;transition:background .2s, transform .2s}
-.form-submit:hover{background:var(--rust-dark);transform:translateY(-1px)}
-.form-note{font-size:11.5px;text-align:center;color:var(--ink-soft);margin:12px 0 0}
-.form-message{display:none;margin-top:20px;padding:16px 18px;border-radius:10px;background:rgba(95,106,67,.12);border:1px solid rgba(95,106,67,.3);font-size:14px}
-.form-message.show{display:block;animation:fade .3s}
-.form-message strong{display:block;font-family:var(--serif);font-size:1.1rem;margin-bottom:3px}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
 
-/* ------------------------------------------------------------------
-   Visit
--------------------------------------------------------------------*/
-.visit-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}
-.visit h2{font-size:clamp(2.1rem,4.4vw,3.4rem)}
-.visit-cards{display:grid;gap:14px;margin-top:34px}
-.visit-card{display:flex;gap:18px;align-items:flex-start;padding:20px 22px;border:1px solid var(--line);border-radius:var(--r);background:#fffdf8}
-.visit-icon{width:42px;height:42px;flex:none;border-radius:10px;background:var(--paper-3);display:grid;place-items:center;color:var(--rust)}
-.visit-icon svg{width:21px;height:21px}
-.visit-card h4{margin:0 0 3px;font-size:15px;font-weight:700}
-.visit-card p{margin:0;font-size:14px;color:var(--ink-soft)}
-.visit-card a{border-bottom:1px solid var(--rust);color:var(--rust);font-weight:600}
-.map-card{
-  position:relative;border-radius:18px;overflow:hidden;min-height:400px;
-  background:
-    linear-gradient(115deg, transparent 48%, rgba(255,255,255,.45) 48.5%, rgba(255,255,255,.45) 51%, transparent 51.5%),
-    linear-gradient(30deg, transparent 60%, rgba(255,255,255,.4) 60.5%, rgba(255,255,255,.4) 62%, transparent 62.5%),
-    radial-gradient(circle at 65% 35%, #d7c9a8, #c9b78f 60%, #b9a37a);
-  box-shadow:0 20px 44px rgba(43,35,29,.14);
-  display:grid;place-items:center;
-}
-.map-grid{position:absolute;inset:0;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:46px 46px}
-.pin{position:relative;z-index:1;text-align:center;transform:translateY(-10px)}
-.pin svg{width:54px;height:54px;color:var(--rust);filter:drop-shadow(0 8px 8px rgba(0,0,0,.2))}
-.pin span{display:inline-block;margin-top:8px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:100px}
-.map-label{position:absolute;bottom:18px;left:20px;font-family:var(--serif);font-size:13px;font-style:italic;color:rgba(43,35,29,.6)}
+    .brand-sub {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
 
-/* ------------------------------------------------------------------
-   Footer
--------------------------------------------------------------------*/
-.site-footer{background:var(--paper-2);padding:64px 0 30px}
-.footer-top{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;align-items:start;padding-bottom:46px;border-bottom:1px solid var(--line)}
-.footer-brand{font-family:var(--serif);font-size:3.2rem;font-weight:600;letter-spacing:-.03em;line-height:1;display:flex;align-items:center;gap:12px}
-.footer-brand svg{width:38px;height:38px;color:var(--rust)}
-.footer-tagline{max-width:34ch;margin:14px 0 0;color:var(--ink-soft);font-size:14px}
-.footer-links{display:flex;gap:70px;flex-wrap:wrap}
-.footer-links h5{font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 16px;color:var(--rust)}
-.footer-links ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14px}
-.footer-links a:hover{color:var(--rust)}
-.footer-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:12px;color:var(--ink-soft)}
-.footer-bottom .made{font-family:var(--serif);font-style:italic;font-size:14px}
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
 
-/* ------------------------------------------------------------------
-   Reveal animation
--------------------------------------------------------------------*/
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease, transform .7s ease}
-.reveal.in{opacity:1;transform:none}
+    .nav a:hover {
+      color: var(--crust);
+    }
 
-/* ------------------------------------------------------------------
-   Responsive
--------------------------------------------------------------------*/
-@media (max-width:1000px){
-  .hero-grid,.story-grid,.preorder-grid,.visit-grid{gap:44px}
-  .loaves-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media (max-width:780px){
-  .section{padding:78px 0}
-  .nav{position:absolute;top:76px;left:0;right:0;background:var(--paper);flex-direction:column;align-items:stretch;gap:0;padding:10px 24px 22px;border-bottom:1px solid var(--line);box-shadow:0 18px 30px rgba(43,35,29,.08);display:none}
-  .nav.open{display:flex;animation:fade .2s}
-  .nav a{padding:13px 0;border-bottom:1px solid var(--line)}
-  .nav .nav-cta{margin-top:14px;text-align:center;border:0}
-  .burger{display:flex}
-  .hero{grid-template-columns:1fr;padding-top:52px}
-  .hero-grid,.story-grid,.preorder-grid,.visit-grid{grid-template-columns:1fr}
-  .hero-art{min-height:400px;order:-1}
-  .stamp{left:0;width:118px;height:118px}
-  .story-art{max-width:460px}
-  .top{align-items:start;flex-direction:column;gap:16px}
-}
-@media (max-width:520px){
-  .wrap{width:min(100% - 32px,var(--wrap))}
-  .loaves-grid{grid-template-columns:1fr}
-  .form-grid{grid-template-columns:1fr}
-  .form-card{padding:24px}
-  .stats{gap:12px}
-  .hero-meta{gap:18px}
-  .footer-links{gap:36px}
-  .stamp{width:100px;height:100px}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
-  .reveal{opacity:1;transform:none}
-}
-</style>
+    .nav-cta {
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg) !important;
+      font-weight: 500;
+      font-size: 0.86rem;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--crust);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--crust);
+      margin-bottom: 18px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 0 4px var(--sage-soft);
+      flex-shrink: 0;
+    }
+
+    .status-dot.closed {
+      background: var(--crust);
+      box-shadow: 0 0 0 4px var(--crust-soft);
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 5vw, 4.1rem);
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 22px;
+    }
+
+    .hero-lead {
+      font-size: 1.12rem;
+      color: var(--ink-muted);
+      max-width: 54ch;
+      margin: 0 0 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--crust);
+      color: #fffaf3;
+    }
+
+    .btn-primary:hover {
+      background: var(--crust-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      background: var(--bg-elevated);
+    }
+
+    /* Hero card */
+    .hero-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--crust), #c97d4b, var(--sage));
+    }
+
+    .card-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+
+    .oven-figure {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 18px;
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .fact-label {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+      margin-bottom: 2px;
+    }
+
+    .fact-value {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    /* Sections */
+    section {
+      padding: 68px 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 34px;
+      flex-wrap: wrap;
+    }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--crust);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3vw, 2.45rem);
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .section-note {
+      color: var(--ink-muted);
+      max-width: 44ch;
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    /* Today's Loaves */
+    .loaves-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .loaf-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .loaf-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .loaf-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .loaf-number {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .loaf-title {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      line-height: 1.2;
+      margin: 0 0 4px;
+    }
+
+    .loaf-pt {
+      font-style: italic;
+      color: var(--ink-muted);
+      font-family: var(--serif);
+      font-size: 0.95rem;
+    }
+
+    .loaf-price {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--crust);
+      white-space: nowrap;
+    }
+
+    .loaf-desc {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    .loaf-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .spec-pill {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-warm);
+      color: var(--ink-muted);
+    }
+
+    .loaf-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .availability {
+      font-size: 0.84rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--sage);
+    }
+
+    .availability::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .availability.low {
+      color: var(--crust);
+    }
+
+    .btn-reserve {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-reserve:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Schedule & Hours band */
+    .band-warm {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .timeline {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 26px;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 18px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+
+    .timeline-row:last-child {
+      border-bottom: none;
+    }
+
+    .timeline-time {
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--crust);
+      padding-top: 2px;
+    }
+
+    .timeline-title {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .timeline-detail {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    .timeline-row.is-highlight {
+      position: relative;
+    }
+
+    .timeline-badge {
+      display: inline-block;
+      margin-left: 8px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--crust-soft);
+      color: var(--crust-dark);
+      vertical-align: middle;
+    }
+
+    /* Hours Card */
+    .hours-card {
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .hours-card .section-tag {
+      color: #dfa187;
+    }
+
+    .hours-card h3 {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      margin: 0 0 18px;
+    }
+
+    .hours-list {
+      list-style: none;
+      margin: 0 0 22px;
+      padding: 0;
+      border-top: 1px solid rgba(246, 241, 231, 0.16);
+    }
+
+    .hours-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(246, 241, 231, 0.14);
+      font-size: 0.94rem;
+    }
+
+    .hours-list li.is-today {
+      color: #f4c6b0;
+      font-weight: 600;
+    }
+
+    .hours-list li.is-closed {
+      color: rgba(246, 241, 231, 0.56);
+    }
+
+    .address-block {
+      background: rgba(246, 241, 231, 0.07);
+      border: 1px solid rgba(246, 241, 231, 0.14);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.9rem;
+      color: rgba(246, 241, 231, 0.86);
+    }
+
+    .address-block strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #fffaf3;
+    }
+
+    /* Pre-order Form */
+    .order-wrap {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .order-aside {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .order-aside h3 {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      margin: 0 0 12px;
+    }
+
+    .order-rules {
+      margin: 18px 0 0;
+      padding: 0 0 0 18px;
+      color: var(--ink-muted);
+      font-size: 0.93rem;
+    }
+
+    .order-rules li + li {
+      margin-top: 10px;
+    }
+
+    .basket-preview {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .basket-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: var(--ink-muted);
+    }
+
+    .basket-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line-strong);
+      font-weight: 700;
+      font-family: var(--serif);
+      font-size: 1.1rem;
+    }
+
+    .order-form {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: #fffdf9;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--crust);
+      box-shadow: 0 0 0 3px rgba(158, 71, 40, 0.14);
+    }
+
+    .loaf-picker {
+      display: grid;
+      gap: 10px;
+    }
+
+    .picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+
+    .picker-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .picker-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .picker-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: #fffdf9;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .qty-btn:hover {
+      background: var(--bg-warm);
+    }
+
+    .qty-val {
+      min-width: 26px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--crust-soft);
+      color: var(--crust-dark);
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    .form-success {
+      display: none;
+      padding: 24px;
+      border-radius: 12px;
+      background: var(--sage-soft);
+      border: 1px solid #c3cdb8;
+    }
+
+    .form-success.visible {
+      display: block;
+    }
+
+    .form-success h3 {
+      font-family: var(--serif);
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+
+    .ref-code {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      background: #fffdf9;
+      border: 1px solid #c3cdb8;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin: 6px 0 12px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0 48px;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .two-col,
+      .order-wrap,
+      .loaves-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav a:not(.nav-cta) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .hero {
+        padding: 44px 0;
+      }
+
+      section {
+        padding: 48px 0;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<!-- ==================== HEADER ==================== -->
-<header class="site-header" id="top">
-  <div class="wrap header-inner">
-    <a class="brand" href="#top" aria-label="Hearth home">
-      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="M16 2c1.5 4.2-2.4 6-2.4 9.6 0 1.9 1.2 3.1 2.6 3.6-.2-2.2 1.4-3.6 2.6-4.5.6 2.7 3.9 4.6 3.9 9.1A8.7 8.7 0 0 1 16 29a8.7 8.7 0 0 1-8.7-8.8c0-5.6 5.3-7.6 5.3-12.1C14.1 5.5 15.4 3.6 16 2Z" fill="currentColor"/>
-        <path d="M16 29a4.6 4.6 0 0 1-4.6-4.6c0-2.6 2-3.8 2-5.9 0 1.6 1.1 2.2 1.7 2.6.7-.8 1.1-1.8 1.1-3 1.7 1.5 3.4 3.3 3.4 6.3A4.6 4.6 0 0 1 16 29Z" fill="#f6f0e4"/>
-      </svg>
-      <span>Hearth<small>Lisbon · Sourdough</small></span>
-    </a>
-
-    <nav class="nav" id="nav" aria-label="Main navigation">
-      <a href="#story">Our story</a>
-      <a href="#loaves">The loaves</a>
-      <a href="#preorder">Pre-order</a>
-      <a href="#visit">Visit us</a>
-      <a class="nav-cta" href="tel:+351210984412">Call the bakery</a>
-    </nav>
-
-    <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><span></span></button>
-  </div>
-</header>
-
-<main>
-<!-- ==================== HERO ==================== -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy reveal">
-      <p class="eyebrow">Rua da Escola Politécnica 42 · Lisboa</p>
-      <h1 class="display">Slow bread,<br>warm <em>mornings.</em></h1>
-      <p class="lead">Every day at 07:00 we fire the oven for naturally leavened loaves — no shortcuts, no yeast, just flour, water, salt and time. Come by while they're still crackling.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#loaves">See the daily loaves <span class="arrow">→</span></a>
-        <a class="btn btn-ghost" href="#preorder">Pre-order Saturday</a>
-      </div>
-      <div class="hero-meta">
-        <div><strong>07:00</strong><span>Oven on</span></div>
-        <div><strong>07:30</strong><span>Doors open</span></div>
-        <div><strong>4</strong><span>Loaves a day</span></div>
-      </div>
-    </div>
-
-    <div class="hero-art reveal">
-      <div class="arch">
-        <svg class="loaf-svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a freshly baked round sourdough loaf">
-          <defs>
-            <radialGradient id="crust" cx="45%" cy="30%" r="75%">
-              <stop offset="0" stop-color="#e8ad6b"/><stop offset=".55" stop-color="#c47c40"/><stop offset="1" stop-color="#8e4b26"/>
-            </radialGradient>
-            <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#e9d6b4"/><stop offset="1" stop-color="#c2a277"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="200" cy="252" rx="150" ry="22" fill="rgba(60,25,12,.25)"/>
-          <path d="M52 248q148 26 296 0l-12-14q-136 18-272 0Z" fill="url(#board)"/>
-          <path d="M64 234q136 18 272 0" stroke="#a58257" stroke-width="2" fill="none" opacity=".5"/>
-          <ellipse cx="200" cy="186" rx="140" ry="78" fill="url(#crust)"/>
-          <path d="M75 160q125-66 250 0" stroke="#f3d3a3" stroke-width="3" fill="none" opacity=".7"/>
-          <path d="M92 150q108-54 216 0" stroke="#7d3f20" stroke-width="2" fill="none" opacity=".5"/>
-          <path d="M118 174q82 34 164 0" stroke="#7d3f20" stroke-width="3" fill="none" opacity=".45"/>
-          <path d="M150 200q50 18 100 0" stroke="#7d3f20" stroke-width="2.5" fill="none" opacity=".4"/>
-          <path d="M108 168c8 6 12 16 5 25m14-27c8 6 12 16 5 25m140-25c-8 6-12 16-5 25m-14-27c-8 6-12 16-5 25" stroke="#5c2c14" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/>
-          <g fill="#fbe6c4" opacity=".75">
-            <circle cx="110" cy="150" r="2.3"/><circle cx="146" cy="134" r="1.8"/><circle cx="252" cy="140" r="2.1"/>
-            <circle cx="286" cy="158" r="1.7"/><circle cx="190" cy="126" r="1.6"/><circle cx="218" cy="130" r="1.9"/>
-            <circle cx="96" cy="176" r="1.6"/><circle cx="305" cy="182" r="1.8"/><circle cx="168" cy="220" r="1.7"/>
-          </g>
-        </svg>
-        <svg class="steam" viewBox="0 0 200 150" aria-hidden="true">
-          <path d="M70 130c-16-24 14-34 0-60s10-32 4-48"/>
-          <path d="M100 138c-14-22 14-32 0-56s10-30 5-46"/>
-          <path d="M132 130c-15-24 13-34 0-60s10-32 4-46"/>
-        </svg>
-      </div>
-
-      <svg class="stamp" viewBox="0 0 200 200" aria-label="Fresh from the oven at 07:00">
-        <defs><path id="stampPath" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
-        <circle cx="100" cy="100" r="99" fill="none" stroke="var(--rust)" stroke-width="1" opacity=".5"/>
-        <text><textPath href="#stampPath">FRESH FROM THE OVEN · 07:00 EVERY MORNING · </textPath></text>
-        <g class="stamp-center" transform="translate(100 100)">
-          <path d="M0 4c3-9-5-12-5-20 0-4 3-7 6-8 0 5 4 7 6 11 2-4 7-7 7-13 5 6 8 13 8 20A16 16 0 0 1 0 4Z" fill="var(--rust)"/>
-          <text x="0" y="40" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="600" fill="var(--ink)">Baked daily</text>
-        </g>
-      </svg>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== TICKER ==================== -->
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <span>Baked at 07:00</span><span>Open Tue–Sun 07:30–16:00</span><span>Closed Mondays</span><span>Naturally leavened</span><span>Rua da Escola Politécnica 42</span>
-    <span>Baked at 07:00</span><span>Open Tue–Sun 07:30–16:00</span><span>Closed Mondays</span><span>Naturally leavened</span><span>Rua da Escola Politécnica 42</span>
-  </div>
-</div>
-
-<!-- ==================== STORY ==================== -->
-<section class="section story" id="story">
-  <div class="wrap story-grid">
-    <div class="story-art reveal">
-      <svg viewBox="0 0 460 500" role="img" aria-label="Illustration of a baker's table with a loaf, a knife and a cup of coffee">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c8a5"/><stop offset="1" stop-color="#b89a72"/></linearGradient>
-          <radialGradient id="boule" cx="40%" cy="28%" r="80%"><stop offset="0" stop-color="#e6ab69"/><stop offset="1" stop-color="#9b5429"/></radialGradient>
-        </defs>
-        <rect width="460" height="500" fill="url(#bg)"/>
-        <circle cx="360" cy="110" r="150" fill="#e7d4b1" opacity=".35"/>
-        <rect x="0" y="330" width="460" height="170" fill="#8a6646"/>
-        <rect x="0" y="330" width="460" height="14" fill="#a37c55"/>
-        <path d="M0 352h460M0 388h460M0 430h460" stroke="#6f4e34" stroke-width="2" opacity=".35"/>
-        <ellipse cx="230" cy="342" rx="160" ry="20" fill="rgba(40,20,10,.25)"/>
-        <ellipse cx="220" cy="278" rx="122" ry="66" fill="url(#boule)"/>
-        <path d="M112 258q108-58 216 0" stroke="#f6d9a9" stroke-width="3" fill="none" opacity=".65"/>
-        <path d="M132 246q88-44 176 0M160 292q60 26 120 0" stroke="#703918" stroke-width="3" fill="none" opacity=".45"/>
-        <path d="M150 266l24 8m6-24 22 6m56-8 22-6m-8 32 24-8" stroke="#6b3417" stroke-width="4" stroke-linecap="round" opacity=".5"/>
-        <g fill="#f9e1b9" opacity=".7"><circle cx="135" cy="250" r="2"/><circle cx="286" cy="250" r="2.4"/><circle cx="210" cy="232" r="1.8"/><circle cx="258" cy="298" r="1.9"/></g>
-        <path d="M330 312l58-58 14 14-58 58-20 6Z" fill="#d8d4cc" stroke="#8d887f" stroke-width="2"/>
-        <path d="M388 254l14 14" stroke="#8d887f" stroke-width="2"/>
-        <rect x="324" y="330" width="20" height="8" rx="3" fill="#5f3b24"/>
-        <ellipse cx="88" cy="296" rx="38" ry="14" fill="#f0e8d7"/>
-        <path d="M50 296q0 34 38 34t38-34" fill="#f0e8d7"/>
-        <ellipse cx="88" cy="296" rx="38" ry="10" fill="#6b4227"/>
-        <path d="M118 290q22-4 18 10t-20 6" fill="none" stroke="#f0e8d7" stroke-width="7"/>
-        <path d="M74 268c-8-12 8-16 2-28m14 28c-8-12 8-16 2-28" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
-        <g stroke="#5f6a43" stroke-width="3" fill="none" opacity=".65" stroke-linecap="round">
-          <path d="M40 130q16-30 6-56m-6 56q-16-26-4-50M40 130q22-18 30-46"/>
-        </g>
-      </svg>
-    </div>
-    <div class="story-copy reveal">
-      <p class="eyebrow">Our story</p>
-      <h2 class="display h2">A small oven, a short walk from everything.</h2>
-      <p>We're a one-oven bakery in <strong>Alcântara</strong>, built around a simple idea: bread should taste of the grain and the time it took to make it. Our dough ferments slowly overnight, is shaped by hand in the dark, and baked as Lisbon wakes up.</p>
-      <p>There's no tossing it in the fridge until tomorrow. What's baked today is sold today — usually by early afternoon. <strong>Four loaves, every morning, and that's the whole menu.</strong></p>
-      <div class="stats">
-        <div><span>07:00</span><small>Oven on</small></div>
-        <div><span>36h</span><small>Cold ferment</small></div>
-        <div><span>0</span><small>Shortcuts</small></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== LOAVES ==================== -->
-<section class="section" id="loaves">
-  <div class="wrap">
-    <div class="top reveal">
-      <div>
-        <p class="eyebrow">The daily bake</p>
-        <h2 class="display h2">Four loaves.<br>Every morning.</h2>
-      </div>
-      <p class="lead">Baked at 07:00, on the shelf at 07:30. When they're gone, they're gone — till tomorrow.</p>
-    </div>
-
-    <div class="loaves-grid">
-      <!-- Country Sourdough -->
-      <article class="loaf-card reveal">
-        <div class="loaf-illustration">
-          <svg viewBox="0 0 130 130" role="img" aria-label="Country sourdough boule">
-            <ellipse cx="65" cy="105" rx="47" ry="8" fill="#e7dcc7"/>
-            <ellipse cx="65" cy="72" rx="48" ry="35" fill="#c88244" stroke="#8d4d24" stroke-width="2"/>
-            <path d="M25 64q40-26 80 0M38 74q27 14 54 0" stroke="#7e411e" stroke-width="2" fill="none" opacity=".6"/>
-            <path d="M42 56l10 4m26 0 10-4M50 82l8 3m14 0 8-3" stroke="#6b3518" stroke-width="2.5" stroke-linecap="round"/>
-            <g fill="#f7e1bd"><circle cx="38" cy="58" r="1.8"/><circle cx="88" cy="60" r="2"/><circle cx="65" cy="46" r="1.6"/></g>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Hearth home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 17c0-5.5 3.6-10 8-10s8 4.5 8 10v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V17Z"/>
+            <path d="M9 10.5c1.2 1.2 1.8 2.6 1.8 4"/>
+            <path d="M13.5 9.8c1 1.3 1.5 2.7 1.5 4.2"/>
           </svg>
-        </div>
-        <h3>Country Sourdough</h3>
-        <p>Our everyday loaf. Deep, caramel crust and a soft, open crumb with a gentle tang.</p>
-        <div class="loaf-foot"><span class="price">€5.50</span><span class="tag">Classic</span></div>
-      </article>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Hearth</span>
+          <span class="brand-sub">Lisbon Sourdough</span>
+        </span>
+      </a>
 
-      <!-- Seeded Rye -->
-      <article class="loaf-card reveal">
-        <div class="loaf-illustration">
-          <svg viewBox="0 0 130 130" role="img" aria-label="Seeded rye loaf">
-            <ellipse cx="65" cy="105" rx="45" ry="8" fill="#e7dcc7"/>
-            <rect x="18" y="45" width="94" height="56" rx="26" fill="#8a5a38" stroke="#5d3620" stroke-width="2"/>
-            <path d="M32 52q33 12 66 0" stroke="#b68659" stroke-width="2" fill="none" opacity=".6"/>
-            <g fill="#d8bd8a"><ellipse cx="40" cy="66" rx="3" ry="1.6" transform="rotate(25 40 66)"/><ellipse cx="57" cy="78" rx="3" ry="1.6" transform="rotate(-20 57 78)"/><ellipse cx="75" cy="62" rx="3" ry="1.6" transform="rotate(35 75 62)"/><ellipse cx="92" cy="76" rx="3" ry="1.6"/><ellipse cx="46" cy="88" rx="3" ry="1.6"/><ellipse cx="83" cy="90" rx="3" ry="1.6"/></g>
-            <g fill="#3f5b32"><circle cx="64" cy="70" r="1.7"/><circle cx="100" cy="64" r="1.7"/><circle cx="34" cy="80" r="1.7"/></g>
-          </svg>
-        </div>
-        <h3>Seeded Rye</h3>
-        <p>Earthy rye packed with sunflower, pumpkin and linseed. Hearty, nutty, keeps well.</p>
-        <div class="loaf-foot"><span class="price">€6.00</span><span class="tag">Hearty</span></div>
-      </article>
-
-      <!-- Focaccia -->
-      <article class="loaf-card reveal">
-        <div class="loaf-illustration">
-          <svg viewBox="0 0 130 130" role="img" aria-label="Olive and rosemary focaccia">
-            <ellipse cx="65" cy="106" rx="46" ry="8" fill="#e7dcc7"/>
-            <rect x="16" y="46" width="98" height="58" rx="12" fill="#d9a15c" stroke="#a66c34" stroke-width="2"/>
-            <rect x="22" y="52" width="86" height="46" rx="8" fill="#e7b872" opacity=".6"/>
-            <g fill="#a96c32" opacity=".55"><ellipse cx="40" cy="66" rx="4" ry="2.6"/><ellipse cx="64" cy="60" rx="4" ry="2.6"/><ellipse cx="90" cy="70" rx="4" ry="2.6"/><ellipse cx="50" cy="84" rx="4" ry="2.6"/><ellipse cx="82" cy="88" rx="4" ry="2.6"/></g>
-            <g fill="#4c4537"><ellipse cx="52" cy="66" rx="5" ry="3" transform="rotate(-20 52 66)"/><ellipse cx="78" cy="76" rx="5" ry="3" transform="rotate(25 78 76)"/><ellipse cx="66" cy="88" rx="5" ry="3"/></g>
-            <g stroke="#5f6a43" stroke-width="2" stroke-linecap="round"><path d="M35 82l12-6m48 4-12-8M58 54l10 4"/></g>
-            <g fill="#f6e0b9"><circle cx="34" cy="56" r="1.6"/><circle cx="98" cy="58" r="1.6"/><circle cx="96" cy="94" r="1.6"/></g>
-          </svg>
-        </div>
-        <h3>Olive &amp; Rosemary Focaccia</h3>
-        <p>Soft, dimpled and olive-oil rich, with rosemary from the window box. Best warm.</p>
-        <div class="loaf-foot"><span class="price">€4.80</span><span class="tag">Savoury</span></div>
-      </article>
-
-      <!-- Cardamom Knot -->
-      <article class="loaf-card reveal">
-        <div class="loaf-illustration">
-          <svg viewBox="0 0 130 130" role="img" aria-label="Cardamom knot pastry">
-            <ellipse cx="65" cy="106" rx="44" ry="8" fill="#e7dcc7"/>
-            <path d="M30 76c0-24 18-38 35-38s35 14 35 38c-10 18-26 22-35 10-9 12-25 8-35-10Z" fill="#d3a063" stroke="#916036" stroke-width="2"/>
-            <path d="M41 74c0-14 10-24 24-24s24 10 24 24" stroke="#f3d5a3" stroke-width="3" fill="none" opacity=".7"/>
-            <path d="M65 48c-8 12-8 26 0 38m0-38c8 12 8 26 0 38" stroke="#8a5730" stroke-width="2.5" fill="none" opacity=".5"/>
-            <g fill="#f7e4c1"><circle cx="44" cy="60" r="1.8"/><circle cx="86" cy="62" r="1.8"/><circle cx="65" cy="90" r="1.6"/><circle cx="52" cy="82" r="1.4"/></g>
-          </svg>
-        </div>
-        <h3>Cardamom Knot</h3>
-        <p>A little twisted bun, scented with green cardamom and brushed with honey. A treat.</p>
-        <div class="loaf-foot"><span class="price">€3.60</span><span class="tag">Sweet</span></div>
-      </article>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#loaves">Today’s Loaves</a>
+        <a href="#schedule">Morning Schedule</a>
+        <a href="#hours">Hours</a>
+        <a class="nav-cta" href="#preorder">Pre-Order</a>
+      </nav>
     </div>
+  </header>
 
-    <p class="loaves-note reveal"><span class="dot"></span> Sold whole, by the loaf. Everything is baked fresh each morning — no leftovers from yesterday.</p>
-  </div>
-</section>
-
-<!-- ==================== PRE-ORDER ==================== -->
-<section class="section preorder" id="preorder">
-  <div class="wrap preorder-grid">
-    <div class="preorder-info reveal">
-      <p class="eyebrow">Saturday pre-order</p>
-      <h2 class="display h2">Save a loaf<br>for <em>Saturday.</em></h2>
-      <p class="lead">Weekends go fast. Tell us what you'd like by Friday evening and we'll set it aside for you to collect on Saturday morning.</p>
-      <p>Pick-up any time between 07:30 and 16:00. Just give us your name at the counter — we'll have it ready and warm.</p>
-      <div class="demo-flag"><span>⚑</span><span><b>Demo form:</b> nothing is actually submitted.</span></div>
-    </div>
-
-    <form class="form-card reveal" id="preorderForm" novalidate>
-      <h3>Reserve your loaf</h3>
-      <p>Saturday collection · Rua da Escola Politécnica 42</p>
-
-      <div class="form-grid">
-        <div class="field">
-          <label for="name">Your name <span class="req">*</span></label>
-          <input id="name" name="name" type="text" placeholder="e.g. Ana Silva" autocomplete="name" required />
-        </div>
-        <div class="field">
-          <label for="phone">Phone <span class="req">*</span></label>
-          <input id="phone" name="phone" type="tel" placeholder="+351 9xx xxx xxx" autocomplete="tel" required />
-        </div>
-        <div class="field full">
-          <label for="loaf">Which loaf? <span class="req">*</span></label>
-          <select id="loaf" name="loaf" required>
-            <option value="" disabled selected>Choose a loaf…</option>
-            <option>Country Sourdough — €5.50</option>
-            <option>Seeded Rye — €6.00</option>
-            <option>Olive &amp; Rosemary Focaccia — €4.80</option>
-            <option>Cardamom Knot — €3.60</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="qty">Quantity</label>
-          <select id="qty" name="qty">
-            <option>1 loaf</option><option>2 loaves</option><option>3 loaves</option><option>4 loaves</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="time">Pick-up time</label>
-          <select id="time" name="time">
-            <option>Morning · 07:30–10:00</option>
-            <option>Midday · 10:00–13:00</option>
-            <option>Afternoon · 13:00–16:00</option>
-          </select>
-        </div>
-        <div class="field full">
-          <label for="notes">Anything else? <span class="muted">(optional)</span></label>
-          <textarea id="notes" name="notes" placeholder="A note for the baker…"></textarea>
-        </div>
-      </div>
-
-      <label class="check">
-        <input type="checkbox" id="agree" required />
-        <span>I understand this is a demonstration form and my request will not be sent to the bakery.</span>
-      </label>
-
-      <button class="form-submit" type="submit">Preview my order →</button>
-      <p class="form-note">No payment, no data stored, no bread harmed in the making of this demo.</p>
-
-      <div class="form-message" id="formMessage" role="status" aria-live="polite">
-        <strong>Order preview only</strong>
-        <span id="formMessageText"></span>
-      </div>
-    </form>
-  </div>
-</section>
-
-<!-- ==================== VISIT ==================== -->
-<section class="section visit" id="visit">
-  <div class="wrap visit-grid">
-    <div class="visit-copy reveal">
-      <p class="eyebrow">Come by</p>
-      <h2 class="display h2">Find us in<br>Alcântara.</h2>
-      <p class="lead" style="margin-top:20px">A short walk from the Escola Politécnica, tucked into a quiet street with a couple of stools and the smell of hot bread.</p>
-
-      <div class="visit-cards">
-        <div class="visit-card">
-          <div class="visit-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          </div>
-          <div><h4>Address</h4><p>Rua da Escola Politécnica 42, Lisboa</p></div>
-        </div>
-        <div class="visit-card">
-          <div class="visit-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-          </div>
-          <div><h4>Hours</h4><p>Tuesday – Sunday, 07:30 – 16:00<br>Closed Mondays · Baked daily at 07:00</p></div>
-        </div>
-        <div class="visit-card">
-          <div class="visit-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg>
-          </div>
-          <div><h4>Give us a call</h4><p><a href="tel:+351210984412">+351 21 098 4412</a></p></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="map-card reveal" role="img" aria-label="Stylised map showing the bakery location on Rua da Escola Politécnica 42, Lisbon">
-      <div class="map-grid"></div>
-      <div class="pin">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
-        <span>Hearth is here</span>
-      </div>
-      <div class="map-label">38°42′52″N 9°09′04″W</div>
-    </div>
-  </div>
-</section>
-</main>
-
-<!-- ==================== FOOTER ==================== -->
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <div>
-        <div class="footer-brand">
-          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2c1.5 4.2-2.4 6-2.4 9.6 0 1.9 1.2 3.1 2.6 3.6-.2-2.2 1.4-3.6 2.6-4.5.6 2.7 3.9 4.6 3.9 9.1A8.7 8.7 0 0 1 16 29a8.7 8.7 0 0 1-8.7-8.8c0-5.6 5.3-7.6 5.3-12.1C14.1 5.5 15.4 3.6 16 2Z" fill="currentColor"/></svg>
-          <span>Hearth</span>
-        </div>
-        <p class="footer-tagline">Flour, water, salt, time. Baked fresh at 07:00, every morning but Monday.</p>
-      </div>
-      <div class="footer-links">
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
         <div>
-          <h5>Explore</h5>
-          <ul>
-            <li><a href="#story">Our story</a></li>
-            <li><a href="#loaves">The loaves</a></li>
-            <li><a href="#preorder">Pre-order</a></li>
-            <li><a href="#visit">Visit us</a></li>
-          </ul>
+          <div class="eyebrow">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="live-status-text">Lisbon · Four loaves baked daily at 07:00</span>
+          </div>
+          <h1>Four loaves, one deck oven, every morning at seven.</h1>
+          <p class="hero-lead">
+            Hearth is a neighborhood sourdough bakery in Santos, Lisbon. Using stone-milled
+            Alentejo wheat, organic rye, sea salt, and wild levain fermented for 28 hours,
+            we pull four distinct loaves from the stone at 07:00 and open the window at 07:30.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#preorder">Reserve a Loaf</a>
+            <a class="btn btn-secondary" href="#loaves">See Today’s Bake</a>
+          </div>
         </div>
-        <div>
-          <h5>Find us</h5>
-          <ul>
-            <li>Rua da Escola Politécnica 42</li>
-            <li>Lisboa, Portugal</li>
-            <li><a href="tel:+351210984412">+351 21 098 4412</a></li>
-            <li>Tue–Sun · 07:30–16:00</li>
-          </ul>
+
+        <aside class="hero-card" aria-label="Daily bake summary">
+          <div class="card-kicker">
+            <span>Morning Batch</span>
+            <span id="today-date-label">Lisbon</span>
+          </div>
+          <div class="oven-figure" aria-hidden="true">
+            <svg width="230" height="128" viewBox="0 0 230 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="115" cy="112" rx="92" ry="9" fill="#E6DAC6"/>
+              <path d="M28 98C28 53 67 24 115 24C163 24 202 53 202 98C202 104.5 196.8 109 190.5 109H39.5C33.2 109 28 104.5 28 98Z" fill="#B55A35"/>
+              <path d="M35 96C35 58 70 31 115 31C160 31 195 58 195 96H35Z" fill="#C97349"/>
+              <path d="M68 48C81 56 90 69 94 84" stroke="#F7EFE2" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M104 42C116 53 123 68 126 85" stroke="#F7EFE2" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M140 48C150 58 156 71 159 84" stroke="#F7EFE2" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="82" cy="95" r="2" fill="#F2DEC5"/>
+              <circle cx="132" cy="94" r="1.8" fill="#F2DEC5"/>
+              <circle cx="152" cy="97" r="2.2" fill="#F2DEC5"/>
+            </svg>
+          </div>
+          <div class="hero-facts">
+            <div>
+              <span class="fact-label">Oven Pull</span>
+              <span class="fact-value">07:00 Sharp</span>
+            </div>
+            <div>
+              <span class="fact-label">Open Hours</span>
+              <span class="fact-value">Tue–Sun · 07:30–16:00</span>
+            </div>
+            <div>
+              <span class="fact-label">Daily Menu</span>
+              <span class="fact-value">4 Signature Loaves</span>
+            </div>
+            <div>
+              <span class="fact-label">Fermentation</span>
+              <span class="fact-value">28h Cold Proof</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="loaves">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">Baked at 07:00</span>
+            <h2>Today’s Four Loaves</h2>
+          </div>
+          <p class="section-note">
+            Every loaf is mixed the morning prior, shaped by hand, and baked directly on hearth stone.
+            Click “Add to Pre-Order” to select loaves below.
+          </p>
+        </div>
+
+        <div class="loaves-grid" id="loaves-grid">
+          <article class="loaf-card" data-loaf-id="country">
+            <div>
+              <div class="loaf-top">
+                <div>
+                  <div class="loaf-number">Loaf 01 · Hearth Classic</div>
+                  <h3 class="loaf-title">Alentejo Country Levain</h3>
+                  <div class="loaf-pt">Pão de Massa Mãe</div>
+                </div>
+                <span class="loaf-price">€5.50</span>
+              </div>
+              <p class="loaf-desc">
+                Blistered mahogany crust, custardy open crumb, and gentle lactic tang.
+                Our everyday table loaf milled from stone-ground Barbela and T80 wheat.
+              </p>
+            </div>
+            <div>
+              <div class="loaf-specs">
+                <span class="spec-pill">900g</span>
+                <span class="spec-pill">80% Hydration</span>
+                <span class="spec-pill">Barbela &amp; T80</span>
+              </div>
+              <div class="loaf-footer">
+                <span class="availability">18 loaves left for pre-order</span>
+                <button class="btn-reserve" type="button" data-select-loaf="country">Add to Pre-Order</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="loaf-card" data-loaf-id="rye">
+            <div>
+              <div class="loaf-top">
+                <div>
+                  <div class="loaf-number">Loaf 02 · Whole Grain</div>
+                  <h3 class="loaf-title">Trás-os-Montes Dark Rye</h3>
+                  <div class="loaf-pt">Centeio Torrado &amp; Mel</div>
+                </div>
+                <span class="loaf-price">€6.00</span>
+              </div>
+              <p class="loaf-desc">
+                Deeply aromatic 60% whole-grain mountain rye enriched with toasted bread porridge
+                and a touch of rosemary honey. Stays tender for five days.
+              </p>
+            </div>
+            <div>
+              <div class="loaf-specs">
+                <span class="spec-pill">850g</span>
+                <span class="spec-pill">60% Rye</span>
+                <span class="spec-pill">Toasted Porridge</span>
+              </div>
+              <div class="loaf-footer">
+                <span class="availability">12 loaves left for pre-order</span>
+                <button class="btn-reserve" type="button" data-select-loaf="rye">Add to Pre-Order</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="loaf-card" data-loaf-id="sesame">
+            <div>
+              <div class="loaf-top">
+                <div>
+                  <div class="loaf-number">Loaf 03 · Toasted Seed</div>
+                  <h3 class="loaf-title">Golden Sesame &amp; Polenta</h3>
+                  <div class="loaf-pt">Sésamo Tostado &amp; Milho</div>
+                </div>
+                <span class="loaf-price">€6.50</span>
+              </div>
+              <p class="loaf-desc">
+                Folded with stone-milled yellow corn porridge and rolled in roasted white
+                and black sesame seeds for a nutty crunch and golden interior.
+              </p>
+            </div>
+            <div>
+              <div class="loaf-specs">
+                <span class="spec-pill">900g</span>
+                <span class="spec-pill">82% Hydration</span>
+                <span class="spec-pill">Toasted Sesame</span>
+              </div>
+              <div class="loaf-footer">
+                <span class="availability low">7 loaves left for pre-order</span>
+                <button class="btn-reserve" type="button" data-select-loaf="sesame">Add to Pre-Order</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="loaf-card" data-loaf-id="olive">
+            <div>
+              <div class="loaf-top">
+                <div>
+                  <div class="loaf-number">Loaf 04 · Savory Bake</div>
+                  <h3 class="loaf-title">Galega Olive &amp; Rosemary</h3>
+                  <div class="loaf-pt">Azeitona Galega &amp; Alecrim</div>
+                </div>
+                <span class="loaf-price">€6.80</span>
+              </div>
+              <p class="loaf-desc">
+                Pitted brined Galega olives from Ribatejo, fresh garden rosemary, and flaky
+                Tavira sea salt pressed into an airy, olive-oil-kissed batard.
+              </p>
+            </div>
+            <div>
+              <div class="loaf-specs">
+                <span class="spec-pill">800g</span>
+                <span class="spec-pill">Galega Olives</span>
+                <span class="spec-pill">Tavira Sea Salt</span>
+              </div>
+              <div class="loaf-footer">
+                <span class="availability low">5 loaves left for pre-order</span>
+                <button class="btn-reserve" type="button" data-select-loaf="olive">Add to Pre-Order</button>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
+    </section>
+
+    <section class="band-warm" id="schedule">
+      <div class="container two-col">
+        <div>
+          <div class="section-head" style="margin-bottom: 24px;">
+            <div>
+              <span class="section-tag">Daily Rhythm</span>
+              <h2>Morning Schedule</h2>
+            </div>
+          </div>
+
+          <div class="timeline" aria-label="Daily bakery schedule">
+            <div class="timeline-row">
+              <div class="timeline-time">04:30</div>
+              <div>
+                <h3 class="timeline-title">Hearth Stone Fired</h3>
+                <p class="timeline-detail">
+                  Deck oven stabilizes at 255°C while the overnight cold-proofed bannetons leave the retarder.
+                </p>
+              </div>
+            </div>
+
+            <div class="timeline-row is-highlight">
+              <div class="timeline-time">07:00</div>
+              <div>
+                <h3 class="timeline-title">
+                  Four Loaves Out of the Oven
+                  <span class="timeline-badge">First Bake</span>
+                </h3>
+                <p class="timeline-detail">
+                  Country Levain, Dark Rye, Golden Sesame &amp; Polenta, and Galega Olive cool on cedar racks.
+                </p>
+              </div>
+            </div>
+
+            <div class="timeline-row">
+              <div class="timeline-time">07:30</div>
+              <div>
+                <h3 class="timeline-title">Doors Open in Santos</h3>
+                <p class="timeline-detail">
+                  Warm loaves, cultured butter toast, and filter coffee served at the counter. Pre-order shelf opens.
+                </p>
+              </div>
+            </div>
+
+            <div class="timeline-row">
+              <div class="timeline-time">12:00</div>
+              <div>
+                <h3 class="timeline-title">Pre-Order Pickup Cutoff</h3>
+                <p class="timeline-detail">
+                  Reserved loaves are held until 15:00 unless you note a late afternoon pickup in your inquiry.
+                </p>
+              </div>
+            </div>
+
+            <div class="timeline-row">
+              <div class="timeline-time">16:00</div>
+              <div>
+                <h3 class="timeline-title">Close &amp; Next-Day Mixing</h3>
+                <p class="timeline-detail">
+                  Remaining loaves go to neighborhood kitchens while tomorrow’s levain begins its bulk ferment.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hours-card" id="hours">
+          <span class="section-tag">Visit Hearth</span>
+          <h3>Hours &amp; Location</h3>
+          <ul class="hours-list" id="hours-list">
+            <li data-day="1" class="is-closed"><span>Monday</span><span>Closed (Starter Refresh)</span></li>
+            <li data-day="2"><span>Tuesday</span><span>07:30 – 16:00</span></li>
+            <li data-day="3"><span>Wednesday</span><span>07:30 – 16:00</span></li>
+            <li data-day="4"><span>Thursday</span><span>07:30 – 16:00</span></li>
+            <li data-day="5"><span>Friday</span><span>07:30 – 16:00</span></li>
+            <li data-day="6"><span>Saturday</span><span>07:30 – 16:00</span></li>
+            <li data-day="0"><span>Sunday</span><span>07:30 – 16:00</span></li>
+          </ul>
+          <div class="address-block">
+            <strong>Rua da Esperança 42, Santos</strong>
+            1200-658 Lisboa · Portugal<br />
+            Walk-ins welcome from 07:30 until sold out.<br />
+            Counter line: +351 21 000 4218
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="preorder">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">Hold Your Loaf</span>
+            <h2>Pre-Order Inquiry</h2>
+          </div>
+          <p class="section-note">
+            Because we bake a single morning run at 07:00, reserving ahead guarantees your loaves wait on the shelf.
+          </p>
+        </div>
+
+        <div class="order-wrap">
+          <aside class="order-aside">
+            <h3>How Pre-Orders Work</h3>
+            <p style="color: var(--ink-muted); margin: 0; font-size: 0.94rem;">
+              Submit your inquiry at least the evening before. We confirm availability by email or SMS and hold your bread at the Santos counter.
+            </p>
+            <ol class="order-rules">
+              <li>Open <strong>Tuesday to Sunday, 07:30 – 16:00</strong> (closed Mondays).</li>
+              <li>Maximum 6 loaves per inquiry so neighbors get a share.</li>
+              <li>No advance payment required — pay by card, MB Way, or cash on pickup.</li>
+            </ol>
+
+            <div class="basket-preview" id="basket-preview">
+              <div style="font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-faint); margin-bottom: 10px;">
+                Selected Loaves
+              </div>
+              <div id="basket-items">
+                <div class="basket-row"><span>No loaves selected yet</span><span>€0.00</span></div>
+              </div>
+              <div class="basket-total">
+                <span>Estimated Total</span>
+                <span id="basket-total">€0.00</span>
+              </div>
+            </div>
+          </aside>
+
+          <div class="order-form">
+            <form id="preorder-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="customer-name">Full Name</label>
+                  <input id="customer-name" name="name" type="text" placeholder="Inês Almeida" required />
+                </div>
+
+                <div class="field">
+                  <label for="customer-contact">Email or Phone (WhatsApp / SMS)</label>
+                  <input id="customer-contact" name="contact" type="text" placeholder="ines@example.pt or +351 91..." required />
+                </div>
+
+                <div class="field">
+                  <label for="pickup-day">Pickup Day (Tue–Sun)</label>
+                  <select id="pickup-day" name="pickupDay" required>
+                    <option value="">Choose a bakery day…</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="pickup-window">Preferred Pickup Window</label>
+                  <select id="pickup-window" name="pickupWindow" required>
+                    <option value="07:30 – 09:30 (Warm from 07:00 pull)">07:30 – 09:30 (Warm from 07:00 pull)</option>
+                    <option value="09:30 – 12:00 (Mid-morning)">09:30 – 12:00 (Mid-morning)</option>
+                    <option value="12:00 – 15:00 (Afternoon)">12:00 – 15:00 (Afternoon)</option>
+                    <option value="15:00 – 16:00 (Late pickup)">15:00 – 16:00 (Late pickup)</option>
+                  </select>
+                </div>
+
+                <div class="field full">
+                  <label>Loaf Selection (07:00 Bake)</label>
+                  <div class="loaf-picker" id="loaf-picker">
+                    <div class="picker-item" data-id="country" data-name="Alentejo Country Levain" data-price="5.50">
+                      <div class="picker-info">
+                        <span class="picker-name">Alentejo Country Levain</span>
+                        <span class="picker-meta">900g · €5.50</span>
+                      </div>
+                      <div class="qty-control">
+                        <button class="qty-btn" type="button" data-action="dec" aria-label="Decrease Alentejo Country Levain">−</button>
+                        <span class="qty-val" data-qty="country">0</span>
+                        <button class="qty-btn" type="button" data-action="inc" aria-label="Increase Alentejo Country Levain">+</button>
+                      </div>
+                    </div>
+
+                    <div class="picker-item" data-id="rye" data-name="Trás-os-Montes Dark Rye" data-price="6.00">
+                      <div class="picker-info">
+                        <span class="picker-name">Trás-os-Montes Dark Rye</span>
+                        <span class="picker-meta">850g · €6.00</span>
+                      </div>
+                      <div class="qty-control">
+                        <button class="qty-btn" type="button" data-action="dec" aria-label="Decrease Trás-os-Montes Dark Rye">−</button>
+                        <span class="qty-val" data-qty="rye">0</span>
+                        <button class="qty-btn" type="button" data-action="inc" aria-label="Increase Trás-os-Montes Dark Rye">+</button>
+                      </div>
+                    </div>
+
+                    <div class="picker-item" data-id="sesame" data-name="Golden Sesame & Polenta" data-price="6.50">
+                      <div class="picker-info">
+                        <span class="picker-name">Golden Sesame &amp; Polenta</span>
+                        <span class="picker-meta">900g · €6.50</span>
+                      </div>
+                      <div class="qty-control">
+                        <button class="qty-btn" type="button" data-action="dec" aria-label="Decrease Golden Sesame and Polenta">−</button>
+                        <span class="qty-val" data-qty="sesame">0</span>
+                        <button class="qty-btn" type="button" data-action="inc" aria-label="Increase Golden Sesame and Polenta">+</button>
+                      </div>
+                    </div>
+
+                    <div class="picker-item" data-id="olive" data-name="Galega Olive & Rosemary" data-price="6.80">
+                      <div class="picker-info">
+                        <span class="picker-name">Galega Olive &amp; Rosemary</span>
+                        <span class="picker-meta">800g · €6.80</span>
+                      </div>
+                      <div class="qty-control">
+                        <button class="qty-btn" type="button" data-action="dec" aria-label="Decrease Galega Olive and Rosemary">−</button>
+                        <span class="qty-val" data-qty="olive">0</span>
+                        <button class="qty-btn" type="button" data-action="inc" aria-label="Increase Galega Olive and Rosemary">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field full">
+                  <label for="order-notes">Notes (sliced, half-loaf preference, or special request)</label>
+                  <textarea id="order-notes" name="notes" rows="3" placeholder="Whole loaf please, or sliced thick for toast…"></textarea>
+                </div>
+
+                <div class="field full">
+                  <div class="form-error" id="form-error" role="alert"></div>
+                  <button class="btn btn-primary" type="submit" style="width: 100%; margin-top: 4px;">
+                    Send Pre-Order Inquiry
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="form-success" id="form-success" aria-live="polite">
+              <h3>Pre-order inquiry recorded</h3>
+              <span class="ref-code" id="ref-code">HEARTH-0000</span>
+              <p id="success-summary" style="margin: 0 0 16px; color: var(--ink-muted);"></p>
+              <button class="btn btn-secondary" type="button" id="reset-order-btn">Start Another Inquiry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Hearth</strong> · Rua da Esperança 42, Santos, Lisbon</div>
+      <div>Four loaves at 07:00 · Open Tue–Sun, 07:30–16:00</div>
     </div>
-    <div class="footer-bottom">
-      <span>© <span id="year">2026</span> Hearth Bakery. Baked with care in Lisbon.</span>
-      <span class="made">Feito com pão e carinho.</span>
-    </div>
-  </div>
-</footer>
+  </footer>
 
-<script>
-(function () {
-  'use strict';
+  <script>
+    (function () {
+      const LOAVES = {
+        country: { name: "Alentejo Country Levain", price: 5.5 },
+        rye: { name: "Trás-os-Montes Dark Rye", price: 6.0 },
+        sesame: { name: "Golden Sesame & Polenta", price: 6.5 },
+        olive: { name: "Galega Olive & Rosemary", price: 6.8 }
+      };
 
-  // Sticky header shadow
-  var header = document.querySelector('.site-header');
-  function onScroll() { header.classList.toggle('stuck', window.scrollY > 8); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+      const state = {
+        country: 1,
+        rye: 0,
+        sesame: 0,
+        olive: 0
+      };
 
-  // Mobile menu
-  var burger = document.getElementById('burger');
-  var nav = document.getElementById('nav');
-  burger.addEventListener('click', function () {
-    var open = nav.classList.toggle('open');
-    burger.setAttribute('aria-expanded', String(open));
-  });
-  nav.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', function () {
-      nav.classList.remove('open');
-      burger.setAttribute('aria-expanded', 'false');
-    });
-  });
+      function getLisbonNow() {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Lisbon",
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          day: "2-digit",
+          month: "short"
+        }).formatToParts(now);
 
-  // Reveal on scroll
-  var reveals = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+        const map = {};
+        parts.forEach((p) => { map[p.type] = p.value; });
+        const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+        const dayIndex = weekdayMap[map.weekday] ?? now.getDay();
+        const hour = parseInt(map.hour, 10) || 0;
+        const minute = parseInt(map.minute, 10) || 0;
+        return {
+          dayIndex,
+          minutesOfDay: hour * 60 + minute,
+          formattedDate: `${map.weekday}, ${map.day} ${map.month}`
+        };
+      }
+
+      function updateStatusAndHours() {
+        const lisbon = getLisbonNow();
+        const dot = document.getElementById("status-dot");
+        const statusText = document.getElementById("live-status-text");
+        const dateLabel = document.getElementById("today-date-label");
+
+        dateLabel.textContent = `Lisbon · ${lisbon.formattedDate}`;
+
+        const hoursItems = document.querySelectorAll("#hours-list li");
+        hoursItems.forEach((li) => {
+          if (Number(li.dataset.day) === lisbon.dayIndex) {
+            li.classList.add("is-today");
+          }
+        });
+
+        const isClosedDay = lisbon.dayIndex === 1; // Monday
+        const mins = lisbon.minutesOfDay;
+
+        if (isClosedDay) {
+          dot.classList.add("closed");
+          statusText.textContent = "Closed Mondays · Starter refresh for Tuesday 07:00";
+        } else if (mins >= 420 && mins < 450) {
+          dot.classList.remove("closed");
+          statusText.textContent = "In the oven now · Four loaves out at 07:00, doors 07:30";
+        } else if (mins >= 450 && mins < 960) {
+          dot.classList.remove("closed");
+          statusText.textContent = "Open now in Santos · 07:30 – 16:00";
+        } else {
+          dot.classList.add("closed");
+          statusText.textContent = "Resting overnight · Next four loaves bake at 07:00";
+        }
+      }
+
+      function populatePickupDays() {
+        const select = document.getElementById("pickup-day");
+        const now = new Date();
+        let added = 0;
+        let offset = 0;
+
+        while (added < 7 && offset < 14) {
+          const candidate = new Date(now.getTime() + offset * 86400000);
+          const weekdayStr = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Europe/Lisbon",
+            weekday: "short"
+          }).format(candidate);
+
+          if (weekdayStr !== "Mon") {
+            const label = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/Lisbon",
+              weekday: "long",
+              day: "numeric",
+              month: "short"
+            }).format(candidate);
+            const option = document.createElement("option");
+            option.value = label;
+            option.textContent = offset === 0 ? `Today — ${label}` : offset === 1 ? `Tomorrow — ${label}` : label;
+            select.appendChild(option);
+            added++;
+          }
+          offset++;
+        }
+      }
+
+      function totalLoaves() {
+        return Object.values(state).reduce((sum, n) => sum + n, 0);
+      }
+
+      function renderBasket() {
+        const itemsContainer = document.getElementById("basket-items");
+        const totalEl = document.getElementById("basket-total");
+        itemsContainer.innerHTML = "";
+
+        let total = 0;
+        let count = 0;
+
+        Object.keys(LOAVES).forEach((id) => {
+          const qty = state[id];
+          const qtyEl = document.querySelector(`[data-qty="${id}"]`);
+          if (qtyEl) qtyEl.textContent = String(qty);
+
+          if (qty > 0) {
+            count += qty;
+            const lineTotal = qty * LOAVES[id].price;
+            total += lineTotal;
+            const row = document.createElement("div");
+            row.className = "basket-row";
+            row.innerHTML = `<span>${qty} × ${LOAVES[id].name}</span><span>€${lineTotal.toFixed(2)}</span>`;
+            itemsContainer.appendChild(row);
+          }
+        });
+
+        if (count === 0) {
+          const empty = document.createElement("div");
+          empty.className = "basket-row";
+          empty.innerHTML = "<span>No loaves selected yet</span><span>€0.00</span>";
+          itemsContainer.appendChild(empty);
+        }
+
+        totalEl.textContent = `€${total.toFixed(2)}`;
+      }
+
+      function showError(msg) {
+        const err = document.getElementById("form-error");
+        if (!msg) {
+          err.textContent = "";
+          err.classList.remove("visible");
+          return;
+        }
+        err.textContent = msg;
+        err.classList.add("visible");
+      }
+
+      document.querySelectorAll("[data-select-loaf]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.selectLoaf;
+          if (totalLoaves() >= 6) {
+            showError("Pre-orders are capped at 6 loaves per inquiry.");
+          } else {
+            state[id] += 1;
+            showError("");
+            renderBasket();
+          }
+          document.getElementById("preorder").scrollIntoView({ behavior: "smooth" });
+        });
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add('in'); });
-  }
 
-  // Demo pre-order form — never sends anything
-  var form = document.getElementById('preorderForm');
-  var message = document.getElementById('formMessage');
-  var messageText = document.getElementById('formMessageText');
+      document.getElementById("loaf-picker").addEventListener("click", (e) => {
+        const btn = e.target.closest(".qty-btn");
+        if (!btn) return;
+        const item = btn.closest(".picker-item");
+        const id = item.dataset.id;
+        const action = btn.dataset.action;
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    message.classList.remove('show');
+        if (action === "inc") {
+          if (totalLoaves() >= 6) {
+            showError("Pre-orders are capped at 6 loaves per inquiry.");
+            return;
+          }
+          state[id] += 1;
+          showError("");
+        } else if (action === "dec" && state[id] > 0) {
+          state[id] -= 1;
+          showError("");
+        }
+        renderBasket();
+      });
 
-    // Simple inline validation
-    var name = document.getElementById('name');
-    var phone = document.getElementById('phone');
-    var loaf = document.getElementById('loaf');
-    var agree = document.getElementById('agree');
-    var invalid = null;
+      const form = document.getElementById("preorder-form");
+      const successBox = document.getElementById("form-success");
 
-    [name, phone, loaf].forEach(function (field) {
-      if (!field.value.trim()) { field.style.borderColor = 'var(--rust)'; if (!invalid) invalid = field; }
-      else { field.style.borderColor = ''; }
-    });
-    if (!agree.checked) { invalid = invalid || agree; }
-    if (invalid) { invalid.focus(); return; }
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("customer-name").value.trim();
+        const contact = document.getElementById("customer-contact").value.trim();
+        const pickupDay = document.getElementById("pickup-day").value;
+        const pickupWindow = document.getElementById("pickup-window").value;
+        const notes = document.getElementById("order-notes").value.trim();
 
-    var qty = document.getElementById('qty').value;
-    var time = document.getElementById('time').value;
-    messageText.textContent = 'Hi ' + name.value.trim() + ', this is just a preview: ' + qty + ' × ' + loaf.value + ', for ' + time + '. No order was sent — the form is a demo.';
-    message.classList.add('show');
-    message.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
+        if (!name) {
+          showError("Please enter your name so we can label your loaves.");
+          return;
+        }
+        if (!contact) {
+          showError("Please enter an email address or phone number for confirmation.");
+          return;
+        }
+        if (!pickupDay) {
+          showError("Please choose a Tuesday–Sunday pickup day.");
+          return;
+        }
+        if (totalLoaves() === 0) {
+          showError("Please select at least one loaf from the 07:00 bake.");
+          return;
+        }
 
-  form.querySelectorAll('input, select, textarea').forEach(function (field) {
-    field.addEventListener('input', function () { field.style.borderColor = ''; });
-  });
+        showError("");
 
-  // Current year
-  document.getElementById('year').textContent = new Date().getFullYear();
-})();
-</script>
+        const summaryParts = Object.keys(LOAVES)
+          .filter((id) => state[id] > 0)
+          .map((id) => `${state[id]}× ${LOAVES[id].name}`);
+
+        const total = Object.keys(LOAVES)
+          .reduce((acc, id) => acc + state[id] * LOAVES[id].price, 0)
+          .toFixed(2);
+
+        const ref = "HEARTH-" + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById("ref-code").textContent = ref;
+        document.getElementById("success-summary").textContent =
+          `Thank you, ${name}. We noted your inquiry for ${summaryParts.join(", ")} (€${total}) on ${pickupDay}, ${pickupWindow}. Confirmation will be sent to ${contact}.${notes ? " Note: " + notes : ""}`;
+
+        form.style.display = "none";
+        successBox.classList.add("visible");
+      });
+
+      document.getElementById("reset-order-btn").addEventListener("click", () => {
+        form.reset();
+        Object.keys(state).forEach((k) => { state[k] = k === "country" ? 1 : 0; });
+        renderBasket();
+        successBox.classList.remove("visible");
+        form.style.display = "block";
+      });
+
+      updateStatusAndHours();
+      populatePickupDays();
+      renderBasket();
+    })();
+  </script>
 </body>
 </html>

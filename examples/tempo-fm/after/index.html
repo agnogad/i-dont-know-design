@@ -3,25 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tempo FM — Ambient radio from Berlin, on air 24/7</title>
-<meta name="description" content="Tempo FM is an independent, listener-supported internet radio station broadcasting ambient and electronic music around the clock from Berlin.">
+<meta name="theme-color" content="#0d1321">
+<title>Tempo FM — Berlin ambient &amp; electronic radio</title>
+<meta name="description" content="Tempo FM is an independent, listener-supported internet radio station broadcasting ambient and electronic music 24/7 from Berlin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
 
     --paper: oklch(14% 0.022 258);
     --surface: oklch(19% 0.024 258);
-    --surface-raised: oklch(23% 0.023 258);
+    --surface-raised: oklch(23% 0.024 258);
     --ink: oklch(95% 0.008 85);
     --ink-muted: oklch(72% 0.015 250);
     --accent: oklch(76% 0.16 70);
-    --accent-strong: oklch(83% 0.14 78);
+    --accent-hover: oklch(82% 0.14 75);
     --accent-ink: oklch(16% 0.025 65);
-    --rule: oklch(95% 0.008 85 / 0.12);
-    --rule-strong: oklch(95% 0.008 85 / 0.24);
+    --rule: oklch(95% 0.008 85 / 0.10);
+    --rule-strong: oklch(95% 0.008 85 / 0.22);
 
-    --font-display: Sora, ui-sans-serif, system-ui, sans-serif;
-    --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Sora", system-ui, sans-serif;
+    --font-body: "DM Sans", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
     --s-1: 4px;
@@ -35,10 +39,12 @@
     --s-12: 48px;
     --s-16: 64px;
     --s-20: 80px;
+    --s-24: 96px;
 
     --radius: 10px;
-    --radius-sm: 6px;
-    --page: 1280px;
+    --radius-inner: 6px;
+    --page: 1240px;
+    --header-h: 68px;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -46,34 +52,33 @@
 
   html, body { overflow-x: clip; }
 
+  [hidden] { display: none !important; }
+
   html {
     scroll-behavior: smooth;
     caret-color: var(--accent);
     accent-color: var(--accent);
-    scrollbar-color: var(--accent) var(--paper);
+    scrollbar-color: var(--rule-strong) var(--paper);
   }
 
   body {
     margin: 0;
-    padding-bottom: 124px;
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.6;
+    font-synthesis: none;
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection { background: var(--accent); color: var(--accent-ink); }
 
-  h1, h2, h3, p, ol, ul { margin: 0; }
+  h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
   ol, ul { padding: 0; list-style: none; }
-
   a { color: inherit; text-decoration: none; }
-  a:hover { color: var(--accent); }
-
   button, input { font: inherit; }
-  button { cursor: pointer; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -95,13 +100,15 @@
   .skip-link {
     position: absolute;
     z-index: 100;
-    top: 8px;
-    left: 8px;
+    top: var(--s-2);
+    left: var(--s-2);
     padding: 10px 16px;
     background: var(--accent);
     color: var(--accent-ink);
-    border-radius: var(--radius-sm);
-    transform: translateY(-200%);
+    border-radius: var(--radius-inner);
+    font-weight: 600;
+    transform: translateY(-220%);
+    transition: transform 140ms var(--ease);
   }
   .skip-link:focus { transform: translateY(0); }
 
@@ -119,118 +126,97 @@
 
   .muted { color: var(--ink-muted); }
 
-  .live-tag {
+  .signal-badge {
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
-    color: var(--accent);
     font-size: 13px;
     font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
   }
-  .live-tag::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    background: var(--accent);
-    border-radius: 1px;
+  .signal-badge svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex: none;
   }
 
+  /* ---------- Masthead Header ---------- */
   .site-header {
     border-bottom: 1px solid var(--rule);
+    background: var(--paper);
   }
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--s-6);
-    min-height: 76px;
+    min-height: var(--header-h);
+  }
+  .masthead-left {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+    min-width: 0;
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: var(--s-3);
     font-family: var(--font-display);
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: -0.02em;
     white-space: nowrap;
   }
-  .brand svg { display: block; color: var(--accent); }
+  .brand svg { display: block; color: var(--accent); flex: none; }
   .brand:hover { color: var(--ink); }
-  .site-nav {
+
+  .masthead-meta {
     display: flex;
     align-items: center;
-    gap: var(--s-8);
-  }
-  .site-nav a {
-    font-size: 15px;
-    color: var(--ink-muted);
-    transition: color 140ms var(--ease);
-  }
-  .site-nav a:hover { color: var(--accent); }
-  .header-onair {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    font-size: 14px;
+    gap: var(--s-4);
+    padding-inline-start: var(--s-6);
+    border-left: 1px solid var(--rule);
+    font-size: 13px;
     color: var(--ink-muted);
     white-space: nowrap;
   }
+  .masthead-clock {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  @media (max-width: 640px) {
+    .masthead-left { flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding-block: var(--s-2); }
+    .masthead-meta { flex-wrap: wrap; gap: var(--s-2) var(--s-3); padding-inline-start: 0; border-left: 0; white-space: normal; }
+  }
 
-  .hero {
-    padding-block: var(--s-16) var(--s-20);
-  }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
-    gap: var(--s-16);
-    align-items: center;
-  }
-  .hero-overline {
+  .site-nav {
     display: flex;
     align-items: center;
-    gap: var(--s-3);
+    gap: var(--s-6);
+  }
+  .site-nav a {
+    font-size: 14px;
+    font-weight: 500;
     color: var(--ink-muted);
-    font-size: 15px;
+    padding-block: var(--s-2);
+    transition: color 140ms var(--ease);
   }
-  .hero-overline::before {
-    content: "";
-    width: 28px;
-    height: 2px;
-    background: var(--accent);
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav a:hover { color: var(--accent); }
   }
-  h1 {
-    margin-top: var(--s-5);
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 4.8vw, 4.125rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    font-weight: 700;
-    text-wrap: balance;
-    overflow-wrap: break-word;
-    min-width: 0;
-  }
-  .hero-sub {
-    margin-top: var(--s-5);
-    max-width: 39ch;
-    font-size: 18px;
-    color: var(--ink-muted);
-    text-wrap: pretty;
-  }
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    margin-top: var(--s-8);
-  }
+
+  /* ---------- Buttons ---------- */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--s-2);
-    min-height: 48px;
+    min-height: 46px;
     padding: 0 var(--s-5);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-inner);
     font-size: 15px;
     font-weight: 600;
     border: 1px solid transparent;
@@ -240,67 +226,306 @@
     background: var(--accent);
     color: var(--accent-ink);
   }
-  .btn-primary:hover { background: var(--accent-strong); color: var(--accent-ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+  }
   .btn-quiet {
+    background: transparent;
     border-color: var(--rule-strong);
     color: var(--ink);
   }
-  .btn-quiet:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
-  .hero-note {
-    margin-top: var(--s-5);
-    font-size: 14px;
-    color: var(--ink-muted);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-quiet:hover { border-color: var(--accent); color: var(--accent); }
   }
 
-  .signal-panel {
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    padding: var(--s-8);
-  }
-  .signal-head {
+  /* ---------- Hero (Dated Bulletin: Stacked Masthead + Live Console) ---------- */
+  .hero {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4);
-    font-size: 14px;
-    color: var(--ink-muted);
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--s-8) var(--s-10);
   }
-  .signal-title {
-    margin-top: var(--s-10);
+  @media (min-width: 980px) {
+    .hero {
+      min-height: calc(100svh - var(--header-h));
+    }
+  }
+
+  .hero-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: var(--s-10);
+    align-items: end;
+    padding-bottom: var(--s-8);
+  }
+  h1 {
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-size: clamp(2.25rem, 4.2vw, 3.625rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    text-wrap: balance;
     overflow-wrap: break-word;
     min-width: 0;
   }
-  .signal-host {
-    margin-top: var(--s-1);
-    color: var(--ink-muted);
-  }
-  .scope {
-    display: block;
-    width: 100%;
-    height: 92px;
-    margin-top: var(--s-8);
-  }
-  .scope-baseline { stroke: var(--rule-strong); stroke-width: 1; }
-  .scope-wave { stroke: var(--accent); stroke-width: 1.6; fill: none; stroke-linejoin: round; }
-  .signal-foot {
+  .hero-lead-col {
     display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+    min-width: 0;
+  }
+  .hero-sub {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-width: 38ch;
+    text-wrap: pretty;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  /* ---------- Live Broadcast Console (Single Surface, No Nested Cards) ---------- */
+  .broadcast-deck {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: inset 0 1px 0 oklch(95% 0.008 85 / 0.06);
+    padding: var(--s-6) var(--s-8);
+  }
+
+  .deck-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: var(--s-4);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--rule);
+    padding-bottom: var(--s-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .channel-switcher {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .ch-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border-radius: var(--radius-inner);
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .ch-tab .mono {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ch-tab:hover { border-color: var(--accent); color: var(--ink); }
+  }
+  .ch-tab[aria-pressed="true"] {
+    background: var(--surface-raised);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .ch-tab[aria-pressed="true"] .mono {
+    color: var(--accent);
+  }
+
+  .deck-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-5);
     font-size: 13px;
     color: var(--ink-muted);
   }
-  .signal-foot strong { color: var(--ink); font-weight: 500; }
 
+  .deck-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1.15fr) minmax(0, 0.95fr) auto;
+    gap: var(--s-6);
+    align-items: center;
+    padding-block: var(--s-6);
+  }
+
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    flex: none;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    transition: background-color 140ms var(--ease), transform 140ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .play-btn:hover { background: var(--accent-hover); }
+  }
+  .play-btn:active { transform: scale(0.96); }
+  .play-btn svg { width: 22px; height: 22px; display: block; }
+
+  .deck-now { min-width: 0; }
+  .deck-ch-name {
+    display: block;
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .deck-show {
+    margin-top: var(--s-1);
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+  .deck-host {
+    margin-top: var(--s-1);
+    font-size: 15px;
+    color: var(--ink-muted);
+    overflow-wrap: break-word;
+  }
+
+  .deck-scope-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+  .scope-svg {
+    display: block;
+    width: 100%;
+    height: 54px;
+    min-width: 120px;
+  }
+  .scope-base { stroke: var(--rule-strong); stroke-width: 1; }
+  .scope-line {
+    stroke: var(--accent);
+    stroke-width: 1.75;
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .meter {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 28px;
+    flex: none;
+  }
+  .meter i {
+    display: block;
+    width: 3px;
+    height: 100%;
+    background: var(--rule-strong);
+    border-radius: 1px;
+    transform: scaleY(0.24);
+    transform-origin: bottom;
+    transition: background-color 140ms var(--ease);
+  }
+  .broadcast-deck.is-playing .meter i,
+  .mini-player.is-playing .meter i {
+    background: var(--accent);
+    animation: levelBar 900ms var(--ease) infinite alternate;
+  }
+  .meter i:nth-child(2n) { animation-delay: -180ms; }
+  .meter i:nth-child(3n) { animation-delay: -360ms; }
+  .meter i:nth-child(4n) { animation-delay: -540ms; }
+  .meter i:nth-child(5n) { animation-delay: -720ms; }
+
+  @keyframes levelBar {
+    from { transform: scaleY(0.2); }
+    to { transform: scaleY(0.95); }
+  }
+
+  .deck-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .mute-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-inner);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mute-btn:hover { color: var(--accent); border-color: var(--accent); }
+  }
+  .mute-btn[aria-pressed="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .volume-slider {
+    width: 96px;
+    height: 36px;
+    cursor: pointer;
+  }
+  .vol-readout {
+    min-width: 38px;
+    text-align: right;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .deck-ledger {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .ledger-cell { min-width: 0; }
+  .ledger-k {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .ledger-v {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink);
+    font-weight: 500;
+    overflow-wrap: break-word;
+  }
+
+  .deck-status {
+    margin-top: var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--ink-muted);
+    min-height: 22px;
+  }
+
+  /* ---------- Shared Section Anatomy ---------- */
   .section {
     padding-block: var(--s-20);
     border-top: 1px solid var(--rule);
+  }
+  .section-surface {
+    background: var(--surface);
   }
   .section-head {
     display: flex;
@@ -312,109 +537,232 @@
   }
   .section-head h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-size: clamp(1.75rem, 3vw, 2.375rem);
     line-height: 1.12;
     letter-spacing: -0.02em;
+    font-weight: 600;
     text-wrap: balance;
   }
   .section-head p {
-    max-width: 42ch;
+    max-width: 44ch;
     color: var(--ink-muted);
+    text-wrap: pretty;
   }
   .section-note {
     margin-top: var(--s-6);
-    font-size: 13px;
+    font-size: 14px;
     color: var(--ink-muted);
-  }
-  .lead {
-    display: block;
-    margin-top: var(--s-3);
+    max-width: 68ch;
   }
 
+  /* ---------- Channels Index (Two Frequencies) ---------- */
+  .channel-list { border-top: 1px solid var(--rule-strong); }
   .channel-row {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-columns: 64px minmax(0, 1fr) minmax(0, 0.75fr) auto;
     gap: var(--s-6);
     align-items: center;
     padding-block: var(--s-8);
-    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
   }
-  .channel-row:last-child { border-bottom: 1px solid var(--rule); }
   .channel-index {
     font-family: var(--font-mono);
-    font-size: 28px;
+    font-size: 26px;
+    font-weight: 500;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
   }
   .channel-copy h3 {
     font-family: var(--font-display);
     font-size: 20px;
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
   .channel-copy p {
     margin-top: var(--s-2);
-    max-width: 58ch;
+    max-width: 54ch;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+  .channel-hosts {
+    font-size: 14px;
     color: var(--ink-muted);
   }
-
-  .schedule {
-    background: var(--surface);
+  .channel-hosts strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 2px;
   }
+
+  /* ---------- Weekly Schedule Ledger ---------- */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .filter-btn {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-inner);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .filter-btn:hover { border-color: var(--accent); color: var(--ink); }
+  }
+  .filter-btn[aria-pressed="true"] {
+    background: var(--surface-raised);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
   .show-list { border-top: 1px solid var(--rule-strong); }
   .show-row {
     display: grid;
-    grid-template-columns: 104px 92px minmax(0, 1fr) 210px;
+    grid-template-columns: 120px 124px minmax(0, 1.3fr) minmax(0, 0.9fr) auto;
     gap: var(--s-6);
-    align-items: baseline;
-    padding-block: var(--s-5);
+    align-items: center;
+    padding: var(--s-5) var(--s-4);
     border-bottom: 1px solid var(--rule);
+    border-left: 2px solid transparent;
   }
-  .show-row.is-today { background: var(--surface-raised); }
-  .show-day { color: var(--ink-muted); }
-  .show-time { color: var(--accent); font-size: 14px; }
-  .show-title { font-weight: 600; }
-  .show-host { color: var(--ink-muted); font-size: 15px; }
-  .show-row.is-today .show-day { color: var(--ink); font-weight: 600; }
+  .show-row.is-today {
+    background: var(--surface-raised);
+    border-left-color: var(--accent);
+  }
+  .show-day {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .show-row.is-today .show-day {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .today-mark {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .show-time {
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .show-main { min-width: 0; }
+  .show-title {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: break-word;
+  }
+  .show-desc {
+    display: block;
+    font-size: 14px;
+    color: var(--ink-muted);
+    overflow-wrap: break-word;
+  }
+  .show-host {
+    font-size: 15px;
+    color: var(--ink-muted);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .tune-link {
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-inner);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    white-space: nowrap;
+    transition: border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tune-link:hover { border-color: var(--accent); color: var(--accent); }
+  }
 
+  .empty-schedule {
+    padding: var(--s-8) var(--s-4);
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+
+  /* ---------- Recent Shows / Archive ---------- */
   .archive-list { border-top: 1px solid var(--rule-strong); }
   .archive-row {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: var(--s-10);
     padding-block: var(--s-8);
     border-bottom: 1px solid var(--rule);
   }
+  .archive-meta { min-width: 0; }
+  .archive-ep {
+    font-size: 13px;
+    color: var(--accent);
+  }
   .archive-meta h3 {
+    margin-top: var(--s-2);
     font-family: var(--font-display);
     font-size: 21px;
+    line-height: 1.2;
     letter-spacing: -0.01em;
+    font-weight: 600;
+    overflow-wrap: break-word;
   }
-  .archive-stamp {
+  .archive-by {
+    margin-top: var(--s-2);
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+  .archive-facts {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-4);
-    margin-top: var(--s-3);
+    margin-top: var(--s-4);
     font-size: 13px;
     color: var(--ink-muted);
   }
+
+  .archive-tracks { min-width: 0; }
   .track-preview li {
-    display: flex;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
     gap: var(--s-4);
     padding-block: var(--s-2);
     border-bottom: 1px solid var(--rule);
+    align-items: baseline;
   }
   .track-preview li:last-child { border-bottom: 0; }
   .track-no { color: var(--accent); font-size: 13px; }
-  .track-name { color: var(--ink); }
+  .track-text { min-width: 0; overflow-wrap: break-word; }
+  .track-name { color: var(--ink); font-weight: 500; }
   .track-artist { color: var(--ink-muted); }
+  .track-dur { font-size: 13px; color: var(--ink-muted); }
+
   .archive-row details { margin-top: var(--s-4); }
   .archive-row summary {
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
-    min-height: 32px;
+    min-height: 44px;
     color: var(--ink-muted);
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
     list-style: none;
   }
@@ -426,80 +774,135 @@
     font-size: 16px;
   }
   .archive-row details[open] summary::before { content: "−"; }
-  .archive-row summary:hover { color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) {
+    .archive-row summary:hover { color: var(--accent); }
+  }
   .full-tracklist {
-    margin-top: var(--s-3);
+    margin-top: var(--s-2);
     padding-top: var(--s-3);
     border-top: 1px solid var(--rule);
     font-size: 14px;
     color: var(--ink-muted);
   }
-  .full-tracklist li { padding-block: 2px; }
+  .full-tracklist li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: var(--s-4);
+    padding-block: var(--s-1);
+  }
 
-  .statement {
-    padding-block: var(--s-10);
+  /* ---------- Supporter Info ---------- */
+  .support-statement {
+    padding-bottom: var(--s-8);
+    border-bottom: 1px solid var(--rule-strong);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-6);
+  }
+  .support-statement h2 {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-size: clamp(2rem, 3.8vw, 3.125rem);
     line-height: 1.08;
     letter-spacing: -0.03em;
-    border-bottom: 1px solid var(--rule-strong);
+    font-weight: 700;
   }
-  .statement span { color: var(--accent); }
+  .support-statement h2 span { color: var(--accent); }
+  .support-statement p {
+    max-width: 46ch;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
 
-  .tier-grid {
+  .support-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-6);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-8);
     margin-top: var(--s-10);
+    align-items: stretch;
   }
+  .support-costs {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-right: var(--s-4);
+  }
+  .support-costs h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .cost-list {
+    margin-top: var(--s-4);
+    border-top: 1px solid var(--rule);
+  }
+  .cost-list li {
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--rule);
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+  .cost-list strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
   .tier {
     padding: var(--s-8);
-    background: var(--surface);
+    background: var(--paper);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     display: flex;
     flex-direction: column;
   }
+  .tier-featured {
+    border-color: var(--accent);
+  }
   .tier-name {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 21px;
+    font-weight: 600;
   }
   .tier-price {
     margin-top: var(--s-3);
     font-family: var(--font-mono);
     font-size: 36px;
+    font-weight: 500;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
-  .tier-price small { font-family: var(--font-body); font-size: 15px; color: var(--ink-muted); letter-spacing: 0; }
-  .tier-plain { margin-top: var(--s-2); color: var(--ink-muted); }
-  .tier ul {
+  .tier-price small {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--ink-muted);
+    letter-spacing: 0;
+  }
+  .tier-plain {
+    margin-top: var(--s-2);
+    color: var(--ink-muted);
+  }
+  .tier-perks {
     margin-top: var(--s-6);
-    padding-top: var(--s-6);
+    padding-top: var(--s-5);
     border-top: 1px solid var(--rule);
     flex: 1;
   }
-  .tier li {
-    position: relative;
-    padding-inline-start: var(--s-5);
+  .tier-perks li {
     padding-block: var(--s-2);
     color: var(--ink-muted);
     font-size: 15px;
   }
-  .tier li::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    top: 14px;
-    width: 8px;
-    height: 2px;
-    background: var(--accent);
+  .tier .btn {
+    margin-top: var(--s-8);
+    width: 100%;
   }
-  .tier .btn { margin-top: var(--s-8); width: 100%; }
 
+  /* ---------- Footer ---------- */
   .site-footer {
     border-top: 1px solid var(--rule);
-    padding-block: var(--s-12);
+    padding-block: var(--s-12) var(--s-24);
   }
   .footer-grid {
     display: grid;
@@ -507,7 +910,12 @@
     gap: var(--s-8);
     align-items: start;
   }
-  .footer-note { max-width: 46ch; color: var(--ink-muted); font-size: 14px; }
+  .footer-note {
+    margin-top: var(--s-3);
+    max-width: 48ch;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
   .footer-links {
     display: flex;
     flex-wrap: wrap;
@@ -515,275 +923,395 @@
     font-size: 14px;
     color: var(--ink-muted);
   }
+  @media (hover: hover) and (pointer: fine) {
+    .footer-links a:hover { color: var(--accent); }
+  }
   .footer-fine {
     margin-top: var(--s-10);
     padding-top: var(--s-5);
     border-top: 1px solid var(--rule);
     font-size: 13px;
     color: var(--ink-muted);
+    max-width: 78ch;
   }
 
-  .player {
+  /* ---------- Docked Scroll Mini-Player (Hidden at 1280x800 Fold) ---------- */
+  .mini-player {
     position: fixed;
-    z-index: 50;
+    z-index: 40;
     inset-inline: 0;
     bottom: 0;
     background: var(--surface);
     border-top: 1px solid var(--rule-strong);
+    transform: translateY(110%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 220ms var(--ease), opacity 180ms var(--ease);
   }
-  .player-inner {
+  .mini-player.is-visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mini-inner {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-    gap: var(--s-6);
+    gap: var(--s-5);
     align-items: center;
-    min-height: 96px;
+    min-height: 72px;
+    padding-block: var(--s-2);
   }
-  .player-channels {
+  .mini-channels {
     display: flex;
     gap: var(--s-2);
   }
-  .channel-btn {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--s-2);
+  .mini-ch-btn {
     min-height: 44px;
     padding: 0 var(--s-3);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-inner);
     background: transparent;
     color: var(--ink-muted);
-    font-size: 14px;
-    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    font-size: 13px;
+    font-weight: 500;
+    transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
   }
-  .channel-btn:hover { border-color: var(--accent); color: var(--ink); }
-  .channel-btn[aria-pressed="true"] {
+  .mini-ch-btn[aria-pressed="true"] {
     background: var(--surface-raised);
     border-color: var(--accent);
     color: var(--ink);
   }
-  .channel-btn .mono { color: var(--accent); font-size: 12px; }
-
-  .player-now { min-width: 0; }
-  .player-now-label {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    font-size: 12px;
-    color: var(--ink-muted);
-  }
-  .player-track {
+  .mini-now { min-width: 0; }
+  .mini-title {
     display: block;
-    margin-top: var(--s-1);
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .player-host { display: block; font-size: 13px; color: var(--ink-muted); }
-
-  .play-btn {
+  .mini-host {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mini-play-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
     border: 0;
     border-radius: 50%;
     background: var(--accent);
     color: var(--accent-ink);
-    transition: background-color 140ms var(--ease), transform 140ms var(--ease);
   }
-  .play-btn:hover { background: var(--accent-strong); }
-  .play-btn:active { transform: scale(0.96); }
-  .play-btn svg { width: 22px; height: 22px; }
-  .play-btn [hidden] { display: none; }
+  .mini-play-btn svg { width: 18px; height: 18px; display: block; }
+  .mini-top-link {
+    font-size: 13px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    padding: var(--s-2);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mini-top-link:hover { color: var(--accent); }
+  }
 
-  .meter {
+  /* ---------- Pledge Dialog ---------- */
+  dialog.pledge-dialog {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    padding: var(--s-8);
+    max-width: 480px;
+    width: calc(100% - 32px);
+    margin: auto;
+  }
+  dialog.pledge-dialog::backdrop {
+    background: oklch(10% 0.02 258 / 0.78);
+  }
+  .dialog-head {
     display: flex;
-    align-items: flex-end;
-    gap: 3px;
-    height: 28px;
-    width: 84px;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--s-4);
   }
-  .meter i {
-    display: block;
-    width: 3px;
-    height: 100%;
-    background: var(--rule-strong);
-    transform: scaleY(0.22);
-    transform-origin: bottom;
-    border-radius: 1px;
+  .dialog-head h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
   }
-  .player.is-playing .meter i {
-    background: var(--accent);
-    animation: meter 900ms var(--ease) infinite alternate;
-  }
-  .meter i:nth-child(2) { animation-delay: -120ms; }
-  .meter i:nth-child(3) { animation-delay: -240ms; }
-  .meter i:nth-child(4) { animation-delay: -360ms; }
-  .meter i:nth-child(5) { animation-delay: -480ms; }
-  .meter i:nth-child(6) { animation-delay: -600ms; }
-  .meter i:nth-child(7) { animation-delay: -720ms; }
-  .meter i:nth-child(8) { animation-delay: -840ms; }
-  .meter i:nth-child(9) { animation-delay: -160ms; }
-  .meter i:nth-child(10) { animation-delay: -280ms; }
-  .meter i:nth-child(11) { animation-delay: -400ms; }
-  .meter i:nth-child(12) { animation-delay: -520ms; }
-  .meter i:nth-child(13) { animation-delay: -640ms; }
-  .meter i:nth-child(14) { animation-delay: -760ms; }
-
-  @keyframes meter {
-    from { transform: scaleY(0.18); }
-    to { transform: scaleY(0.95); }
-  }
-
-  .player-side {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-  }
-  .icon-btn {
+  .dialog-close {
     min-width: 44px;
     min-height: 44px;
-    padding: 0 var(--s-2);
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-inner);
     background: transparent;
     color: var(--ink-muted);
-    font-size: 13px;
-    transition: color 140ms var(--ease), border-color 140ms var(--ease);
+    font-size: 18px;
+    line-height: 1;
   }
-  .icon-btn:hover { color: var(--accent); border-color: var(--rule-strong); }
-  .volume { width: 92px; }
-  .player-status {
-    min-height: 0;
-    padding-inline: var(--s-6);
-    max-width: var(--page);
-    margin-inline: auto;
-    font-size: 12px;
+  .dialog-body {
+    margin-top: var(--s-4);
     color: var(--ink-muted);
+    font-size: 15px;
   }
-  .player-status:not(:empty) {
-    min-height: 28px;
-    padding-bottom: var(--s-2);
+  .dialog-email-row {
+    margin-top: var(--s-5);
+    padding: var(--s-4);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-inner);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  .dialog-actions {
+    margin-top: var(--s-6);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
   }
 
-  @media (max-width: 1000px) {
-    .hero-grid { gap: var(--s-10); }
-    .show-row { grid-template-columns: 90px 80px minmax(0, 1fr); }
+  /* ---------- Responsive Breakpoints ---------- */
+  @media (max-width: 980px) {
+    .hero-band {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+    .deck-main {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+    .deck-scope-wrap {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+    .deck-controls {
+      grid-column: 1 / -1;
+      order: 4;
+      justify-content: flex-start;
+    }
+    .channel-row {
+      grid-template-columns: 52px minmax(0, 1fr);
+    }
+    .channel-hosts { grid-column: 2; }
+    .channel-row .btn { grid-column: 2; justify-self: start; }
+    .show-row {
+      grid-template-columns: 112px 104px minmax(0, 1fr) auto;
+    }
     .show-host { grid-column: 3; }
-    .meter, .volume { display: none; }
+    .support-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (max-width: 760px) {
-    .header-inner { flex-wrap: wrap; gap: var(--s-3); padding-block: var(--s-4); min-height: 0; }
-    .header-onair { margin-inline-start: auto; }
-    .site-nav {
-      order: 3;
-      width: 100%;
-      justify-content: space-between;
-      gap: var(--s-4);
-      padding-top: var(--s-2);
-      border-top: 1px solid var(--rule);
-    }
-    .hero { padding-block: var(--s-12); }
-    .hero-grid { grid-template-columns: minmax(0, 1fr); }
-    .signal-panel { padding: var(--s-6); }
-    .section { padding-block: var(--s-12); }
-    .section-head { margin-bottom: var(--s-8); }
-    .channel-row { grid-template-columns: 48px minmax(0, 1fr); }
-    .channel-row .btn { grid-column: 2; justify-self: start; }
-    .archive-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
-    .tier-grid { grid-template-columns: minmax(0, 1fr); }
-    .footer-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-
-  @media (max-width: 560px) {
-    body { padding-bottom: 148px; }
-    .wrap { padding-inline: var(--s-4); }
-    h1 { font-size: clamp(2.25rem, 10vw, 3rem); }
-    .hero-sub { font-size: 16px; }
-    .player-inner {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--s-2) var(--s-3);
+    .header-inner {
+      flex-wrap: wrap;
+      gap: var(--s-3);
       padding-block: var(--s-3);
       min-height: 0;
     }
-    .player-channels { grid-column: 1 / -1; }
-    .channel-btn { flex: 1; justify-content: center; min-height: 40px; }
-    .player-now { grid-column: 1; }
-    .play-btn { grid-column: 2; grid-row: 2; width: 48px; height: 48px; }
-    .player-side { display: none; }
-    .player-status { padding-inline: var(--s-4); }
+    .masthead-left {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .masthead-meta {
+      padding-inline-start: 0;
+      border-left: 0;
+    }
+    .site-nav {
+      width: 100%;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding-top: var(--s-2);
+      border-top: 1px solid var(--rule);
+    }
+    .broadcast-deck { padding: var(--s-5); }
+    .deck-ledger {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+    .section { padding-block: var(--s-16); }
+    .show-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--s-2) var(--s-4);
+      padding-inline: var(--s-3);
+    }
+    .show-day { grid-column: 1; }
+    .show-time { grid-column: 2; justify-self: end; }
+    .show-main { grid-column: 1 / -1; }
+    .show-host { grid-column: 1; }
+    .tune-link { grid-column: 2; justify-self: end; }
+    .archive-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-5);
+    }
+    .footer-grid { grid-template-columns: minmax(0, 1fr); }
+    .mini-inner {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--s-3);
+    }
+    .mini-player .meter,
+    .mini-top-link { display: none; }
   }
 
-  @media (max-width: 380px) {
-    .site-nav { flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
-    .site-nav a { font-size: 14px; }
+  @media (max-width: 480px) {
+    .wrap { padding-inline: var(--s-4); }
+    .masthead-meta { font-size: 12px; gap: var(--s-2); }
+    .site-nav a { font-size: 13px; }
+    .meter { display: none; }
+    .mini-channels { display: none; }
+    .track-preview li,
+    .full-tracklist li {
+      grid-template-columns: 28px minmax(0, 1fr);
+    }
+    .track-dur { grid-column: 2; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-    .player.is-playing .meter i { transform: scaleY(0.6); }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .broadcast-deck.is-playing .meter i,
+    .mini-player.is-playing .meter i {
+      transform: scaleY(0.55);
+    }
   }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <header class="site-header" id="top">
   <div class="wrap header-inner">
-    <a class="brand" href="#top" aria-label="Tempo FM, back to top">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-        <rect x="1" y="1" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
-        <rect x="7" y="14" width="3" height="7" rx="1" fill="currentColor"/>
-        <rect x="12.5" y="8" width="3" height="13" rx="1" fill="currentColor"/>
-        <rect x="18" y="11" width="3" height="10" rx="1" fill="currentColor"/>
-      </svg>
-      Tempo FM
-    </a>
-    <span class="header-onair"><span class="live-tag">On air</span> Berlin</span>
+    <div class="masthead-left">
+      <a class="brand" href="#top" aria-label="Tempo FM, Berlin radio home">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <rect x="1" y="1" width="24" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="6.5" y="13" width="2.5" height="6.5" rx="1" fill="currentColor"/>
+          <rect x="11.75" y="7" width="2.5" height="12.5" rx="1" fill="currentColor"/>
+          <rect x="17" y="10" width="2.5" height="9.5" rx="1" fill="currentColor"/>
+        </svg>
+        Tempo FM
+      </a>
+      <div class="masthead-meta">
+        <span class="signal-badge">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="2" y="9" width="2.5" height="5" rx="1" fill="currentColor"/>
+            <rect x="6.75" y="5" width="2.5" height="9" rx="1" fill="currentColor"/>
+            <rect x="11.5" y="2" width="2.5" height="12" rx="1" fill="currentColor"/>
+          </svg>
+          On air
+        </span>
+        <span id="berlin-date">Berlin</span>
+        <span class="mono masthead-clock" id="berlin-clock">00:00:00</span>
+      </div>
+    </div>
+
     <nav class="site-nav" aria-label="Primary">
       <a href="#channels">Channels</a>
       <a href="#schedule">Schedule</a>
-      <a href="#archive">Archive</a>
-      <a href="#membership">Support</a>
+      <a href="#shows">Recent shows</a>
+      <a href="#support">Support</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="hero-overline">Independent internet radio</p>
-        <h1 id="hero-title">Ambient radio for the small hours</h1>
-        <p class="hero-sub">Two channels, live around the clock. No ads, just people choosing records.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#listen" id="hero-listen">Listen live</a>
-          <a class="btn btn-quiet" href="#schedule">See this week's shows</a>
+    <div class="wrap">
+      <div class="hero-band">
+        <h1 id="hero-title">Berlin ambient radio, live every hour</h1>
+        <div class="hero-lead-col">
+          <p class="hero-sub">Two ad-free streams from Kreuzberg, chosen by human hosts around the clock.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" id="hero-play-btn">Listen to Channel 01</button>
+            <a class="btn btn-quiet" href="#schedule">Weekly schedule</a>
+          </div>
         </div>
-        <p class="hero-note">Free to listen. Kept online by listeners.</p>
       </div>
 
-      <div class="signal-panel" aria-label="Current broadcast">
-        <div class="signal-head">
-          <span class="mono" id="hero-channel">Channel 01 — Ambient</span>
-          <span class="live-tag">Live</span>
+      <div class="broadcast-deck" id="listen" role="region" aria-label="Live two-channel radio console">
+        <div class="deck-top">
+          <div class="channel-switcher" role="group" aria-label="Switch broadcast channel">
+            <button class="ch-tab" type="button" data-channel="1" aria-pressed="true">
+              <span class="mono">01</span> Ambient
+            </button>
+            <button class="ch-tab" type="button" data-channel="2" aria-pressed="false">
+              <span class="mono">02</span> Dub
+            </button>
+          </div>
+
+          <div class="deck-meta">
+            <span class="signal-badge">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="3" fill="currentColor"/>
+                <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5"/>
+              </svg>
+              <span id="deck-state-label">Broadcasting</span>
+            </span>
+            <span class="mono" id="deck-freq">Channel 01 — 24h stream</span>
+          </div>
         </div>
-        <p class="signal-title" id="hero-track">Nocturne Tape 04</p>
-        <p class="signal-host" id="hero-host">with Maren Lind</p>
-        <svg class="scope" viewBox="0 0 420 68" preserveAspectRatio="none" aria-hidden="true">
-          <path class="scope-baseline" d="M0 34 H420"/>
-          <path class="scope-wave" d="M0 34 L12 34 L20 22 L28 50 L36 14 L44 56 L52 28 L60 44 L68 8 L76 60 L84 30 L92 42 L100 20 L108 52 L116 34 L124 38 L132 24 L140 48 L148 16 L156 58 L164 32 L172 44 L180 26 L188 50 L196 36 L204 40 L212 18 L220 54 L228 30 L236 46 L244 22 L252 52 L260 36 L268 34 L276 26 L284 50 L292 20 L300 56 L308 32 L316 44 L324 28 L332 48 L340 38 L348 34 L356 30 L364 46 L372 24 L380 52 L388 34 L396 40 L404 28 L412 48 L420 34"/>
-        </svg>
-        <div class="signal-foot">
-          <span>Berlin <strong class="mono" id="berlin-clock">00:00</strong></span>
-          <span>On air 24 hours a day</span>
+
+        <div class="deck-main">
+          <button class="play-btn" id="play-toggle" type="button" aria-pressed="false" aria-label="Play Channel 01 stream">
+            <svg id="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>
+          </button>
+
+          <div class="deck-now">
+            <span class="deck-ch-name mono" id="deck-channel-label">Channel 01 — Ambient</span>
+            <h2 class="deck-show" id="deck-show">Nocturne Tape 04</h2>
+            <p class="deck-host" id="deck-host">with Maren Lind — slow ambient, tape loops, field drift</p>
+          </div>
+
+          <div class="deck-scope-wrap" aria-hidden="true">
+            <svg class="scope-svg" viewBox="0 0 360 54" preserveAspectRatio="none">
+              <path class="scope-base" d="M0 27 H360"/>
+              <path class="scope-line" id="scope-path" d="M0 27 L18 27 L27 18 L36 38 L45 14 L54 42 L63 22 L72 34 L81 10 L90 45 L99 24 L108 32 L117 17 L126 39 L135 27 L144 30 L153 20 L162 36 L171 13 L180 43 L189 25 L198 33 L207 21 L216 38 L225 28 L234 31 L243 16 L252 40 L261 24 L270 35 L279 18 L288 39 L297 28 L306 27 L315 21 L324 37 L333 17 L342 41 L351 27 L360 27"/>
+            </svg>
+            <div class="meter">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+
+          <div class="deck-controls">
+            <button class="mute-btn" id="mute-toggle" type="button" aria-pressed="false">Mute</button>
+            <label class="sr-only" for="volume">Master volume</label>
+            <input class="volume-slider" id="volume" type="range" min="0" max="100" value="70">
+            <span class="mono vol-readout" id="vol-readout">70%</span>
+          </div>
         </div>
+
+        <div class="deck-ledger">
+          <div class="ledger-cell">
+            <span class="ledger-k">On air — Channel 01</span>
+            <span class="ledger-v">Nocturne Tape 04 with Maren Lind</span>
+          </div>
+          <div class="ledger-cell">
+            <span class="ledger-k">On air — Channel 02</span>
+            <span class="ledger-v">Subterranean Dub with Kenji Sato</span>
+          </div>
+          <div class="ledger-cell">
+            <span class="ledger-k">Next live in Berlin</span>
+            <span class="ledger-v" id="next-live-readout">Room Tone at 21:00 CET</span>
+          </div>
+        </div>
+
+        <p class="deck-status" id="stream-status" role="status" aria-live="polite">Listener-supported web radio. Attach Icecast or HLS stream URLs on #stream to broadcast live audio.</p>
       </div>
     </div>
   </section>
@@ -791,157 +1319,298 @@
   <section class="section" id="channels" aria-labelledby="channels-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="channels-title">Two channels, one dial</h2>
-        <p>Both run all day. Pick a channel below or switch from the player at any time.</p>
+        <h2 id="channels-title">Two frequencies, curated by humans</h2>
+        <p>Both streams run 24 hours a day from our Kreuzberg room. Switch between them in the console or queue a channel below.</p>
       </div>
+
       <ol class="channel-list">
         <li class="channel-row">
           <span class="channel-index">01</span>
           <div class="channel-copy">
-            <h3>Channel 1 — Ambient</h3>
-            <p>Slow ambient, tape loops and late-night electronica. Curated by Maren Lind.</p>
+            <h3>Channel 01 — Ambient</h3>
+            <p>Tape loops, electroacoustic studies, environmental recordings, and long-form drift for deep focus or late nights.</p>
           </div>
-          <button class="btn btn-quiet" type="button" data-channel="1">Play channel 1</button>
+          <div class="channel-hosts">
+            <strong>Resident selectors</strong>
+            Maren Lind, Lior Ben-Ami, Anja Petri
+          </div>
+          <button class="btn btn-quiet channel-launch" type="button" data-channel="1">Tune Channel 01</button>
         </li>
         <li class="channel-row">
           <span class="channel-index">02</span>
           <div class="channel-copy">
-            <h3>Channel 2 — Dub</h3>
-            <p>Low-end dub, alterations and field recordings. Curated by Kenji Sato.</p>
+            <h3>Channel 02 — Dub</h3>
+            <p>Hardware dub plates, sub-bass meditations, slow-motion techno, and nocturnal studio sessions.</p>
           </div>
-          <button class="btn btn-quiet" type="button" data-channel="2">Play channel 2</button>
+          <div class="channel-hosts">
+            <strong>Resident selectors</strong>
+            Kenji Sato, Elias Voss, Toma Reiss
+          </div>
+          <button class="btn btn-quiet channel-launch" type="button" data-channel="2">Tune Channel 02</button>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="section schedule" id="schedule" aria-labelledby="schedule-title">
+  <section class="section section-surface" id="schedule" aria-labelledby="schedule-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="schedule-title">This week on Tempo FM</h2>
-        <p>Seven live shows, Monday through Sunday. All times are Berlin time.</p>
+        <div>
+          <h2 id="schedule-title">This week on Tempo FM</h2>
+          <p>Seven live transmissions across both channels. All times listed in Berlin time (CET/CEST).</p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter schedule by channel">
+          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All shows</button>
+          <button class="filter-btn" type="button" data-filter="1" aria-pressed="false">Channel 01</button>
+          <button class="filter-btn" type="button" data-filter="2" aria-pressed="false">Channel 02</button>
+        </div>
       </div>
-      <ol class="show-list">
-        <li class="show-row" data-day="Monday">
-          <span class="show-day">Monday</span><time class="show-time mono" datetime="19:00">19:00</time>
-          <span class="show-title">Night Shift</span><span class="show-host">Maren Lind — slow ambient selections</span>
+
+      <ol class="show-list" id="schedule-list">
+        <li class="show-row" data-day="Monday" data-channel="2">
+          <span class="show-day">Monday</span>
+          <time class="show-time mono" datetime="19:00">19:00–21:00</time>
+          <div class="show-main">
+            <span class="show-title">Night Shift</span>
+            <span class="show-desc">Slow techno, modular pulses, and dub chords</span>
+          </div>
+          <span class="show-host">Elias Voss</span>
+          <button class="tune-link" type="button" data-tune="2">Ch 02 Dub</button>
         </li>
-        <li class="show-row" data-day="Tuesday">
-          <span class="show-day">Tuesday</span><time class="show-time mono" datetime="20:00">20:00</time>
-          <span class="show-title">Tape Hiss</span><span class="show-host">Kenji Sato — dub plates and tape loops</span>
+        <li class="show-row" data-day="Tuesday" data-channel="1">
+          <span class="show-day">Tuesday</span>
+          <time class="show-time mono" datetime="20:00">20:00–22:00</time>
+          <div class="show-main">
+            <span class="show-title">Tape Studies</span>
+            <span class="show-desc">Reel-to-reel loops and quiet synthesis</span>
+          </div>
+          <span class="show-host">Maren Lind</span>
+          <button class="tune-link" type="button" data-tune="1">Ch 01 Ambient</button>
         </li>
-        <li class="show-row" data-day="Wednesday">
-          <span class="show-day">Wednesday</span><time class="show-time mono" datetime="19:00">19:00</time>
-          <span class="show-title">Room Tone</span><span class="show-host">Maren Lind — quiet electronic records</span>
+        <li class="show-row" data-day="Wednesday" data-channel="2">
+          <span class="show-day">Wednesday</span>
+          <time class="show-time mono" datetime="18:30">18:30–20:30</time>
+          <div class="show-main">
+            <span class="show-title">Subterranean Dub</span>
+            <span class="show-desc">Echo chambers, basslines, and late-evening plates</span>
+          </div>
+          <span class="show-host">Kenji Sato</span>
+          <button class="tune-link" type="button" data-tune="2">Ch 02 Dub</button>
         </li>
-        <li class="show-row" data-day="Thursday">
-          <span class="show-day">Thursday</span><time class="show-time mono" datetime="20:00">20:00</time>
-          <span class="show-title">Low Room</span><span class="show-host">Kenji Sato — bass, delay and dub</span>
+        <li class="show-row" data-day="Thursday" data-channel="1">
+          <span class="show-day">Thursday</span>
+          <time class="show-time mono" datetime="21:00">21:00–23:00</time>
+          <div class="show-main">
+            <span class="show-title">Room Tone</span>
+            <span class="show-desc">Field recordings, harmonic drones, and acoustic space</span>
+          </div>
+          <span class="show-host">Lior Ben-Ami</span>
+          <button class="tune-link" type="button" data-tune="1">Ch 01 Ambient</button>
         </li>
-        <li class="show-row" data-day="Friday">
-          <span class="show-day">Friday</span><time class="show-time mono" datetime="22:00">22:00</time>
-          <span class="show-title">Late Light</span><span class="show-host">Maren Lind — long Friday mix</span>
+        <li class="show-row" data-day="Friday" data-channel="1">
+          <span class="show-day">Friday</span>
+          <time class="show-time mono" datetime="22:00">22:00–00:00</time>
+          <div class="show-main">
+            <span class="show-title">Nocturne Tape 04</span>
+            <span class="show-desc">Long-form Friday midnight ambient broadcast</span>
+          </div>
+          <span class="show-host">Maren Lind</span>
+          <button class="tune-link" type="button" data-tune="1">Ch 01 Ambient</button>
         </li>
-        <li class="show-row" data-day="Saturday">
-          <span class="show-day">Saturday</span><time class="show-time mono" datetime="21:00">21:00</time>
-          <span class="show-title">Two Rooms</span><span class="show-host">Maren Lind and Kenji Sato — guest selections</span>
+        <li class="show-row" data-day="Saturday" data-channel="1">
+          <span class="show-day">Saturday</span>
+          <time class="show-time mono" datetime="16:00">16:00–18:00</time>
+          <div class="show-main">
+            <span class="show-title">Sunroom</span>
+            <span class="show-desc">Warm Balearic electronics and vinyl afternoons</span>
+          </div>
+          <span class="show-host">Anja Petri</span>
+          <button class="tune-link" type="button" data-tune="1">Ch 01 Ambient</button>
         </li>
-        <li class="show-row" data-day="Sunday">
-          <span class="show-day">Sunday</span><time class="show-time mono" datetime="18:00">18:00</time>
-          <span class="show-title">Sunday Drain</span><span class="show-host">Kenji Sato — wind-down dub</span>
+        <li class="show-row" data-day="Sunday" data-channel="2">
+          <span class="show-day">Sunday</span>
+          <time class="show-time mono" datetime="18:00">18:00–20:00</time>
+          <div class="show-main">
+            <span class="show-title">Sunday Drain</span>
+            <span class="show-desc">Downtempo dub and wind-down electronics</span>
+          </div>
+          <span class="show-host">Kenji Sato</span>
+          <button class="tune-link" type="button" data-tune="2">Ch 02 Dub</button>
         </li>
       </ol>
-      <p class="section-note">The listings above are a sample week. Send the station's real schedule to replace them.</p>
+
+      <div class="empty-schedule" id="schedule-empty" hidden>
+        <span>No scheduled shows match this channel filter.</span>
+        <button class="btn btn-quiet" type="button" id="reset-filter">Show all days</button>
+      </div>
+
+      <p class="section-note">Outside live show hours, automated selections from the Tempo FM library run continuously. Replace these listings with the station's weekly feed when deploying.</p>
     </div>
   </section>
 
-  <section class="section" id="archive" aria-labelledby="archive-title">
+  <section class="section" id="shows" aria-labelledby="shows-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="archive-title">From the archive</h2>
-        <p>Four mixes, kept for the nights between live shows.</p>
+        <h2 id="shows-title">Recent shows and tracklists</h2>
+        <p>Four recent broadcasts from the studio archive. Open any tracklist to inspect the full set.</p>
       </div>
+
       <ol class="archive-list">
         <li class="archive-row">
           <div class="archive-meta">
-            <h3>Nocturne Tape 01</h3>
-            <p class="archive-stamp"><span class="mono">14 Sep 2026</span><span class="mono">58 min</span></p>
+            <span class="archive-ep mono">Episode 044</span>
+            <h3>Klanglandschaft Kreuzberg IV (Studio Tape Dub)</h3>
+            <p class="archive-by">Hosted by Maren Lind on Channel 01</p>
+            <div class="archive-facts mono">
+              <span>27 Nov 2026</span>
+              <span>64 min</span>
+              <span>6 tracks</span>
+            </div>
           </div>
-          <div>
+          <div class="archive-tracks">
             <ol class="track-preview">
-              <li><span class="track-no mono">01</span><span><span class="track-name">Slow Margin</span> — <span class="track-artist">Hana Voss</span></span></li>
-              <li><span class="track-no mono">02</span><span><span class="track-name">Blue Hour</span> — <span class="track-artist">Maren Lind</span></span></li>
-              <li><span class="track-no mono">03</span><span><span class="track-name">Tape Loop No. 3</span> — <span class="track-artist">Kenji Sato</span></span></li>
+              <li>
+                <span class="track-no mono">01</span>
+                <span class="track-text"><span class="track-name">Spätkauf Rain Over Kottbusser Damm (Extended Version)</span> — <span class="track-artist">Maren Lind</span></span>
+                <span class="track-dur mono">09:14</span>
+              </li>
+              <li>
+                <span class="track-no mono">02</span>
+                <span class="track-text"><span class="track-name">Slow Margin</span> — <span class="track-artist">Hana Voss</span></span>
+                <span class="track-dur mono">07:48</span>
+              </li>
+              <li>
+                <span class="track-no mono">03</span>
+                <span class="track-text"><span class="track-name">Tape Loop No. 3</span> — <span class="track-artist">Kenji Sato</span></span>
+                <span class="track-dur mono">11:02</span>
+              </li>
             </ol>
             <details>
-              <summary>Full tracklist</summary>
-              <ol class="full-tracklist mono">
-                <li>04 — Weightless Passage — Ines Aalto</li>
-                <li>05 — Low Tide Radio — Osk Brewer</li>
-                <li>06 — Return Signal — Maren Lind</li>
+              <summary>Show full tracklist (6 tracks)</summary>
+              <ol class="full-tracklist">
+                <li><span class="track-no mono">04</span><span>Weightless Passage — Ines Aalto</span><span class="track-dur mono">10:35</span></li>
+                <li><span class="track-no mono">05</span><span>Low Tide Radio — Osk Brewer</span><span class="track-dur mono">12:19</span></li>
+                <li><span class="track-no mono">06</span><span>Return Signal — Maren Lind</span><span class="track-dur mono">13:02</span></li>
               </ol>
             </details>
           </div>
         </li>
+
         <li class="archive-row">
           <div class="archive-meta">
-            <h3>Concrete Bloom</h3>
-            <p class="archive-stamp"><span class="mono">07 Sep 2026</span><span class="mono">62 min</span></p>
+            <span class="archive-ep mono">Episode 043</span>
+            <h3>Concrete Garden</h3>
+            <p class="archive-by">Hosted by Kenji Sato on Channel 02</p>
+            <div class="archive-facts mono">
+              <span>16 Nov 2026</span>
+              <span>55 min</span>
+              <span>6 tracks</span>
+            </div>
           </div>
-          <div>
+          <div class="archive-tracks">
             <ol class="track-preview">
-              <li><span class="track-no mono">01</span><span><span class="track-name">Concrete Bloom</span> — <span class="track-artist">Lior Fenn</span></span></li>
-              <li><span class="track-no mono">02</span><span><span class="track-name">Half Light</span> — <span class="track-artist">Maren Lind</span></span></li>
-              <li><span class="track-no mono">03</span><span><span class="track-name">Grain Study</span> — <span class="track-artist">Kenji Sato</span></span></li>
+              <li>
+                <span class="track-no mono">01</span>
+                <span class="track-text"><span class="track-name">Underpass</span> — <span class="track-artist">Kenji Sato</span></span>
+                <span class="track-dur mono">08:22</span>
+              </li>
+              <li>
+                <span class="track-no mono">02</span>
+                <span class="track-text"><span class="track-name">Basement Dub</span> — <span class="track-artist">Osk Brewer</span></span>
+                <span class="track-dur mono">09:40</span>
+              </li>
+              <li>
+                <span class="track-no mono">03</span>
+                <span class="track-text"><span class="track-name">Wire and Echo</span> — <span class="track-artist">Lior Ben-Ami</span></span>
+                <span class="track-dur mono">07:55</span>
+              </li>
             </ol>
             <details>
-              <summary>Full tracklist</summary>
-              <ol class="full-tracklist mono">
-                <li>04 — Soft Machinery — Hana Voss</li>
-                <li>05 — Window Air — Toma Reiss</li>
-                <li>06 — After Rain — Ines Aalto</li>
+              <summary>Show full tracklist (6 tracks)</summary>
+              <ol class="full-tracklist">
+                <li><span class="track-no mono">04</span><span>Night Bus — Toma Reiss</span><span class="track-dur mono">09:11</span></li>
+                <li><span class="track-no mono">05</span><span>Pressure Drop Room — Kenji Sato</span><span class="track-dur mono">10:44</span></li>
+                <li><span class="track-no mono">06</span><span>Last Train Home — Hana Voss</span><span class="track-dur mono">09:08</span></li>
               </ol>
             </details>
           </div>
         </li>
+
         <li class="archive-row">
           <div class="archive-meta">
-            <h3>Subterranean Dub 07</h3>
-            <p class="archive-stamp"><span class="mono">31 Aug 2026</span><span class="mono">55 min</span></p>
+            <span class="archive-ep mono">Episode 042</span>
+            <h3>Night Bus, No Destination</h3>
+            <p class="archive-by">Hosted by Elias Voss on Channel 02</p>
+            <div class="archive-facts mono">
+              <span>02 Nov 2026</span>
+              <span>62 min</span>
+              <span>6 tracks</span>
+            </div>
           </div>
-          <div>
+          <div class="archive-tracks">
             <ol class="track-preview">
-              <li><span class="track-no mono">01</span><span><span class="track-name">Underpass</span> — <span class="track-artist">Kenji Sato</span></span></li>
-              <li><span class="track-no mono">02</span><span><span class="track-name">Basement Dub</span> — <span class="track-artist">Osk Brewer</span></span></li>
-              <li><span class="track-no mono">03</span><span><span class="track-name">Wire and Echo</span> — <span class="track-artist">Lior Fenn</span></span></li>
+              <li>
+                <span class="track-no mono">01</span>
+                <span class="track-text"><span class="track-name">Last Stop</span> — <span class="track-artist">Elias Voss</span></span>
+                <span class="track-dur mono">09:58</span>
+              </li>
+              <li>
+                <span class="track-no mono">02</span>
+                <span class="track-text"><span class="track-name">Window Lights</span> — <span class="track-artist">Anja Petri</span></span>
+                <span class="track-dur mono">10:36</span>
+              </li>
+              <li>
+                <span class="track-no mono">03</span>
+                <span class="track-text"><span class="track-name">Empty Carriage</span> — <span class="track-artist">Elias Voss</span></span>
+                <span class="track-dur mono">11:12</span>
+              </li>
             </ol>
             <details>
-              <summary>Full tracklist</summary>
-              <ol class="full-tracklist mono">
-                <li>04 — Night Bus — Toma Reiss</li>
-                <li>05 — Pressure Drop Room — Kenji Sato</li>
-                <li>06 — Last Train Home — Hana Voss</li>
+              <summary>Show full tracklist (6 tracks)</summary>
+              <ol class="full-tracklist">
+                <li><span class="track-no mono">04</span><span>Soft Machinery — Hana Voss</span><span class="track-dur mono">09:44</span></li>
+                <li><span class="track-no mono">05</span><span>Window Air — Toma Reiss</span><span class="track-dur mono">10:20</span></li>
+                <li><span class="track-no mono">06</span><span>After Rain — Ines Aalto</span><span class="track-dur mono">10:10</span></li>
               </ol>
             </details>
           </div>
         </li>
+
         <li class="archive-row">
           <div class="archive-meta">
+            <span class="archive-ep mono">Episode 041</span>
             <h3>Afterglow Session</h3>
-            <p class="archive-stamp"><span class="mono">17 Aug 2026</span><span class="mono">64 min</span></p>
+            <p class="archive-by">Hosted by Anja Petri on Channel 01</p>
+            <div class="archive-facts mono">
+              <span>18 Oct 2026</span>
+              <span>58 min</span>
+              <span>6 tracks</span>
+            </div>
           </div>
-          <div>
+          <div class="archive-tracks">
             <ol class="track-preview">
-              <li><span class="track-no mono">01</span><span><span class="track-name">Afterglow</span> — <span class="track-artist">Maren Lind</span></span></li>
-              <li><span class="track-no mono">02</span><span><span class="track-name">Quiet Voltage</span> — <span class="track-artist">Ines Aalto</span></span></li>
-              <li><span class="track-no mono">03</span><span><span class="track-name">Slow Return</span> — <span class="track-artist">Hana Voss</span></span></li>
+              <li>
+                <span class="track-no mono">01</span>
+                <span class="track-text"><span class="track-name">Tape Hiss Ritual</span> — <span class="track-artist">Anja Petri</span></span>
+                <span class="track-dur mono">08:41</span>
+              </li>
+              <li>
+                <span class="track-no mono">02</span>
+                <span class="track-text"><span class="track-name">Quiet Voltage</span> — <span class="track-artist">Ines Aalto</span></span>
+                <span class="track-dur mono">10:26</span>
+              </li>
+              <li>
+                <span class="track-no mono">03</span>
+                <span class="track-text"><span class="track-name">Warm Static</span> — <span class="track-artist">Lior Ben-Ami</span></span>
+                <span class="track-dur mono">09:18</span>
+              </li>
             </ol>
             <details>
-              <summary>Full tracklist</summary>
-              <ol class="full-tracklist mono">
-                <li>04 — Blue Room — Lior Fenn</li>
-                <li>05 — Tape Seam — Kenji Sato</li>
-                <li>06 — Closing Time — Maren Lind</li>
+              <summary>Show full tracklist (6 tracks)</summary>
+              <ol class="full-tracklist">
+                <li><span class="track-no mono">04</span><span>Blue Room — Lior Ben-Ami</span><span class="track-dur mono">09:50</span></li>
+                <li><span class="track-no mono">05</span><span>Tape Seam — Kenji Sato</span><span class="track-dur mono">10:05</span></li>
+                <li><span class="track-no mono">06</span><span>Closing Time — Maren Lind</span><span class="track-dur mono">09:40</span></li>
               </ol>
             </details>
           </div>
@@ -950,33 +1619,48 @@
     </div>
   </section>
 
-  <section class="section" id="membership" aria-labelledby="membership-title">
+  <section class="section section-surface" id="support" aria-labelledby="support-title">
     <div class="wrap">
-      <h2 id="membership-title">Keep the signal on</h2>
-      <p class="lead">Tempo FM has no ads and no sponsors. Members pay for the stream, the records and the studio time.</p>
-      <p class="statement">No ads, <span>ever.</span></p>
-      <div class="tier-grid">
+      <div class="support-statement">
+        <h2 id="support-title">No ads, <span>ever.</span></h2>
+        <p>Tempo FM runs without brand sponsors or pre-roll ads. Listener memberships fund streaming bandwidth, Berlin studio rent, and artist stipends.</p>
+      </div>
+
+      <div class="support-grid">
+        <div class="support-costs">
+          <div>
+            <h3>Where listener support goes</h3>
+            <ul class="cost-list">
+              <li><strong>24/7 audio bandwidth</strong>Keeps both streams uncompressed and online without ad breaks.</li>
+              <li><strong>Resident host stipends</strong>Pays selectors and guest musicians fairly for every live set.</li>
+              <li><strong>Kreuzberg studio upkeep</strong>Covers room rent, tape decks, and broadcast licensing.</li>
+            </ul>
+          </div>
+          <p class="section-note">Free to listen for everyone. Join only if Tempo FM earns a place in your week.</p>
+        </div>
+
         <div class="tier">
           <h3 class="tier-name">Supporter</h3>
           <p class="tier-price">€5 <small>per month</small></p>
-          <p class="tier-plain">Keeps the stream online.</p>
-          <ul>
-            <li>Members-only archive mixes</li>
-            <li>Monthly tracklist email</li>
-            <li>Your name on the credits page</li>
+          <p class="tier-plain">Keeps both live streams online.</p>
+          <ul class="tier-perks">
+            <li>Full access to recorded archive sets</li>
+            <li>Monthly tracklist dispatch by email</li>
+            <li>Name listed in quarterly studio credits</li>
           </ul>
-          <a class="btn btn-quiet" href="mailto:members@tempofm.example?subject=Supporter%20membership">Email to join as supporter</a>
+          <button class="btn btn-quiet pledge-btn" type="button" data-tier="Supporter" data-price="€5 per month">Join as Supporter</button>
         </div>
-        <div class="tier">
+
+        <div class="tier tier-featured">
           <h3 class="tier-name">Patron</h3>
           <p class="tier-price">€12 <small>per month</small></p>
-          <p class="tier-plain">Helps pay the artists who play here.</p>
-          <ul>
-            <li>Everything in Supporter</li>
-            <li>Early access to new mixes</li>
-            <li>One guest mix request each month</li>
+          <p class="tier-plain">Directly funds resident and guest fees.</p>
+          <ul class="tier-perks">
+            <li>Everything included in Supporter</li>
+            <li>Early access to new studio recordings</li>
+            <li>One monthly guest mix or mood request</li>
           </ul>
-          <a class="btn btn-primary" href="mailto:members@tempofm.example?subject=Patron%20membership">Email to join as patron</a>
+          <button class="btn btn-primary pledge-btn" type="button" data-tier="Patron" data-price="€12 per month">Join as Patron</button>
         </div>
       </div>
     </div>
@@ -987,165 +1671,235 @@
   <div class="wrap footer-grid">
     <div>
       <a class="brand" href="#top">
-        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-          <rect x="1" y="1" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
-          <rect x="7" y="14" width="3" height="7" rx="1" fill="currentColor"/>
-          <rect x="12.5" y="8" width="3" height="13" rx="1" fill="currentColor"/>
-          <rect x="18" y="11" width="3" height="10" rx="1" fill="currentColor"/>
+        <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
+          <rect x="1" y="1" width="24" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="6.5" y="13" width="2.5" height="6.5" rx="1" fill="currentColor"/>
+          <rect x="11.75" y="7" width="2.5" height="12.5" rx="1" fill="currentColor"/>
+          <rect x="17" y="10" width="2.5" height="9.5" rx="1" fill="currentColor"/>
         </svg>
         Tempo FM
       </a>
-      <p class="footer-note lead">Independent, listener-supported radio from Berlin. On air around the clock.</p>
+      <p class="footer-note">Independent, listener-supported ambient and electronic radio broadcasting 24/7 from Kreuzberg, Berlin.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="#channels">Channels</a>
       <a href="#schedule">Schedule</a>
-      <a href="#archive">Archive</a>
-      <a href="#membership">Support</a>
+      <a href="#shows">Recent shows</a>
+      <a href="#support">Support</a>
     </nav>
   </div>
   <div class="wrap">
-    <p class="footer-fine">Design preview: the audio stream and membership email addresses are not connected yet. The sample schedule is ready to be replaced.</p>
+    <p class="footer-fine">Standalone station preview: connect your live Icecast or HLS stream URLs on the audio#stream element to enable live audio playback, and replace the illustrative schedule and placeholder email (members@tempofm.example) before launch.</p>
   </div>
 </footer>
 
-<audio id="stream" preload="none" data-stream-url=""></audio>
+<audio id="stream" preload="none" data-stream-1="" data-stream-2=""></audio>
 
-<div class="player" id="listen" role="region" aria-label="Live radio player">
-  <div class="wrap player-inner">
-    <div class="player-channels" role="group" aria-label="Choose a channel">
-      <button class="channel-btn" type="button" data-channel="1" aria-pressed="true"><span class="mono">01</span> Ambient</button>
-      <button class="channel-btn" type="button" data-channel="2" aria-pressed="false"><span class="mono">02</span> Dub</button>
+<div class="mini-player" id="mini-player" role="region" aria-label="Docked stream controls" aria-hidden="true">
+  <div class="wrap mini-inner">
+    <div class="mini-channels" role="group" aria-label="Quick channel switch">
+      <button class="mini-ch-btn" type="button" data-channel="1" aria-pressed="true" tabindex="-1"><span class="mono">01</span> Ambient</button>
+      <button class="mini-ch-btn" type="button" data-channel="2" aria-pressed="false" tabindex="-1"><span class="mono">02</span> Dub</button>
     </div>
-    <div class="player-now">
-      <span class="player-now-label">Now playing <span class="live-tag">Live</span></span>
-      <span class="player-track" id="player-track">Nocturne Tape 04</span>
-      <span class="player-host" id="player-host">with Maren Lind</span>
+    <div class="mini-now">
+      <span class="mini-title" id="mini-title">Nocturne Tape 04</span>
+      <span class="mini-host" id="mini-host">Channel 01 — Maren Lind</span>
     </div>
-    <button class="play-btn" id="play-toggle" type="button" aria-pressed="false" aria-label="Play live stream">
-      <svg id="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
-      <svg id="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>
-    </button>
     <div class="meter" aria-hidden="true">
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
-    <div class="player-side">
-      <button class="icon-btn" id="mute-toggle" type="button" aria-pressed="false">Mute</button>
-      <label class="sr-only" for="volume">Volume</label>
-      <input class="volume" id="volume" type="range" min="0" max="100" value="70">
-    </div>
+    <button class="mini-play-btn" id="mini-play-toggle" type="button" aria-pressed="false" aria-label="Play Channel 01 stream" tabindex="-1">
+      <svg id="mini-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+      <svg id="mini-icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="currentColor" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>
+    </button>
+    <a class="mini-top-link" href="#listen" tabindex="-1">Console ↑</a>
   </div>
-  <p class="player-status" id="player-status" role="status" aria-live="polite"></p>
 </div>
+
+<dialog class="pledge-dialog" id="pledge-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head">
+    <h3 id="dialog-title">Join Tempo FM</h3>
+    <button class="dialog-close" type="button" id="dialog-close" aria-label="Close membership dialog">×</button>
+  </div>
+  <p class="dialog-body" id="dialog-summary">Online card checkout is not wired in this standalone preview. Email our studio desk to set up your monthly membership.</p>
+  <div class="dialog-email-row">
+    <span class="mono" id="dialog-email">members@tempofm.example</span>
+    <button class="btn btn-quiet" type="button" id="copy-email-btn">Copy address</button>
+  </div>
+  <div class="dialog-actions">
+    <a class="btn btn-primary" id="dialog-mailto" href="mailto:members@tempofm.example">Open email draft</a>
+    <button class="btn btn-quiet" type="button" id="dialog-cancel">Close</button>
+  </div>
+</dialog>
 
 <script>
 (function () {
   "use strict";
 
   var channels = {
-    "1": { number: "01", name: "Ambient", track: "Nocturne Tape 04", host: "with Maren Lind" },
-    "2": { number: "02", name: "Dub", track: "Subterranean Dub", host: "with Kenji Sato" }
+    "1": {
+      number: "01",
+      name: "Ambient",
+      show: "Nocturne Tape 04",
+      host: "with Maren Lind — slow ambient, tape loops, field drift",
+      shortHost: "Channel 01 — Maren Lind",
+      wave: "M0 27 L18 27 L27 18 L36 38 L45 14 L54 42 L63 22 L72 34 L81 10 L90 45 L99 24 L108 32 L117 17 L126 39 L135 27 L144 30 L153 20 L162 36 L171 13 L180 43 L189 25 L198 33 L207 21 L216 38 L225 28 L234 31 L243 16 L252 40 L261 24 L270 35 L279 18 L288 39 L297 28 L306 27 L315 21 L324 37 L333 17 L342 41 L351 27 L360 27"
+    },
+    "2": {
+      number: "02",
+      name: "Dub",
+      show: "Subterranean Dub",
+      host: "with Kenji Sato — sub-bass, dub plates, late-night selections",
+      shortHost: "Channel 02 — Kenji Sato",
+      wave: "M0 27 L12 27 L20 12 L28 44 L36 27 L48 27 L56 8 L64 46 L72 27 L84 27 L92 15 L100 40 L108 27 L120 27 L128 6 L136 48 L144 27 L156 27 L164 16 L172 39 L180 27 L192 27 L200 10 L208 45 L216 27 L228 27 L236 17 L244 38 L252 27 L264 27 L272 9 L280 46 L288 27 L300 27 L308 18 L316 37 L324 27 L336 27 L344 13 L352 42 L360 27"
+    }
   };
 
-  var player = document.getElementById("listen");
+  var stream = document.getElementById("stream");
+  var deck = document.getElementById("listen");
+  var mini = document.getElementById("mini-player");
   var playToggle = document.getElementById("play-toggle");
+  var miniPlayToggle = document.getElementById("mini-play-toggle");
+  var heroPlayBtn = document.getElementById("hero-play-btn");
   var iconPlay = document.getElementById("icon-play");
   var iconPause = document.getElementById("icon-pause");
-  var status = document.getElementById("player-status");
-  var stream = document.getElementById("stream");
-  var volume = document.getElementById("volume");
+  var miniIconPlay = document.getElementById("mini-icon-play");
+  var miniIconPause = document.getElementById("mini-icon-pause");
+  var statusEl = document.getElementById("stream-status");
+  var stateLabel = document.getElementById("deck-state-label");
+  var scopePath = document.getElementById("scope-path");
   var muteToggle = document.getElementById("mute-toggle");
-  var streamUrl = stream.dataset.streamUrl || "";
+  var volume = document.getElementById("volume");
+  var volReadout = document.getElementById("vol-readout");
 
-  var channelButtons = Array.prototype.slice.call(document.querySelectorAll(".channel-btn"));
-  var channelLaunchers = Array.prototype.slice.call(document.querySelectorAll(".channel-row [data-channel]"));
-  var isPlaying = false;
+  var channelButtons = Array.prototype.slice.call(document.querySelectorAll("[data-channel]"));
   var currentChannel = "1";
+  var isPlaying = false;
 
-  function setChannel(id) {
+  function getStreamUrl(ch) {
+    return ch === "2" ? (stream.dataset.stream2 || "") : (stream.dataset.stream1 || "");
+  }
+
+  function updatePlayUI() {
+    deck.classList.toggle("is-playing", isPlaying);
+    mini.classList.toggle("is-playing", isPlaying);
+    iconPlay.hidden = isPlaying;
+    iconPause.hidden = !isPlaying;
+    miniIconPlay.hidden = isPlaying;
+    miniIconPause.hidden = !isPlaying;
+
+    var ch = channels[currentChannel];
+    var actionLabel = (isPlaying ? "Pause Channel " : "Play Channel ") + ch.number + " stream";
+    playToggle.setAttribute("aria-pressed", String(isPlaying));
+    playToggle.setAttribute("aria-label", actionLabel);
+    miniPlayToggle.setAttribute("aria-pressed", String(isPlaying));
+    miniPlayToggle.setAttribute("aria-label", actionLabel);
+    heroPlayBtn.textContent = isPlaying ? "Pause Channel " + ch.number : "Listen to Channel " + ch.number;
+    stateLabel.textContent = isPlaying ? "Listening live" : "Broadcasting";
+  }
+
+  function setChannel(id, autoStart) {
     var data = channels[id];
     if (!data) return;
     currentChannel = id;
 
-    document.getElementById("player-track").textContent = data.track;
-    document.getElementById("player-host").textContent = data.host;
-    document.getElementById("hero-track").textContent = data.track;
-    document.getElementById("hero-host").textContent = data.host;
-    document.getElementById("hero-channel").textContent = "Channel " + data.number + " — " + data.name;
+    document.getElementById("deck-channel-label").textContent = "Channel " + data.number + " — " + data.name;
+    document.getElementById("deck-freq").textContent = "Channel " + data.number + " — 24h stream";
+    document.getElementById("deck-show").textContent = data.show;
+    document.getElementById("deck-host").textContent = data.host;
+    document.getElementById("mini-title").textContent = data.show;
+    document.getElementById("mini-host").textContent = data.shortHost;
+    scopePath.setAttribute("d", data.wave);
 
-    channelButtons.forEach(function (button) {
-      button.setAttribute("aria-pressed", String(button.dataset.channel === id));
+    channelButtons.forEach(function (btn) {
+      if (btn.classList.contains("ch-tab") || btn.classList.contains("mini-ch-btn")) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.channel === id));
+      }
     });
-  }
 
-  function renderPlayback() {
-    player.classList.toggle("is-playing", isPlaying);
-    iconPlay.hidden = isPlaying;
-    iconPause.hidden = !isPlaying;
-    playToggle.setAttribute("aria-pressed", String(isPlaying));
-    playToggle.setAttribute("aria-label", isPlaying ? "Pause live stream" : "Play live stream");
-  }
-
-  function showStatus(message) {
-    status.textContent = message;
+    if (autoStart) {
+      startPlayback();
+    } else if (isPlaying) {
+      startPlayback();
+    } else {
+      updatePlayUI();
+      statusEl.textContent = "Tuned to Channel " + data.number + " (" + data.name + "). Press Play or attach live stream URLs on #stream.";
+    }
   }
 
   function startPlayback() {
-    isPlaying = true;
-    renderPlayback();
+    var url = getStreamUrl(currentChannel);
+    var ch = channels[currentChannel];
 
-    if (streamUrl) {
-      if (!stream.src) stream.src = streamUrl;
-      var attempt = stream.play();
-      if (attempt && typeof attempt.catch === "function") {
-        attempt.then(function () {
-          showStatus("Playing Channel " + channels[currentChannel].number + " live from Berlin.");
-        }).catch(function () {
-          isPlaying = false;
-          renderPlayback();
-          showStatus("The stream could not start. Check the connection, then press play again.");
-        });
-      } else {
-        showStatus("Playing Channel " + channels[currentChannel].number + " live from Berlin.");
-      }
+    if (!url) {
+      isPlaying = false;
+      updatePlayUI();
+      statusEl.textContent = "Channel " + ch.number + " selected — no live stream URL is connected to #stream in this standalone file.";
+      return;
+    }
+
+    stateLabel.textContent = "Connecting…";
+    statusEl.textContent = "Connecting to Channel " + ch.number + " (" + ch.name + ")…";
+    if (stream.src !== url) {
+      stream.src = url;
+    }
+
+    var attempt = stream.play();
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(function () {
+        isPlaying = true;
+        updatePlayUI();
+        statusEl.textContent = "Playing Channel " + ch.number + " (" + ch.name + ") live from Berlin.";
+      }).catch(function () {
+        isPlaying = false;
+        updatePlayUI();
+        statusEl.textContent = "Could not start Channel " + ch.number + " — check your connection and press Play to try again.";
+      });
     } else {
-      showStatus("Preview only. Add the station's stream URL to hear audio.");
+      isPlaying = true;
+      updatePlayUI();
+      statusEl.textContent = "Playing Channel " + ch.number + " (" + ch.name + ") live from Berlin.";
     }
   }
 
   function stopPlayback() {
     isPlaying = false;
-    renderPlayback();
     stream.pause();
-    showStatus("");
+    updatePlayUI();
+    statusEl.textContent = "Paused Channel " + channels[currentChannel].number + ".";
   }
 
-  playToggle.addEventListener("click", function () {
+  function togglePlayback() {
     if (isPlaying) stopPlayback();
     else startPlayback();
-  });
+  }
 
-  channelButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
-      setChannel(button.dataset.channel);
+  playToggle.addEventListener("click", togglePlayback);
+  miniPlayToggle.addEventListener("click", togglePlayback);
+  heroPlayBtn.addEventListener("click", togglePlayback);
+
+  channelButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var shouldStart = btn.classList.contains("channel-launch");
+      setChannel(btn.dataset.channel, shouldStart);
+      if (shouldStart) {
+        deck.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      }
     });
   });
 
-  channelLaunchers.forEach(function (button) {
-    button.addEventListener("click", function () {
-      setChannel(button.dataset.channel);
-      if (!isPlaying) startPlayback();
-      window.location.hash = "listen";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tune]"), function (btn) {
+    btn.addEventListener("click", function () {
+      setChannel(btn.dataset.tune, false);
+      deck.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
       playToggle.focus();
     });
   });
 
-  document.getElementById("hero-listen").addEventListener("click", function () {
-    if (!isPlaying) startPlayback();
-  });
-
   volume.addEventListener("input", function () {
-    stream.volume = Number(volume.value) / 100;
+    var val = Number(volume.value);
+    stream.volume = val / 100;
+    volReadout.textContent = val + "%";
   });
   stream.volume = Number(volume.value) / 100;
 
@@ -1155,24 +1909,146 @@
     muteToggle.textContent = stream.muted ? "Unmute" : "Mute";
   });
 
-  var clock = document.getElementById("berlin-clock");
-  var timeFormat = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false
+  /* ---------- Docked Mini-Player Visibility (Never Covers 1280x800 Fold) ---------- */
+  if ("IntersectionObserver" in window) {
+    var miniObserver = new IntersectionObserver(function (entries) {
+      var entry = entries[0];
+      var show = !entry.isIntersecting && window.scrollY > 120;
+      mini.classList.toggle("is-visible", show);
+      mini.setAttribute("aria-hidden", String(!show));
+      Array.prototype.forEach.call(mini.querySelectorAll("button, a"), function (el) {
+        el.tabIndex = show ? 0 : -1;
+      });
+    }, { threshold: 0.05 });
+    miniObserver.observe(deck);
+  }
+
+  /* ---------- Berlin Clock, Date & Schedule Highlight ---------- */
+  var clockEl = document.getElementById("berlin-clock");
+  var dateEl = document.getElementById("berlin-date");
+  var nextLiveEl = document.getElementById("next-live-readout");
+
+  var timeFmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
   });
-  var dayFormat = new Intl.DateTimeFormat("en-US", {
+  var dateFmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", weekday: "short", day: "numeric", month: "short"
+  });
+  var dayFmt = new Intl.DateTimeFormat("en-US", {
     timeZone: "Europe/Berlin", weekday: "long"
   });
 
-  function updateClock() {
-    clock.textContent = timeFormat.format(new Date());
-    var today = dayFormat.format(new Date());
+  var scheduleLookup = {
+    Monday: "Night Shift at 19:00 CET",
+    Tuesday: "Tape Studies at 20:00 CET",
+    Wednesday: "Subterranean Dub at 18:30 CET",
+    Thursday: "Room Tone at 21:00 CET",
+    Friday: "Nocturne Tape 04 at 22:00 CET",
+    Saturday: "Sunroom at 16:00 CET",
+    Sunday: "Sunday Drain at 18:00 CET"
+  };
+
+  function updateBerlinTime() {
+    var now = new Date();
+    clockEl.textContent = timeFmt.format(now);
+    dateEl.textContent = "Berlin, " + dateFmt.format(now);
+    var today = dayFmt.format(now);
+    if (scheduleLookup[today]) {
+      nextLiveEl.textContent = scheduleLookup[today];
+    }
+
     Array.prototype.forEach.call(document.querySelectorAll(".show-row"), function (row) {
-      row.classList.toggle("is-today", row.dataset.day === today);
+      var isToday = row.dataset.day === today;
+      row.classList.toggle("is-today", isToday);
+      var dayCell = row.querySelector(".show-day");
+      var existingBadge = dayCell.querySelector(".today-mark");
+      if (isToday && !existingBadge) {
+        var mark = document.createElement("span");
+        mark.className = "today-mark";
+        mark.textContent = "Today";
+        dayCell.appendChild(mark);
+      } else if (!isToday && existingBadge) {
+        existingBadge.remove();
+      }
     });
   }
+  updateBerlinTime();
+  window.setInterval(updateBerlinTime, 1000);
 
-  updateClock();
-  window.setInterval(updateClock, 30000);
+  /* ---------- Schedule Channel Filter ---------- */
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+  var scheduleRows = Array.prototype.slice.call(document.querySelectorAll(".show-row"));
+  var scheduleEmpty = document.getElementById("schedule-empty");
+
+  function applyScheduleFilter(filter) {
+    var visibleCount = 0;
+    filterButtons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.filter === filter));
+    });
+    scheduleRows.forEach(function (row) {
+      var match = filter === "all" || row.dataset.channel === filter;
+      row.hidden = !match;
+      if (match) visibleCount += 1;
+    });
+    scheduleEmpty.hidden = visibleCount > 0;
+  }
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyScheduleFilter(btn.dataset.filter);
+    });
+  });
+  document.getElementById("reset-filter").addEventListener("click", function () {
+    applyScheduleFilter("all");
+  });
+
+  /* ---------- Supporter Pledge Dialog ---------- */
+  var dialog = document.getElementById("pledge-dialog");
+  var dialogTitle = document.getElementById("dialog-title");
+  var dialogSummary = document.getElementById("dialog-summary");
+  var dialogMailto = document.getElementById("dialog-mailto");
+  var copyBtn = document.getElementById("copy-email-btn");
+  var lastTrigger = null;
+
+  Array.prototype.forEach.call(document.querySelectorAll(".pledge-btn"), function (btn) {
+    btn.addEventListener("click", function () {
+      lastTrigger = btn;
+      var tier = btn.dataset.tier;
+      var price = btn.dataset.price;
+      dialogTitle.textContent = tier + " (" + price + ")";
+      dialogSummary.textContent = "Online card billing is not connected in this standalone preview. Write to our Berlin studio desk to activate a " + tier + " pledge.";
+      dialogMailto.href = "mailto:members@tempofm.example?subject=" + encodeURIComponent(tier + " membership (" + price + ")");
+      copyBtn.textContent = "Copy address";
+      if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+      } else {
+        window.location.href = dialogMailto.href;
+      }
+    });
+  });
+
+  function closeDialog() {
+    if (dialog.open) dialog.close();
+    if (lastTrigger) lastTrigger.focus();
+  }
+  document.getElementById("dialog-close").addEventListener("click", closeDialog);
+  document.getElementById("dialog-cancel").addEventListener("click", closeDialog);
+  dialog.addEventListener("click", function (e) {
+    if (e.target === dialog) closeDialog();
+  });
+
+  copyBtn.addEventListener("click", function () {
+    var addr = "members@tempofm.example";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(function () {
+        copyBtn.textContent = "Copied";
+      }).catch(function () {
+        copyBtn.textContent = "Copy manually above";
+      });
+    } else {
+      copyBtn.textContent = "Copy manually above";
+    }
+  });
 })();
 </script>
 </body>
