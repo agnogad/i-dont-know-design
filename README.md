@@ -4,15 +4,25 @@
   <strong>Zero-jargon AI design skill for developers who build great software and say <em>"I don't know design."</em></strong><br>
   Build new UIs, fix AI-generated slop, and audit Web &amp; Native Mobile apps — with plain-English explanations of <em>why</em> every choice works.<br>
   <a href="https://agnogad.github.io/i-dont-know-design/"><strong>Live landing page (built with idnd) →</strong></a> ·
-  <a href="https://agnogad.github.io/i-dont-know-design/examples/"><strong>Interactive Examples Library (24 live A/B builds) →</strong></a>
+  <a href="https://agnogad.github.io/i-dont-know-design/examples/"><strong>Interactive Examples Library (24 live A/B builds) →</strong></a><br>
+  <sub>
+    Landing page style editions:
+    <a href="https://agnogad.github.io/i-dont-know-design/styles/swiss/">Swiss</a> ·
+    <a href="https://agnogad.github.io/i-dont-know-design/styles/materialyou/">Material You</a> ·
+    <a href="https://agnogad.github.io/i-dont-know-design/styles/monochrome/">Monochrome</a> ·
+    <a href="https://agnogad.github.io/i-dont-know-design/styles/hig/">Apple HIG</a> ·
+    <a href="https://agnogad.github.io/i-dont-know-design/styles/terminal/">Terminal</a> ·
+    <a href="https://agnogad.github.io/i-dont-know-design/styles/tactile/">Tactile</a>
+  </sub>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/deps-0-161614" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/rules-36%20static-c8251d" alt="36 static rules">
   <img src="https://img.shields.io/badge/starter%20worlds-10-161614" alt="10 starter worlds">
-  <img src="https://img.shields.io/badge/shapes-16-c8251d" alt="16 composition shapes">
-  <img src="https://img.shields.io/badge/agents-7%20supported-161614" alt="7 coding agents">
+  <img src="https://img.shields.io/badge/style%20presets-6-c8251d" alt="6 style presets">
+  <img src="https://img.shields.io/badge/shapes-16-161614" alt="16 composition shapes">
+  <img src="https://img.shields.io/badge/agents-7%20supported-c8251d" alt="7 coding agents">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-161614" alt="MIT license"></a>
 </p>
 
@@ -89,11 +99,14 @@ npx i-dont-know-design --dry-run                          # preview paths withou
 
 ## Usage
 
-You don't need to memorize design terms or 20 sub-commands. Just talk normally or pick one of the **4 commands**:
+You don't need to memorize design terms or 20 sub-commands. Just talk normally or pick a command:
 
 ```text
 /idnd build a landing page for my CLI tool
 /idnd fix this dashboard — it looks AI-generated
+/idnd redesign materialyou src/screens/HomeScreen.kt
+/idnd redesign monochrome
+/idnd styles
 /idnd check src/screens/CheckoutScreen.tsx
 /idnd setup
 ```
@@ -102,6 +115,8 @@ You don't need to memorize design terms or 20 sub-commands. Just talk normally o
 |---|---|
 | **`build [target]`** | Classifies surface mode (`marketing`, `app`, `docs`, `showcase`, `component`) → asks 3–4 plain questions once → proposes a Direction (or deals 3 non-repeating starter worlds) → builds the first viewport first → lints & reviews → closes with a plain-English **Why it works** summary. |
 | **`fix [target]`** | Triages **Heavy / Light / Healthy** (leaves healthy screens alone) → fixes tokens & shared components → runs **8 ordered passes** (Spacing → Color → Icons → Copy → Type → Layout → Details & States → Motion). |
+| **`redesign <style> [target]`** | Unslops and converts an existing app or page into a named style preset (`materialyou`, `monochrome`, `hig`, `swiss`, `terminal`, `tactile`) while preserving business logic and passing Floor checks. |
+| **`styles`** | Lists all built-in named style presets, aliases (`monochroism`, `m3`, `vercel`, `cupertino`), and target platforms without editing any files. |
 | **`check [target]`** | Read-only audit: 3-persona walkthrough → 36-rule static scan → 6-dimension score (`/24`) → honest **Not checked** list. Zero edits. |
 | **`setup`** | Captures your stack, top tasks, real brand rules, accepted waivers, and off-limits screens in `.idnd/project.md`. |
 
@@ -179,6 +194,28 @@ npx i-dont-know-design shape deal --mode marketing --prompt "map shop" --log .id
 
 Deal a shape and a world together; log both at the end of a build with `--shape <slug>`.
 
+### 4. Named Style Presets & Live Editions (`style`)
+
+Need an explicit design system instead of random starter worlds? Use **`/idnd redesign <style>`** or **`node skills/idnd/scripts/style.mjs`**:
+
+```bash
+node skills/idnd/scripts/style.mjs list
+node skills/idnd/scripts/style.mjs list --platform android
+node skills/idnd/scripts/style.mjs show materialyou
+node skills/idnd/scripts/style.mjs show monochroism   # alias -> monochrome
+```
+
+| Style Preset | Aliases | Platforms | Look & Live Landing Copy |
+|---|---|---|---|
+| `materialyou` | `m3`, `material-you` | Android, Flutter, RN, Web | Tonal M3 containers, dynamic seed roles, full pill CTAs — [Live copy →](https://agnogad.github.io/i-dont-know-design/styles/materialyou/) |
+| `monochrome` | `monochroism`, `vercel`, `geist` | Web, Desktop, RN | Zero-chroma black/white canvas, 1px hairlines, inverted CTA — [Live copy →](https://agnogad.github.io/i-dont-know-design/styles/monochrome/) |
+| `hig` | `apple-hig`, `cupertino`, `ios` | iOS, RN, Flutter, Web | System semantic neutrals, InsetGrouped rows, Dynamic Type — [Live copy →](https://agnogad.github.io/i-dont-know-design/styles/hig/) |
+| `swiss` | `swiss-grid`, `international` | Web, Docs | Crisp off-white architectural grid, 2px sharp radii — [Live copy →](https://agnogad.github.io/i-dont-know-design/styles/swiss/) |
+| `terminal` | `cli`, `devtools` | Web, Desktop | Slate-dark ground, emerald signal accent, monospace titles — [Live copy →](https://agnogad.github.io/i-dont-know-design/styles/terminal/) |
+| `tactile` | `warm-craft`, `soft-clay` | Web, Android, iOS, RN, Flutter | Warm stone ground, concentric soft corners, terracotta CTA — [Live copy →](https://agnogad.github.io/i-dont-know-design/styles/tactile/) |
+
+All 6 landing editions share a top switcher bar inside [`site/index.html`](site/index.html) and are regenerated cleanly with `node scripts/build-site-styles.mjs`.
+
 ---
 
 ## Repository Structure
@@ -186,7 +223,11 @@ Deal a shape and a world together; log both at the end of a build with `--shape 
 ```text
 .
 ├── bin/install.js              # Multi-agent installer + check/world/shape CLI router
-├── site/index.html             # Live idnd landing page (built by idnd itself)
+├── scripts/
+│   └── build-site-styles.mjs   # Generates 6 themed style editions under site/styles/
+├── site/
+│   ├── index.html              # Canonical Swiss landing page + style switcher bar
+│   └── styles/<slug>/          # Dedicated landing editions (materialyou, monochrome, hig, swiss, terminal, tactile)
 ├── docs/
 │   ├── comparison.png          # Fair A/B comparison graphic
 │   └── demo/                   # Baseline before.html + before.png / after.png captures
@@ -195,15 +236,19 @@ Deal a shape and a world together; log both at the end of a build with `--shape 
 │   ├── agents/openai.yaml      # Codex CLI metadata
 │   ├── scripts/
 │   │   ├── check.mjs           # Zero-dep multi-stack static detector
-│   │   ├── rules.mjs           # 33 Floor & Reflex rules
+│   │   ├── rules.mjs           # 36 Floor & Reflex rules
 │   │   ├── world.mjs           # 10-world dealer & rotation logger
-│   │   └── shape.mjs           # 16-shape macrostructure dealer (shares the log)
+│   │   ├── shape.mjs           # 16-shape macrostructure dealer (shares the log)
+│   │   └── style.mjs           # Named style preset resolver & catalog CLI
 │   └── references/             # Loaded strictly on-demand (progressive disclosure)
 │       ├── floor-and-gates.md
 │       ├── modes-and-build.md
 │       ├── fix-passes.md
 │       ├── worlds.json / .md
 │       ├── shapes.json / .md
+│       ├── styles.json / .md
+│       ├── registries.md       # React/Tailwind registry pipeline & sanitization
+│       ├── motion.md           # Choreographed CSS & Motion recipes by surface mode
 │       ├── craft-tokens.md
 │       ├── web.md
 │       ├── mobile.md
@@ -218,7 +263,7 @@ Deal a shape and a world together; log both at the end of a build with `--shape 
 npm test
 ```
 
-Runs 22 automated test suites covering Web/Mobile slop & clean fixtures, sibling/nested card edge cases, multiline CSS/SwiftUI guards, platform auto-detection, starter-world and shape rotation, plugin manifests, rule-to-doc 1:1 parity, and installer safety.
+Runs 23 automated test cases covering Web/Mobile slop & clean fixtures, sibling/nested card edge cases, multiline CSS/SwiftUI guards, platform auto-detection, starter-world and shape rotation, plugin manifests, rule-to-doc 1:1 parity, and installer safety.
 
 ---
 

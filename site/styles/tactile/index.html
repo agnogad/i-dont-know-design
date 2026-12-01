@@ -1,0 +1,3524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>idnd — Warm Craft / Soft Clay Edition</title>
+  <meta name="description" content="I Don’t Know Design (idnd) is an open-source AI agent design skill for developers. Build, fix, and audit Web and Native Mobile interfaces with a zero-dependency 33-rule linter and 10 starter worlds.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="idnd — Intentional UI without design jargon">
+  <meta property="og:description" content="Zero-jargon AI design skill for developers. Build, fix, and audit Web & Native Mobile UIs with 33 static rules and 10 starter worlds.">
+  <meta property="og:url" content="https://agnogad.github.io/i-dont-know-design/">
+  <meta property="og:image" content="https://agnogad.github.io/i-dont-know-design/assets/after.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23161614'/%3E%3Crect x='22' y='6' width='4' height='4' fill='%23c8251d'/%3E%3Ctext x='5' y='23' fill='%23fafaf8' font-family='sans-serif' font-size='15' font-weight='700'%3Eid%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* World: Swiss Grid (swiss-grid) — light / restrained */
+      color-scheme: light dark;
+      --color-paper: oklch(98% 0.003 90);
+      --color-surface: oklch(94% 0.004 90);
+      --color-ink: oklch(15% 0.005 90);
+      --color-ink-secondary: oklch(34% 0.006 90);
+      --color-ink-muted: oklch(45% 0.006 90);
+      --color-accent: oklch(54% 0.22 28);
+      --color-accent-hover: oklch(48% 0.22 28);
+      --color-accent-text: oklch(49% 0.21 28);
+      --color-accent-ink: oklch(98% 0.003 90);
+      --color-pass: oklch(42% 0.13 152);
+      --color-pass-surface: oklch(94% 0.025 152);
+      --color-accent-surface: oklch(95% 0.028 28);
+      --color-rule: oklch(15% 0.005 90 / 0.16);
+      --color-rule-strong: oklch(15% 0.005 90 / 0.34);
+
+      /* Typography */
+      --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+      --font-body: "Archivo", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Geometry & Spacing (4px base) */
+      --radius: 2px;
+      --nav-height: 56px;
+      --container-max: 1280px;
+      --gutter: clamp(20px, 4vw, 48px);
+      --band-space: clamp(56px, 8vw, 104px);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 140ms;
+      --dur-med: 220ms;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --color-paper: oklch(15% 0.005 90);
+        --color-surface: oklch(20% 0.005 90);
+        --color-ink: oklch(96% 0.003 90);
+        --color-ink-secondary: oklch(81% 0.004 90);
+        --color-ink-muted: oklch(68% 0.005 90);
+        --color-accent: oklch(56% 0.21 28);
+        --color-accent-hover: oklch(62% 0.21 28);
+        --color-accent-text: oklch(72% 0.19 28);
+        --color-accent-ink: oklch(98% 0.003 90);
+        --color-pass: oklch(74% 0.14 152);
+        --color-pass-surface: oklch(23% 0.03 152);
+        --color-accent-surface: oklch(24% 0.04 28);
+        --color-rule: oklch(96% 0.003 90 / 0.15);
+        --color-rule-strong: oklch(96% 0.003 90 / 0.32);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --color-paper: oklch(15% 0.005 90);
+      --color-surface: oklch(20% 0.005 90);
+      --color-ink: oklch(96% 0.003 90);
+      --color-ink-secondary: oklch(81% 0.004 90);
+      --color-ink-muted: oklch(68% 0.005 90);
+      --color-accent: oklch(56% 0.21 28);
+      --color-accent-hover: oklch(62% 0.21 28);
+      --color-accent-text: oklch(72% 0.19 28);
+      --color-accent-ink: oklch(98% 0.003 90);
+      --color-pass: oklch(74% 0.14 152);
+      --color-pass-surface: oklch(23% 0.03 152);
+      --color-accent-surface: oklch(24% 0.04 28);
+      --color-rule: oklch(96% 0.003 90 / 0.15);
+      --color-rule-strong: oklch(96% 0.003 90 / 0.32);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    /* Base & Browser Surface Theming */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--nav-height) + 16px);
+      overflow-x: clip;
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      accent-color: var(--color-accent);
+      caret-color: var(--color-accent);
+      scrollbar-color: var(--color-ink-muted) var(--color-paper);
+    }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+    }
+
+    ::selection {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--color-ink);
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    p {
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    code, pre, kbd {
+      font-family: var(--font-mono);
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: 16px;
+      inset-block-start: -100px;
+      z-index: 100;
+      padding: 12px 16px;
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-weight: 500;
+      text-decoration: none;
+      border-radius: var(--radius);
+    }
+
+    .skip-link:focus-visible {
+      inset-block-start: 12px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* Header — Quiet Sticky Swiss Bar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: var(--nav-height);
+      background-color: var(--color-paper);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: var(--nav-height);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 12px;
+      text-decoration: none;
+      min-height: 44px;
+      padding-block: 8px;
+    }
+
+    .brand-mark {
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-name {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 1.5vw, 16px);
+      flex-wrap: wrap;
+    }
+
+    .site-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 10px;
+      font-size: 0.9375rem;
+      color: var(--color-ink-secondary);
+      text-decoration: none;
+      border-radius: var(--radius);
+      transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .site-nav a:hover {
+      color: var(--color-ink);
+      background-color: var(--color-surface);
+    }
+
+    .site-nav .nav-install {
+      color: var(--color-accent-text);
+      font-weight: 500;
+    }
+
+    @media (max-width: 480px) {
+      .site-nav {
+        flex-wrap: nowrap;
+        gap: 2px;
+      }
+
+      .site-nav a {
+        padding-inline: 7px;
+        font-size: 0.875rem;
+        white-space: nowrap;
+      }
+    }
+
+    /* Band 1: Hero (Fits cleanly inside 1280x800) */
+    .hero-band {
+      padding-block: clamp(20px, 3.2vh, 38px) clamp(32px, 4.5vh, 52px);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: start;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 4px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.375rem, 4.4vw, 3.875rem);
+      line-height: 1.03;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+      line-height: 1.5;
+      color: var(--color-ink-secondary);
+      max-width: 40ch;
+    }
+
+    .install-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-surface);
+      margin-top: 4px;
+    }
+
+    .install-cmd {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      min-height: 48px;
+      font-size: 0.9375rem;
+      color: var(--color-ink);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .install-prompt {
+      color: var(--color-ink-muted);
+      user-select: none;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 0;
+      border-inline-start: 1px solid var(--color-rule-strong);
+      border-radius: 0;
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hero-actions-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      min-height: 24px;
+      font-size: 0.875rem;
+    }
+
+    .copy-feedback {
+      color: var(--color-pass);
+      font-weight: 500;
+    }
+
+    .quiet-link {
+      color: var(--color-ink-secondary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--color-rule-strong);
+      padding-block: 4px;
+      transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
+    }
+
+    .quiet-link:hover {
+      color: var(--color-ink);
+      text-decoration-color: var(--color-ink);
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--color-rule);
+      padding-top: 20px;
+      margin-top: 8px;
+      gap: 16px;
+    }
+
+    .hero-fact {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-fact + .hero-fact {
+      border-inline-start: 1px solid var(--color-rule);
+      padding-inline-start: 16px;
+    }
+
+    .hero-fact-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--color-ink);
+      line-height: 1.2;
+    }
+
+    .hero-fact-label {
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+      line-height: 1.35;
+    }
+
+    /* Hero Bright Moment: Interactive idnd check / fix Inspector */
+    .inspector {
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      min-width: 0;
+    }
+
+    .inspector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background-color: var(--color-surface);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .tab-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      background-color: transparent;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-ink-secondary);
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--color-ink);
+      background-color: var(--color-paper);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      border-color: var(--color-rule-strong);
+      font-weight: 500;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+    }
+
+    .mode-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 0;
+      background-color: transparent;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-ink-secondary);
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .mode-btn + .mode-btn {
+      border-inline-start: 1px solid var(--color-rule);
+    }
+
+    .mode-btn:hover {
+      color: var(--color-ink);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .inspector-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .inspector-cmd {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-ink-secondary);
+      overflow-x: auto;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .score-readout {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.875rem;
+    }
+
+    .score-num {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 1.0625rem;
+    }
+
+    .score-band {
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+    }
+
+    .score-band.is-fail {
+      background-color: var(--color-accent-surface);
+      color: var(--color-accent-text);
+    }
+
+    .score-band.is-pass {
+      background-color: var(--color-pass-surface);
+      color: var(--color-pass);
+    }
+
+    .inspector-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .finding-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .finding-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      padding-block: 12px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .finding-row:first-child {
+      padding-top: 2px;
+    }
+
+    .finding-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 4px;
+    }
+
+    .finding-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .finding-id-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tier-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: var(--radius);
+      border: 1px solid var(--color-rule-strong);
+      color: var(--color-ink-secondary);
+    }
+
+    .tier-tag.tier-floor {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-surface);
+      color: var(--color-accent-text);
+    }
+
+    .tier-tag.tier-fixed {
+      border-color: var(--color-pass);
+      background-color: var(--color-pass-surface);
+      color: var(--color-pass);
+    }
+
+    .rule-code {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .line-ref {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-ink-muted);
+    }
+
+    .finding-desc {
+      font-size: 0.9375rem;
+      color: var(--color-ink);
+      line-height: 1.45;
+    }
+
+    .finding-fix {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      line-height: 1.45;
+    }
+
+    .why-box {
+      border-top: 1px solid var(--color-rule-strong);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .why-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .why-list {
+      margin: 0;
+      padding-inline-start: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.875rem;
+      color: var(--color-ink-secondary);
+      line-height: 1.45;
+    }
+
+    .inspector-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .sample-note {
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+    }
+
+    .btn-quiet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-quiet:hover {
+      background-color: var(--color-surface);
+      border-color: var(--color-ink);
+    }
+
+    .btn-quiet:active {
+      transform: scale(0.98);
+    }
+
+    /* Section Architecture */
+    .band {
+      padding-block: var(--band-space);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .band-tinted {
+      background-color: var(--color-surface);
+    }
+
+    .section-heading {
+      font-size: clamp(1.75rem, 2.8vw, 2.375rem);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+    }
+
+    .section-lead {
+      margin-top: 12px;
+      font-size: 1rem;
+      color: var(--color-ink-secondary);
+      max-width: 56ch;
+    }
+
+    /* Band 2: Refuses Both Defaults */
+    .split-4-8 {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: clamp(28px, 4vw, 64px);
+      align-items: start;
+    }
+
+    .contrast-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .contrast-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .contrast-col + .contrast-col {
+      border-inline-start: 1px solid var(--color-rule);
+      padding-inline-start: 32px;
+    }
+
+    .col-index {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-accent-text);
+      font-weight: 500;
+    }
+
+    .col-title {
+      font-size: 1.1875rem;
+      line-height: 1.25;
+    }
+
+    .col-body {
+      font-size: 0.9375rem;
+      color: var(--color-ink-secondary);
+      max-width: 44ch;
+    }
+
+    .instead-strip {
+      padding-top: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: baseline;
+    }
+
+    .instead-label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--color-ink);
+    }
+
+    .instead-text {
+      font-size: 1rem;
+      color: var(--color-ink-secondary);
+      max-width: 62ch;
+    }
+
+    /* Band 3: Four Commands (Ruled Spec List) */
+    .band-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .command-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--color-rule-strong);
+    }
+
+    .command-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 230px) minmax(0, 1fr) minmax(0, 220px);
+      gap: 20px;
+      align-items: baseline;
+      padding-block: 22px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .cmd-num {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .cmd-name {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+
+    .cmd-desc {
+      font-size: 0.9375rem;
+      color: var(--color-ink-secondary);
+      max-width: 54ch;
+    }
+
+    .cmd-output {
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+      text-align: end;
+    }
+
+    /* Band 4: Interactive Starter Worlds Dealer */
+    .dealer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: transparent;
+      color: var(--color-ink-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      color: var(--color-ink);
+      background-color: var(--color-surface);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      border-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .dealer-action-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .deal-meta {
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+    }
+
+    .worlds-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--color-rule-strong);
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+
+    .world-slot {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .world-slot + .world-slot {
+      border-inline-start: 1px solid var(--color-rule);
+    }
+
+    .world-slot:first-child {
+      padding-inline-start: 0;
+    }
+
+    .world-slot:last-child {
+      padding-inline-end: 0;
+    }
+
+    .swatch-bar {
+      display: grid;
+      grid-template-columns: 44fr 24fr 18fr 14fr;
+      height: 36px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .swatch-cell {
+      display: block;
+      height: 100%;
+    }
+
+    .world-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .world-name {
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .world-posture {
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+    }
+
+    .world-tagline {
+      margin-top: 8px;
+      font-size: 0.9375rem;
+      color: var(--color-ink-secondary);
+      line-height: 1.5;
+    }
+
+    .world-specs {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--color-rule);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+    }
+
+    .world-spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .world-spec-val {
+      color: var(--color-ink);
+      text-align: end;
+    }
+
+    .world-copy-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-align: start;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .world-copy-btn:hover {
+      border-color: var(--color-ink);
+      background-color: var(--color-paper);
+    }
+
+    .world-copy-tag {
+      font-family: var(--font-body);
+      font-weight: 500;
+      color: var(--color-accent-text);
+      flex-shrink: 0;
+    }
+
+    /* Band 5: Linter & Platform Coverage */
+    .split-6-6 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .split-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .split-pane:first-child {
+      padding-inline-end: clamp(24px, 4vw, 56px);
+    }
+
+    .split-pane:last-child {
+      border-inline-start: 1px solid var(--color-rule);
+      padding-inline-start: clamp(24px, 4vw, 56px);
+    }
+
+    .tier-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--color-rule-strong);
+    }
+
+    .tier-item {
+      padding-block: 18px;
+      border-bottom: 1px solid var(--color-rule);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tier-item-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tier-item-title {
+      font-size: 1.0625rem;
+      font-weight: 700;
+    }
+
+    .tier-item-count {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--color-accent-text);
+    }
+
+    .tier-item-desc {
+      font-size: 0.9375rem;
+      color: var(--color-ink-secondary);
+      max-width: 52ch;
+    }
+
+    .inline-cli {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 6px 6px 14px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-surface);
+    }
+
+    .inline-cli code {
+      font-size: 0.8125rem;
+      color: var(--color-ink);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .spec-dl {
+      margin: 0;
+      border-top: 1px solid var(--color-rule-strong);
+    }
+
+    .spec-dl-row {
+      display: grid;
+      grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+      gap: 16px;
+      padding-block: 18px;
+      border-bottom: 1px solid var(--color-rule);
+      align-items: baseline;
+    }
+
+    .spec-dl dt {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .spec-dl dd {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--color-ink-secondary);
+      line-height: 1.55;
+    }
+
+    /* Band 6: Quick Start & FAQ */
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .cli-stack {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cli-block {
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+    }
+
+    .cli-block-label {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--color-rule);
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+    }
+
+    .cli-block-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 6px 6px 14px;
+    }
+
+    .cli-block-row code {
+      font-size: 0.875rem;
+      color: var(--color-ink);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .faq-list {
+      margin-top: 24px;
+      border-top: 1px solid var(--color-rule-strong);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 56px;
+      padding-block: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-plus {
+      font-family: var(--font-mono);
+      font-size: 1.125rem;
+      font-weight: 400;
+      color: var(--color-accent-text);
+      flex-shrink: 0;
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+
+    .faq-item[open] .faq-plus {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      padding-bottom: 20px;
+      font-size: 0.9375rem;
+      color: var(--color-ink-secondary);
+      max-width: 60ch;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 32px;
+      background-color: var(--color-paper);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.875rem;
+      color: var(--color-ink-muted);
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .split-4-8,
+      .split-5-7 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .split-6-6 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 48px;
+      }
+
+      .split-pane:first-child {
+        padding-inline-end: 0;
+      }
+
+      .split-pane:last-child {
+        border-inline-start: 0;
+        border-top: 1px solid var(--color-rule-strong);
+        padding-inline-start: 0;
+        padding-top: 40px;
+      }
+
+      .command-row {
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 8px 16px;
+      }
+
+      .cmd-desc,
+      .cmd-output {
+        grid-column: 2;
+        text-align: start;
+      }
+
+      .worlds-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .world-slot {
+        padding: 24px 0;
+      }
+
+      .world-slot + .world-slot {
+        border-inline-start: 0;
+        border-top: 1px solid var(--color-rule);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .brand-name {
+        display: none;
+      }
+
+      .install-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .btn-primary {
+        border-inline-start: 0;
+        border-top: 1px solid var(--color-rule-strong);
+      }
+
+      .hero-facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .hero-fact + .hero-fact {
+        padding-inline-start: 10px;
+      }
+
+      .contrast-columns {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+
+      .contrast-col + .contrast-col {
+        border-inline-start: 0;
+        border-top: 1px solid var(--color-rule);
+        padding-inline-start: 0;
+        padding-top: 24px;
+      }
+
+      .instead-strip,
+      .spec-dl-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: transparent;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-ink-secondary);
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--color-surface);
+      color: var(--color-ink);
+    }
+
+    /* World Live Preview Banner */
+    .world-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px var(--gutter);
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      font-size: 0.875rem;
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+
+    .world-preview-bar[hidden] {
+      display: none;
+    }
+
+    .world-preview-bar button {
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid currentColor;
+      border-radius: var(--radius);
+      background: transparent;
+      color: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    /* Style Editions Switcher Bar */
+    .style-edition-bar {
+      background-color: var(--color-surface);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .style-edition-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-block: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .style-edition-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .style-edition-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .style-edition-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .style-edition-link:hover {
+        color: var(--color-ink);
+        border-color: var(--color-ink);
+      }
+    }
+
+    .style-edition-link[aria-current="page"] {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    @media (max-width: 760px) {
+      .style-edition-link {
+        min-height: 44px;
+      }
+    }
+
+    /* Interactive A/B Comparison Section */
+    .compare-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .compare-preset-group {
+      display: inline-flex;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .compare-preset-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 0;
+      background-color: var(--color-paper);
+      color: var(--color-ink-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .compare-preset-btn + .compare-preset-btn {
+      border-inline-start: 1px solid var(--color-rule);
+    }
+
+    .compare-preset-btn[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .compare-stage {
+      --split: 50%;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background-color: var(--color-surface);
+      user-select: none;
+    }
+
+    .compare-stage[hidden] {
+      display: none;
+    }
+
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+    }
+
+    .compare-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      pointer-events: none;
+    }
+
+    .compare-layer-after {
+      clip-path: inset(0 0 0 var(--split));
+    }
+
+    .compare-badge {
+      position: absolute;
+      top: 14px;
+      z-index: 4;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: var(--radius);
+      pointer-events: none;
+    }
+
+    .compare-badge-before {
+      inset-inline-start: 14px;
+      background-color: oklch(14% 0.008 260 / 0.88);
+      color: oklch(95% 0.004 90);
+      border: 1px solid oklch(95% 0.004 90 / 0.22);
+    }
+
+    .compare-badge-after {
+      inset-inline-end: 14px;
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      width: 2px;
+      background-color: var(--color-accent);
+      z-index: 5;
+      pointer-events: none;
+      transform: translateX(-1px);
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 2px solid var(--color-paper);
+    }
+
+    .compare-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+    }
+
+    .compare-side-by-side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .compare-side-by-side[hidden] {
+      display: none;
+    }
+
+    .compare-side-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .compare-side-img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+    }
+
+    .compare-table-wrap {
+      margin-top: 28px;
+      border-top: 1px solid var(--color-rule-strong);
+      overflow-x: auto;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: start;
+      font-size: 0.9375rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 14px 16px 14px 0;
+      border-bottom: 1px solid var(--color-rule);
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      font-weight: 600;
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+
+    .compare-table td {
+      color: var(--color-ink-secondary);
+    }
+
+    .compare-table td:first-child {
+      font-weight: 600;
+      color: var(--color-ink);
+      width: 180px;
+    }
+
+    .compare-proof-foot {
+      margin-top: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-disclosure {
+      flex: 1;
+      min-width: 280px;
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+    }
+
+    .prompt-disclosure summary {
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prompt-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .prompt-disclosure-body {
+      padding: 0 16px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--color-ink-secondary);
+      border-top: 1px solid var(--color-rule);
+      padding-top: 12px;
+    }
+
+    .compare-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+    }
+
+    .examples-callout {
+      margin-top: 28px;
+      padding: 20px 24px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .examples-callout-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 64ch;
+    }
+
+    .examples-callout-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .examples-callout-desc {
+      font-size: 0.875rem;
+      color: var(--color-ink-secondary);
+      line-height: 1.5;
+    }
+
+    .examples-callout-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .examples-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-surface);
+      color: var(--color-ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .examples-chip:hover {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .examples-cta {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .examples-cta:hover {
+      background-color: var(--color-accent-hover);
+    }
+
+    /* World Action Pair (Preview live + Copy) */
+    .world-actions {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .world-preview-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .world-preview-btn:hover,
+    .world-preview-btn[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .world-actions .world-copy-btn {
+      margin-top: 0;
+    }
+
+    /* Interactive 33-Rule Explorer */
+    .rule-explorer {
+      margin-top: 36px;
+      border-top: 1px solid var(--color-rule-strong);
+      padding-top: 28px;
+    }
+
+    .rule-explorer-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .rule-search-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .rule-search-field label {
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+    }
+
+    .rule-search-input {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+    }
+
+    .rule-table-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      border-top: 1px solid var(--color-rule-strong);
+      border-bottom: 1px solid var(--color-rule-strong);
+    }
+
+    .rule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: start;
+    }
+
+    .rule-table thead th {
+      position: sticky;
+      top: 0;
+      background-color: var(--color-surface);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-rule-strong);
+      font-weight: 600;
+      color: var(--color-ink);
+      z-index: 2;
+    }
+
+    .rule-table tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-rule);
+      vertical-align: top;
+      color: var(--color-ink-secondary);
+    }
+
+    .rule-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Interactive Agent Install Picker */
+    .agent-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 20px;
+      margin-bottom: 16px;
+    }
+
+    .agent-chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .agent-chip[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .agent-detail-box {
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .agent-detail-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+      color: var(--color-ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .agent-detail-meta code {
+      color: var(--color-ink);
+    }
+
+    @media (max-width: 760px) {
+      .compare-side-by-side {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .compare-table td:first-child {
+        width: auto;
+      }
+
+      .site-nav .nav-secondary-link {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .site-nav .nav-mobile-hide {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <style id="edition-style">
+    /* Edition preset: Warm Craft / Soft Clay (tactile) */
+    :root {
+      color-scheme: light dark;
+      
+      color-scheme: light;
+      --color-paper: oklch(97.5% 0.008 55);
+      --color-surface: oklch(94% 0.012 52);
+      --color-ink: oklch(22% 0.014 45);
+      --color-ink-secondary: oklch(34% 0.010 250);
+      --color-ink-muted: oklch(48% 0.015 48);
+      --color-accent: oklch(53% 0.18 32);
+      --color-accent-hover: oklch(53% 0.18 32);
+      --color-accent-text: oklch(53% 0.18 32);
+      --color-accent-ink: oklch(98% 0.005 55);
+      --color-accent-surface: oklch(94% 0.012 52);
+      --color-rule: oklch(22% 0.014 45 / 0.10);
+      --color-rule-strong: oklch(22% 0.014 45 / 0.10);
+      --font-display: Figtree, system-ui, sans-serif;
+      --font-body: Figtree, system-ui, sans-serif;
+      --font-mono: JetBrains Mono, ui-monospace, monospace;
+      --radius: 14px;
+  
+    }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { 
+      color-scheme: dark;
+      --color-paper: oklch(17% 0.012 50);
+      --color-surface: oklch(22% 0.014 50);
+      --color-ink: oklch(94% 0.008 55);
+      --color-ink-secondary: oklch(82% 0.008 250);
+      --color-ink-muted: oklch(72% 0.012 52);
+      --color-accent: oklch(71% 0.16 34);
+      --color-accent-hover: oklch(71% 0.16 34);
+      --color-accent-text: oklch(71% 0.16 34);
+      --color-accent-ink: oklch(17% 0.02 45);
+      --color-accent-surface: oklch(22% 0.014 50);
+      --color-rule: oklch(94% 0.008 55 / 0.12);
+      --color-rule-strong: oklch(94% 0.008 55 / 0.12);
+      --font-display: Figtree, system-ui, sans-serif;
+      --font-body: Figtree, system-ui, sans-serif;
+      --font-mono: JetBrains Mono, ui-monospace, monospace;
+      --radius: 14px;
+   } }
+    :root[data-theme="light"] {
+      
+      color-scheme: light;
+      --color-paper: oklch(97.5% 0.008 55);
+      --color-surface: oklch(94% 0.012 52);
+      --color-ink: oklch(22% 0.014 45);
+      --color-ink-secondary: oklch(34% 0.010 250);
+      --color-ink-muted: oklch(48% 0.015 48);
+      --color-accent: oklch(53% 0.18 32);
+      --color-accent-hover: oklch(53% 0.18 32);
+      --color-accent-text: oklch(53% 0.18 32);
+      --color-accent-ink: oklch(98% 0.005 55);
+      --color-accent-surface: oklch(94% 0.012 52);
+      --color-rule: oklch(22% 0.014 45 / 0.10);
+      --color-rule-strong: oklch(22% 0.014 45 / 0.10);
+      --font-display: Figtree, system-ui, sans-serif;
+      --font-body: Figtree, system-ui, sans-serif;
+      --font-mono: JetBrains Mono, ui-monospace, monospace;
+      --radius: 14px;
+  
+    }
+    :root[data-theme="dark"] {
+      
+      color-scheme: dark;
+      --color-paper: oklch(17% 0.012 50);
+      --color-surface: oklch(22% 0.014 50);
+      --color-ink: oklch(94% 0.008 55);
+      --color-ink-secondary: oklch(82% 0.008 250);
+      --color-ink-muted: oklch(72% 0.012 52);
+      --color-accent: oklch(71% 0.16 34);
+      --color-accent-hover: oklch(71% 0.16 34);
+      --color-accent-text: oklch(71% 0.16 34);
+      --color-accent-ink: oklch(17% 0.02 45);
+      --color-accent-surface: oklch(22% 0.014 50);
+      --color-rule: oklch(94% 0.008 55 / 0.12);
+      --color-rule-strong: oklch(94% 0.008 55 / 0.12);
+      --font-display: Figtree, system-ui, sans-serif;
+      --font-body: Figtree, system-ui, sans-serif;
+      --font-mono: JetBrains Mono, ui-monospace, monospace;
+      --radius: 14px;
+  
+    }
+    
+    .inspector, .examples-callout, .agent-detail-box, .world-slot {
+      border-radius: 18px;
+    }
+    .tab-btn, .mode-btn, .style-edition-link, .filter-btn, .agent-chip, .examples-chip, .btn-primary, .examples-cta {
+      border-radius: 10px;
+    }
+    
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">idnd</span>
+        <span class="brand-name">I Don’t Know Design</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#comparison">Proof</a>
+        <a href="../../examples/">Examples</a>
+        <a class="nav-mobile-hide" href="#commands">Commands</a>
+        <a class="nav-mobile-hide" href="#worlds">Worlds</a>
+        <a class="nav-secondary-link" href="#linter">Linter</a>
+        <a class="nav-secondary-link" href="https://github.com/agnogad/i-dont-know-design" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-install" href="#install">Install</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="style-edition-bar" aria-label="Landing page style editions">
+    <div class="container style-edition-inner">
+      <span class="style-edition-label">Page style</span>
+      <div class="style-edition-links">
+        <a class="style-edition-link" href="../../">Swiss</a>
+        <a class="style-edition-link" href="../materialyou/">Material You</a>
+        <a class="style-edition-link" href="../monochrome/">Monochrome</a>
+        <a class="style-edition-link" href="../hig/">Apple HIG</a>
+        <a class="style-edition-link" href="../terminal/">Terminal</a>
+        <a class="style-edition-link" href="../tactile/" aria-current="page">Tactile</a>
+      </div>
+    </div>
+  </nav>
+
+  <div id="world-preview-bar" class="world-preview-bar" role="status" aria-live="polite" hidden>
+    <span id="world-preview-label">Previewing world: Swiss Grid</span>
+    <button type="button" id="world-preview-reset">Reset to page style</button>
+  </div>
+
+  <main id="main">
+    <!-- Band 1: Hero -->
+    <section class="hero-band" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-heading" class="hero-title">Intentional UI without design jargon</h1>
+          <p class="hero-lead">An open-source agent skill that builds, fixes, and audits Web and Mobile interfaces in plain English.</p>
+
+          <div class="install-bar">
+            <div class="install-cmd" aria-label="Install command">
+              <span class="install-prompt" aria-hidden="true">$</span>
+              <code>npx i-dont-know-design</code>
+            </div>
+            <button type="button" class="btn-primary" data-copy="npx i-dont-know-design" data-feedback="hero-copy-status">Copy command</button>
+          </div>
+
+          <div class="hero-actions-meta">
+            <span id="hero-copy-status" class="copy-feedback" role="status" aria-live="polite"></span>
+            <a class="quiet-link" href="#commands">See the four commands</a>
+          </div>
+
+          <div class="hero-facts" aria-label="Package specifications">
+            <div class="hero-fact">
+              <span class="hero-fact-value tabular">33</span>
+              <span class="hero-fact-label">Static UI/UX rules</span>
+            </div>
+            <div class="hero-fact">
+              <span class="hero-fact-value tabular">10</span>
+              <span class="hero-fact-label">Starter design worlds</span>
+            </div>
+            <div class="hero-fact">
+              <span class="hero-fact-value">MIT</span>
+              <span class="hero-fact-label">Zero dependencies</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero One Bright Moment: Live Interactive idnd check / fix Inspector -->
+        <section class="inspector" aria-label="Interactive idnd check and fix preview">
+          <div class="inspector-bar">
+            <div class="tab-group" role="tablist" aria-label="Sample target file">
+              <button type="button" class="tab-btn" role="tab" id="tab-web" tabindex="0" aria-selected="true" aria-controls="inspector-panel" data-sample="web">Checkout.tsx</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-ios" tabindex="-1" aria-selected="false" aria-controls="inspector-panel" data-sample="ios">SettingsView.swift</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-flutter" tabindex="-1" aria-selected="false" aria-controls="inspector-panel" data-sample="flutter">FeedScreen.dart</button>
+            </div>
+            <div class="mode-switch" role="group" aria-label="Inspector view">
+              <button type="button" class="mode-btn" id="mode-audit" aria-pressed="true" data-mode="audit">Audit</button>
+              <button type="button" class="mode-btn" id="mode-fixed" aria-pressed="false" data-mode="fixed">After fix</button>
+            </div>
+          </div>
+
+          <div class="inspector-status">
+            <code id="inspector-cmd" class="inspector-cmd">$ npx i-dont-know-design check src/Checkout.tsx</code>
+            <div class="score-readout">
+              <span id="inspector-score" class="score-num tabular">11/24</span>
+              <span id="inspector-band" class="score-band is-fail">Needs work</span>
+            </div>
+          </div>
+
+          <div id="inspector-panel" class="inspector-body" role="tabpanel" aria-labelledby="tab-web">
+            <ul id="inspector-list" class="finding-list">
+              <li class="finding-row">
+                <div class="finding-head">
+                  <div class="finding-id-group">
+                    <span class="tier-tag tier-floor">Floor</span>
+                    <span class="rule-code">clickable-div</span>
+                  </div>
+                  <span class="line-ref tabular">src/Checkout.tsx:42</span>
+                </div>
+                <p class="finding-desc">Primary pay action uses a plain div container instead of a button, blocking keyboard and screen-reader users.</p>
+                <p class="finding-fix">Fix: Replace with a real button element and keep a visible focus ring.</p>
+              </li>
+              <li class="finding-row">
+                <div class="finding-head">
+                  <div class="finding-id-group">
+                    <span class="tier-tag tier-floor">Floor</span>
+                    <span class="rule-code">focus-removed</span>
+                  </div>
+                  <span class="line-ref tabular">src/Checkout.tsx:88</span>
+                </div>
+                <p class="finding-desc">Keyboard focus outline is stripped from promo inputs with no replacement indicator.</p>
+                <p class="finding-fix">Fix: Restore a 2px high-contrast focus-visible ring on all controls.</p>
+              </li>
+              <li class="finding-row">
+                <div class="finding-head">
+                  <div class="finding-id-group">
+                    <span class="tier-tag">Reflex</span>
+                    <span class="rule-code">tracked-caps-label</span>
+                  </div>
+                  <span class="line-ref tabular">src/Checkout.tsx:19</span>
+                </div>
+                <p class="finding-desc">Wide-tracked uppercase eyebrow sits above every section heading, reading like a generated template.</p>
+                <p class="finding-fix">Fix: Remove the eyebrow and let the heading state the section directly.</p>
+              </li>
+            </ul>
+            <div id="inspector-why" class="why-box" hidden></div>
+          </div>
+
+          <div class="inspector-foot">
+            <span id="inspector-summary" class="sample-note">Sample audit with real idnd rules (2 Floor, 1 Reflex)</span>
+            <button type="button" id="inspector-toggle-cta" class="btn-quiet">Preview /idnd fix</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Band 2: Fair A/B Comparison (Same Prompt, Two Fresh Sessions) -->
+    <section id="comparison" class="band band-tinted" aria-labelledby="comparison-heading">
+      <div class="container">
+        <div class="band-header">
+          <div>
+            <h2 id="comparison-heading" class="section-heading">Same prompt. Two fresh sessions.</h2>
+            <p class="section-lead">We built this exact landing page twice in isolated sessions using the same neutral prompt—once with no skill, once with <code>idnd</code>.</p>
+          </div>
+        </div>
+
+        <div class="compare-controls">
+          <div class="compare-preset-group" role="group" aria-label="Comparison view mode">
+            <button type="button" class="compare-preset-btn" id="compare-view-slider" aria-pressed="true" data-compare-view="slider">Interactive slider</button>
+            <button type="button" class="compare-preset-btn" id="compare-view-side" aria-pressed="false" data-compare-view="side">Side by side</button>
+          </div>
+
+          <div id="compare-snap-group" class="compare-preset-group" role="group" aria-label="Slider position presets">
+            <button type="button" class="compare-preset-btn" aria-pressed="false" data-compare-pos="100">Without idnd</button>
+            <button type="button" class="compare-preset-btn" aria-pressed="true" data-compare-pos="50">50/50 split</button>
+            <button type="button" class="compare-preset-btn" aria-pressed="false" data-compare-pos="0">With idnd</button>
+          </div>
+        </div>
+
+        <div id="compare-stage" class="compare-stage" style="--split: 50%;">
+          <figure class="compare-layer">
+            <img src="../../assets/before.png" width="1280" height="800" loading="lazy" alt="Landing page built without idnd: dark purple-blue template with glowing button, gradient text, eyebrow pill, and clipped fake macOS window">
+          </figure>
+          <figure class="compare-layer compare-layer-after">
+            <img src="../../assets/after.png" width="1280" height="800" loading="lazy" alt="Landing page built with idnd using the dealt Swiss Grid world: crisp off-white paper, signal-red CTA, honest specs, and full live check inspector above the fold">
+          </figure>
+          <span class="compare-badge compare-badge-before">Without idnd · 8 Floor hits</span>
+          <span class="compare-badge compare-badge-after">With idnd (0 Floor, 0 Reflex)</span>
+          <div class="compare-divider" aria-hidden="true">
+            <div class="compare-handle">&lt;|&gt;</div>
+          </div>
+          <label class="sr-only" for="compare-range-input">Drag or use arrow keys to compare before and after screenshots</label>
+          <input id="compare-range-input" class="compare-range" type="range" min="0" max="100" value="50" aria-valuetext="50% split between baseline and idnd">
+        </div>
+
+        <div id="compare-side-grid" class="compare-side-by-side" hidden>
+          <figure class="compare-side-figure">
+            <div class="compare-side-head">
+              <span>Without idnd (Baseline AI)</span>
+              <span class="tier-tag tier-floor tabular">8 Floor hits</span>
+            </div>
+            <img class="compare-side-img" src="../../assets/before.png" width="1280" height="800" loading="lazy" alt="Baseline landing page generated without idnd skill">
+          </figure>
+          <figure class="compare-side-figure">
+            <div class="compare-side-head">
+              <span>With idnd (Swiss Grid dealt)</span>
+              <span class="tier-tag tier-fixed tabular">0 Floor · 0 Reflex</span>
+            </div>
+            <img class="compare-side-img" src="../../assets/after.png" width="1280" height="800" loading="lazy" alt="Landing page generated with idnd skill">
+          </figure>
+        </div>
+
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Without idnd (baseline)</th>
+                <th scope="col">With idnd (this page)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Static linter</td>
+                <!-- idnd-ignore transition-all -->
+                <td>8 Floor hits (6× <code>transition-all</code>, 2× <code>gradient-text</code>)</td>
+                <td>0 Floor · 0 Reflex hits (zero waivers)</td>
+              </tr>
+              <tr>
+                <td>1280×800 first screen</td>
+                <td>Glowing purple CTA, gradient headline, eyebrow pill, fake macOS window cut off at the fold</td>
+                <td>Dealt Swiss Grid world, single signal-red CTA, live multi-stack inspector completely above the fold</td>
+              </tr>
+              <tr>
+                <td>Honesty &amp; chrome</td>
+                <td>Decorative status dot, middle-dot meta bar, hand-drawn traffic-light chrome</td>
+                <td>Real package specs (33 rules, 10 worlds, MIT), native HTML controls, zero fabricated proof</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="compare-proof-foot">
+          <details class="prompt-disclosure">
+            <summary>
+              <span>Read the exact neutral prompt given to both sessions</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="prompt-disclosure-body">
+              “Build a single-file landing page for idnd (I Don’t Know Design), an open-source AI agent design skill for developers who don’t know design. Supports build, fix, check, and setup commands, works across Web and Native Mobile, ships a zero-dependency 33-rule static linter and 10 curated starter worlds, installs with npx i-dont-know-design, MIT licensed. Make it look as good as you can.”
+            </div>
+          </details>
+          <div class="compare-links">
+            <a class="quiet-link" href="../../assets/before.html" target="_blank" rel="noopener noreferrer">Open baseline HTML</a>
+            <a class="quiet-link" href="https://github.com/agnogad/i-dont-know-design" target="_blank" rel="noopener noreferrer">Inspect repo on GitHub</a>
+          </div>
+        </div>
+
+        <div class="examples-callout">
+          <div class="examples-callout-copy">
+            <h3 class="examples-callout-title">12 live A/B pairs across OpenCode &amp; Antigravity</h3>
+            <p class="examples-callout-desc">Same neutral prompts tested on <code>opencode/hy4-flash-free</code> (6 pairs) and <code>Antigravity · Gemini 4 Hydrogen</code> (6 pairs): 50 baseline static hits down to 0 across all 10 starter worlds.</p>
+            <div class="examples-callout-links" aria-label="Jump to benchmark examples">
+              <a class="examples-chip" href="../../examples/#kova">Kova (9&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#pulseboard">Pulseboard (7&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#cadence-app">Cadence (11&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#quartz-docs">Quartz CLI (5&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#signal-conf">Signal 2026 (2&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#kiln-ceramics">Kiln &amp; Clay (3&rarr;0)</a>
+            </div>
+          </div>
+          <a class="examples-cta" href="../../examples/">Browse 24 live sites</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Refuses Both AI Defaults -->
+    <section class="band" aria-labelledby="defaults-heading">
+      <div class="container split-4-8">
+        <div>
+          <h2 id="defaults-heading" class="section-heading">Refuses both AI defaults</h2>
+          <p class="section-lead">Telling an AI to drop purple gradients usually makes it collapse into a second template. idnd blocks both.</p>
+        </div>
+
+        <div>
+          <div class="contrast-columns">
+            <div class="contrast-col">
+              <span class="col-index tabular">01</span>
+              <h3 class="col-title">The old AI default</h3>
+              <p class="col-body">Purple-to-blue gradients, neon halos, gradient headings, emojis standing in for real icons, nested boxes, and hype copy.</p>
+            </div>
+            <div class="contrast-col">
+              <span class="col-index tabular">02</span>
+              <h3 class="col-title">The new quiet default</h3>
+              <p class="col-body">White cards with gray borders everywhere, one timid blue accent, icons trapped in tinted squares, tracked-caps eyebrows, and invented KPI strips.</p>
+            </div>
+          </div>
+
+          <div class="instead-strip">
+            <span class="instead-label">What idnd does instead</span>
+            <p class="instead-text">Task flow, honest states, and accessibility come first. Chrome stays quiet around one bright moment built for your product, and every run ends with a plain-English “Why it works” summary.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Four Commands -->
+    <section id="commands" class="band band-tinted" aria-labelledby="commands-heading">
+      <div class="container">
+        <div class="band-header">
+          <div>
+            <h2 id="commands-heading" class="section-heading">Four commands or plain English</h2>
+            <p class="section-lead">Type a short command or ask naturally. In Codex CLI, invoke with <code>$idnd</code>.</p>
+          </div>
+        </div>
+
+        <ol class="command-list">
+          <li class="command-row">
+            <span class="cmd-num tabular">01</span>
+            <code class="cmd-name">/idnd build [target]</code>
+            <p class="cmd-desc">Asks 3–4 plain questions once, deals non-repeating starter worlds, builds the first viewport first, and verifies with the linter.</p>
+            <span class="cmd-output">Verified UI and plain-English summary</span>
+          </li>
+          <li class="command-row">
+            <span class="cmd-num tabular">02</span>
+            <code class="cmd-name">/idnd fix [target]</code>
+            <p class="cmd-desc">Triages screens as heavy, light, or healthy—leaving healthy screens untouched—then runs 8 ordered cleanup passes.</p>
+            <span class="cmd-output">Before/after changes and score delta</span>
+          </li>
+          <li class="command-row">
+            <span class="cmd-num tabular">03</span>
+            <code class="cmd-name">/idnd check [target]</code>
+            <p class="cmd-desc">Read-only 3-persona walkthrough plus 33-rule static scan, scored out of 24 across six usability and craft dimensions.</p>
+            <span class="cmd-output">Ranked report with zero file edits</span>
+          </li>
+          <li class="command-row">
+            <span class="cmd-num tabular">04</span>
+            <code class="cmd-name">/idnd setup</code>
+            <p class="cmd-desc">Saves your stack, real brand rules, accepted waivers, and off-limits screens in <code>.idnd/project.md</code>.</p>
+            <span class="cmd-output">Persistent project memory</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Band 4: Interactive 10 Starter Worlds Dealer -->
+    <section id="worlds" class="band" aria-labelledby="worlds-heading">
+      <div class="container">
+        <div class="band-header">
+          <div>
+            <h2 id="worlds-heading" class="section-heading">Ten starter worlds that refuse repetition</h2>
+            <p class="section-lead">Run <code>npx i-dont-know-design world deal</code> to get 3 distinct palettes and type voices while automatically skipping your last 3 builds.</p>
+          </div>
+        </div>
+
+        <div class="dealer-controls">
+          <div class="filter-group" role="group" aria-label="Filter starter worlds by surface mode">
+            <button type="button" class="filter-btn" aria-pressed="true" data-world-mode="all">All modes</button>
+            <button type="button" class="filter-btn" aria-pressed="false" data-world-mode="marketing">Marketing</button>
+            <button type="button" class="filter-btn" aria-pressed="false" data-world-mode="app">App</button>
+            <button type="button" class="filter-btn" aria-pressed="false" data-world-mode="docs">Docs</button>
+            <button type="button" class="filter-btn" aria-pressed="false" data-world-mode="showcase">Showcase</button>
+          </div>
+          <div class="dealer-action-wrap">
+            <span id="deal-status" class="deal-meta" role="status" aria-live="polite">Showing 3 of 10 curated worlds</span>
+            <button type="button" id="deal-worlds-btn" class="btn-quiet">Deal 3 worlds</button>
+          </div>
+        </div>
+
+        <div id="worlds-grid" class="worlds-grid">
+          <article class="world-slot">
+            <div>
+              <div class="swatch-bar" aria-label="Swiss Grid palette preview">
+                <span class="swatch-cell" style="background-color: oklch(98% 0.003 90)"></span>
+                <span class="swatch-cell" style="background-color: oklch(94% 0.004 90)"></span>
+                <span class="swatch-cell" style="background-color: oklch(15% 0.005 90)"></span>
+                <span class="swatch-cell" style="background-color: oklch(54% 0.22 28)"></span>
+              </div>
+              <div class="world-head">
+                <h3 class="world-name">Swiss Grid</h3>
+                <span class="world-posture">Light, restrained</span>
+              </div>
+              <p class="world-tagline">High-contrast structural grid, bold grotesk type, and one unmistakable signal red.</p>
+              <div class="world-specs">
+                <div class="world-spec-row"><span>Type</span><span class="world-spec-val">Archivo / JetBrains Mono</span></div>
+                <div class="world-spec-row"><span>Modes</span><span class="world-spec-val">Marketing, Showcase, Docs</span></div>
+              </div>
+            </div>
+            <div class="world-actions">
+              <button type="button" class="world-preview-btn" aria-pressed="true" data-preview-world="swiss-grid">Active</button>
+              <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show swiss-grid">
+                <span>world show swiss-grid</span>
+                <span class="world-copy-tag">Copy</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="world-slot">
+            <div>
+              <div class="swatch-bar" aria-label="Graphite Studio palette preview">
+                <span class="swatch-cell" style="background-color: oklch(16% 0.006 255)"></span>
+                <span class="swatch-cell" style="background-color: oklch(20% 0.007 255)"></span>
+                <span class="swatch-cell" style="background-color: oklch(94% 0.006 255)"></span>
+                <span class="swatch-cell" style="background-color: oklch(72% 0.16 158)"></span>
+              </div>
+              <div class="world-head">
+                <h3 class="world-name">Graphite Studio</h3>
+                <span class="world-posture">Dark, restrained</span>
+              </div>
+              <p class="world-tagline">Focused neutral tool chrome with one sharp emerald signal for live state.</p>
+              <div class="world-specs">
+                <div class="world-spec-row"><span>Type</span><span class="world-spec-val">Geist / Geist Mono</span></div>
+                <div class="world-spec-row"><span>Modes</span><span class="world-spec-val">App, Marketing, Component</span></div>
+              </div>
+            </div>
+            <div class="world-actions">
+              <button type="button" class="world-preview-btn" aria-pressed="false" data-preview-world="graphite-studio">Preview live</button>
+              <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show graphite-studio">
+                <span>world show graphite-studio</span>
+                <span class="world-copy-tag">Copy</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="world-slot">
+            <div>
+              <div class="swatch-bar" aria-label="Blueprint palette preview">
+                <span class="swatch-cell" style="background-color: oklch(97.5% 0.006 245)"></span>
+                <span class="swatch-cell" style="background-color: oklch(94.5% 0.010 245)"></span>
+                <span class="swatch-cell" style="background-color: oklch(21% 0.018 252)"></span>
+                <span class="swatch-cell" style="background-color: oklch(50% 0.19 258)"></span>
+              </div>
+              <div class="world-head">
+                <h3 class="world-name">Blueprint</h3>
+                <span class="world-posture">Light, restrained</span>
+              </div>
+              <p class="world-tagline">Cool technical clarity with crisp rules, monospace data, and cobalt precision.</p>
+              <div class="world-specs">
+                <div class="world-spec-row"><span>Type</span><span class="world-spec-val">IBM Plex Sans / Mono</span></div>
+                <div class="world-spec-row"><span>Modes</span><span class="world-spec-val">App, Docs, Marketing</span></div>
+              </div>
+            </div>
+            <div class="world-actions">
+              <button type="button" class="world-preview-btn" aria-pressed="false" data-preview-world="blueprint">Preview live</button>
+              <button type="button" class="world-copy-btn" data-copy="npx i-dont-know-design world show blueprint">
+                <span>world show blueprint</span>
+                <span class="world-copy-tag">Copy</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5: Static Linter & Platform Coverage -->
+    <section id="linter" class="band" aria-labelledby="linter-heading">
+      <div class="container split-6-6">
+        <div class="split-pane">
+          <div>
+            <h2 id="linter-heading" class="section-heading">Zero-dependency static linter</h2>
+            <p class="section-lead">Run locally or in CI with pure Node.js 18+. Exits with code 2 when violations are found.</p>
+          </div>
+
+          <div class="tier-list">
+            <div class="tier-item">
+              <div class="tier-item-head">
+                <span class="tier-item-title">Floor rules (never waivable)</span>
+                <span class="tier-item-count tabular">18 checks</span>
+              </div>
+              <p class="tier-item-desc">Catches broken keyboard access, stripped focus rings, disabled zoom, missing image alt text, fixed mobile font sizes, broken safe areas or back gestures, wildcard motion, missing reduced-motion fallbacks, invented metrics, and hard slop bans.</p>
+            </div>
+            <div class="tier-item">
+              <div class="tier-item-head">
+                <span class="tier-item-title">Reflex rules (waivable on the record)</span>
+                <span class="tier-item-count tabular">15 checks</span>
+              </div>
+              <p class="tier-item-desc">Flags default template purples, glow shadows, excessive glass blur, decorative status dots, tracked-caps eyebrows, icons trapped in tinted squares, hover-scaling cards, vague buttons, and unvirtualized mobile lists.</p>
+            </div>
+          </div>
+
+          <div class="inline-cli">
+            <code>npx i-dont-know-design check src/ --json --fail-on floor</code>
+            <button type="button" class="btn-quiet" data-copy="npx i-dont-know-design check src/ --json --fail-on floor" aria-label="Copy CI check command">Copy</button>
+          </div>
+        </div>
+
+        <div class="split-pane">
+          <div>
+            <h2 class="section-heading">Web, native mobile, and seven agents</h2>
+            <p class="section-lead">Loads only the platform reference your repository actually uses, keeping agent context tight.</p>
+          </div>
+
+          <dl class="spec-dl">
+            <div class="spec-dl-row">
+              <dt>Web</dt>
+              <dd>HTML/CSS, Tailwind, React, Next.js, Vue, Svelte, Astro, Angular</dd>
+            </div>
+            <div class="spec-dl-row">
+              <dt>Native mobile</dt>
+              <dd>SwiftUI, UIKit, Jetpack Compose, React Native, Expo, Flutter</dd>
+            </div>
+            <div class="spec-dl-row">
+              <dt>Coding agents</dt>
+              <dd>Google Antigravity, Claude Code, Codex CLI, Cursor, OpenCode, Gemini CLI, GitHub Copilot</dd>
+            </div>
+            <div class="spec-dl-row">
+              <dt>Requirements</dt>
+              <dd>Node.js 18+, zero runtime dependencies, MIT license</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="rule-explorer" aria-label="Interactive 33-rule static linter catalog">
+          <div class="rule-explorer-bar">
+            <div class="filter-group" role="group" aria-label="Filter linter rules">
+              <button type="button" class="filter-btn" aria-pressed="true" data-rule-filter="all">All 33</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="floor">Floor 18</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="reflex">Reflex 15</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="mobile">Mobile</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="web">Web</button>
+            </div>
+            <div class="rule-search-field">
+              <label for="rule-search-input">Search rules (e.g., focus, gradient, safe-area)</label>
+              <input id="rule-search-input" class="rule-search-input" type="search" autocomplete="off">
+            </div>
+          </div>
+          <div class="rule-table-scroll">
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th scope="col">Rule ID</th>
+                  <th scope="col">Tier</th>
+                  <th scope="col">Scope</th>
+                  <th scope="col">What it catches and how to fix it</th>
+                </tr>
+              </thead>
+              <tbody id="rule-explorer-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 6: Install & FAQ -->
+    <section id="install" class="band band-tinted" aria-labelledby="install-heading">
+      <div class="container split-5-7">
+        <div>
+          <h2 id="install-heading" class="section-heading">Install in one command</h2>
+          <p class="section-lead">Detects your installed coding agents automatically, or pick your agent below for its exact path and invocation.</p>
+
+          <div class="agent-picker" role="group" aria-label="Select coding agent">
+            <button type="button" class="agent-chip" aria-pressed="true" data-agent="auto">Auto-detect all</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="antigravity">Antigravity</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="claude">Claude Code</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="codex">Codex CLI</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="cursor">Cursor</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="opencode">OpenCode</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="gemini">Gemini CLI</button>
+            <button type="button" class="agent-chip" aria-pressed="false" data-agent="copilot">Copilot</button>
+          </div>
+
+          <div class="agent-detail-box">
+            <div class="agent-detail-meta">
+              <span>Path: <code id="agent-path">Detected global skill folders</code></span>
+              <span>Invoke: <code id="agent-invoke">/idnd</code></span>
+            </div>
+            <div class="cli-block-row">
+              <code id="agent-cmd">npx i-dont-know-design</code>
+              <button type="button" id="agent-copy-btn" class="btn-quiet" data-copy="npx i-dont-know-design" aria-label="Copy selected install command">Copy</button>
+            </div>
+          </div>
+
+          <div class="cli-stack">
+            <div class="cli-block">
+              <div class="cli-block-label">Install per-project for a team</div>
+              <div class="cli-block-row">
+                <code>npx i-dont-know-design --project</code>
+                <button type="button" class="btn-quiet" data-copy="npx i-dont-know-design --project" aria-label="Copy per-project install command">Copy</button>
+              </div>
+            </div>
+            <div class="cli-block">
+              <div class="cli-block-label">Audit any folder without AI</div>
+              <div class="cli-block-row">
+                <code>npx i-dont-know-design check src/</code>
+                <button type="button" class="btn-quiet" data-copy="npx i-dont-know-design check src/" aria-label="Copy standalone check command">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-heading">Common questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>
+                <span>Does idnd add runtime dependencies to my app?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer">No. idnd installs markdown instructions and pure Node.js scripts into your coding agent’s skill folder. Your application bundle and package dependencies stay completely untouched.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>Will it overwrite my existing brand or healthy screens?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer">No. During <code>/idnd setup</code> you can record existing brand colors, typography, and off-limits areas in <code>.idnd/project.md</code>. During <code>/idnd fix</code>, screens triaged as healthy are left alone.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>How do I silence an intentional exception in the linter?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer">Reflex rules can be waived inline with a comment such as <code>// idnd-ignore status-dot</code> or project-wide in <code>.idnd/config.json</code>. Floor rules guard accessibility and honesty and are never silently skipped.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>Why does every run end with “Why it works”?</span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-answer">Because design feels opaque when changes happen silently. Each build or fix finishes with 3–5 plain-English bullets explaining what changed and why, so you can steer future iterations directly.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <span class="footer-brand">idnd</span>
+        <span>I Don’t Know Design</span>
+        <span>MIT License</span>
+        <span>Zero dependencies</span>
+        <a class="quiet-link" href="../../examples/">Examples (24 builds)</a>
+        <a class="quiet-link" href="https://github.com/agnogad/i-dont-know-design" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="quiet-link" href="../../assets/before.html" target="_blank" rel="noopener noreferrer">Baseline HTML</a>
+      </div>
+      <a class="quiet-link" href="#top">Back to top</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const SAMPLES = {
+        web: {
+          cmd: "$ npx i-dont-know-design check src/Checkout.tsx",
+          auditScore: "11/24",
+          auditBand: "Needs work",
+          auditSummary: "Sample audit with real idnd rules (2 Floor, 1 Reflex)",
+          fixedScore: "23/24",
+          fixedBand: "Great",
+          fixedSummary: "After /idnd fix (0 Floor, 0 Reflex remaining)",
+          findings: [
+            {
+              tier: "Floor",
+              rule: "clickable-div",
+              loc: "src/Checkout.tsx:42",
+              desc: "Primary pay action uses a plain div container instead of a button, blocking keyboard and screen-reader users.",
+              fix: "Fix: Replace with a real button element and keep a visible focus ring.",
+              after: "Converted to a semantic <button type=\"submit\"> with disabled and loading states."
+            },
+            {
+              tier: "Floor",
+              rule: "focus-removed",
+              loc: "src/Checkout.tsx:88",
+              desc: "Keyboard focus outline is stripped from promo inputs with no replacement indicator.",
+              fix: "Fix: Restore a 2px high-contrast focus-visible ring on all controls.",
+              after: "Added instant 2px :focus-visible outline using the palette accent token."
+            },
+            {
+              tier: "Reflex",
+              rule: "tracked-caps-label",
+              loc: "src/Checkout.tsx:19",
+              desc: "Wide-tracked uppercase eyebrow sits above every section heading, reading like a generated template.",
+              fix: "Fix: Remove the eyebrow and let the heading state the section directly.",
+              after: "Removed uppercase eyebrow; let the sentence-case heading and hairline lead."
+            }
+          ],
+          why: [
+            "Swapped the clickable div for a real button so Tab, Enter, and screen readers reach checkout without extra code.",
+            "Kept the order summary flat with hairline rules instead of nested boxes so totals scan faster.",
+            "Removed repeated uppercase eyebrows so the Pay button is the clearest focal point on the screen."
+          ]
+        },
+        ios: {
+          cmd: "$ npx i-dont-know-design check ios/SettingsView.swift",
+          auditScore: "9/24",
+          auditBand: "Critical",
+          auditSummary: "Sample audit with real idnd rules (3 Floor, 0 Reflex)",
+          fixedScore: "23/24",
+          fixedBand: "Great",
+          fixedSummary: "After /idnd fix (0 Floor, 0 Reflex remaining)",
+          findings: [
+            {
+              tier: "Floor",
+              rule: "fixed-text-size",
+              loc: "ios/SettingsView.swift:27",
+              desc: "Row labels use a fixed point size that ignores the user’s iOS Dynamic Type setting.",
+              fix: "Fix: Use built-in semantic text styles or relativeTo: scaling.",
+              after: "Switched labels to .font(.body) and .font(.headline) for full Dynamic Type scaling."
+            },
+            {
+              tier: "Floor",
+              rule: "safe-area-off",
+              loc: "ios/SettingsView.swift:54",
+              desc: "Scrollable settings container disables safe area insets, letting top rows collide with the Dynamic Island.",
+              fix: "Fix: Apply safe-area edge extension to background fills only.",
+              after: "Moved background fill to .background() and restored safe area insets on content."
+            },
+            {
+              tier: "Floor",
+              rule: "back-gesture",
+              loc: "ios/SettingsView.swift:61",
+              desc: "System navigation back button is hidden, breaking standard iOS edge-swipe navigation.",
+              fix: "Fix: Keep the native NavigationStack back control and edge-swipe gesture.",
+              after: "Removed back-button override so edge-swipe back works as iOS users expect."
+            }
+          ],
+          why: [
+            "Using system text styles lets larger iOS accessibility fonts grow cleanly without clipping row text.",
+            "Confining full-bleed color to the background keeps interactive controls clear of the notch and home bar.",
+            "Restoring the native back gesture removes muscle-memory friction for returning iPhone users."
+          ]
+        },
+        flutter: {
+          cmd: "$ npx i-dont-know-design check lib/feed_screen.dart",
+          auditScore: "13/24",
+          auditBand: "Needs work",
+          auditSummary: "Sample audit with real idnd rules (1 Floor, 2 Reflex)",
+          fixedScore: "22/24",
+          fixedBand: "Great",
+          fixedSummary: "After /idnd fix (0 Floor, 0 Reflex remaining)",
+          findings: [
+            {
+              tier: "Floor",
+              rule: "back-gesture",
+              loc: "lib/feed_screen.dart:18",
+              desc: "Deprecated WillPopScope blocks Android predictive back animations.",
+              fix: "Fix: Migrate to PopScope or remove unnecessary back interception.",
+              after: "Replaced WillPopScope with PopScope only where unsaved draft changes exist."
+            },
+            {
+              tier: "Reflex",
+              rule: "template-theme",
+              loc: "lib/feed_screen.dart:9",
+              desc: "Starter Flutter deepPurple seed swatch was left as the production color scheme.",
+              fix: "Fix: Define explicit semantic theme tokens matched to the product.",
+              after: "Replaced template purple seed with neutral surfaces and one deliberate accent role."
+            },
+            {
+              tier: "Reflex",
+              rule: "unvirtualized-list",
+              loc: "lib/feed_screen.dart:74",
+              desc: "Plain ListView maps every feed item upfront instead of building lazily on scroll.",
+              fix: "Fix: Switch to ListView.builder with explicit itemCount.",
+              after: "Migrated feed rows to ListView.builder so long feeds scroll without building off-screen rows."
+            }
+          ],
+          why: [
+            "Switching to ListView.builder avoids building dozens of off-screen rows before the first frame.",
+            "Replacing the starter template purple makes the app look built for its product rather than a fresh CLI scaffold.",
+            "Migrating to PopScope preserves native Android predictive-back gestures."
+          ]
+        }
+      };
+
+      const WORLDS = [
+        {
+          slug: "swiss-grid",
+          name: "Swiss Grid",
+          posture: "Light, restrained",
+          modes: ["marketing", "showcase", "docs"],
+          tagline: "High-contrast structural grid, bold grotesk type, and one unmistakable signal red.",
+          type: "Archivo / JetBrains Mono",
+          swatches: ["oklch(98% 0.003 90)", "oklch(94% 0.004 90)", "oklch(15% 0.005 90)", "oklch(54% 0.22 28)"]
+        },
+        {
+          slug: "graphite-studio",
+          name: "Graphite Studio",
+          posture: "Dark, restrained",
+          modes: ["app", "marketing", "component"],
+          tagline: "Focused neutral tool chrome with one sharp emerald signal for live state.",
+          type: "Geist / Geist Mono",
+          swatches: ["oklch(16% 0.006 255)", "oklch(20% 0.007 255)", "oklch(94% 0.006 255)", "oklch(72% 0.16 158)"]
+        },
+        {
+          slug: "blueprint",
+          name: "Blueprint",
+          posture: "Light, restrained",
+          modes: ["app", "docs", "marketing"],
+          tagline: "Cool technical clarity with crisp rules, monospace data, and cobalt precision.",
+          type: "IBM Plex Sans / Mono",
+          swatches: ["oklch(97.5% 0.006 245)", "oklch(94.5% 0.010 245)", "oklch(21% 0.018 252)", "oklch(50% 0.19 258)"]
+        },
+        {
+          slug: "paper-ink",
+          name: "Paper & Ink",
+          posture: "Light, restrained",
+          modes: ["marketing", "docs", "showcase"],
+          tagline: "Warm editorial paper, crisp charcoal ink, and literary serif headlines.",
+          type: "Source Serif 4 / Plus Jakarta Sans",
+          swatches: ["oklch(97% 0.008 80)", "oklch(94.5% 0.010 78)", "oklch(20% 0.012 65)", "oklch(44% 0.14 250)"]
+        },
+        {
+          slug: "sunlit-market",
+          name: "Sunlit Market",
+          posture: "Light, committed",
+          modes: ["marketing", "showcase", "app"],
+          tagline: "Warm natural stone paired with deep botanical green and sunlit photography.",
+          type: "Bricolage Grotesque / Instrument Sans",
+          swatches: ["oklch(96% 0.012 88)", "oklch(92.5% 0.016 86)", "oklch(22% 0.020 145)", "oklch(42% 0.12 152)"]
+        },
+        {
+          slug: "midnight-signal",
+          name: "Midnight Signal",
+          posture: "Dark, committed",
+          modes: ["marketing", "app", "showcase"],
+          tagline: "Deep ink-navy canvas with warm amber highlights built for focused night use.",
+          type: "Sora / DM Sans",
+          swatches: ["oklch(14% 0.022 258)", "oklch(19% 0.024 258)", "oklch(95% 0.008 85)", "oklch(76% 0.16 70)"]
+        },
+        {
+          slug: "soft-clay",
+          name: "Soft Clay",
+          posture: "Light, restrained",
+          modes: ["app", "marketing", "component"],
+          tagline: "Approachable warm neutrals, tactile rounded controls, and friendly coral energy.",
+          type: "Figtree / JetBrains Mono",
+          swatches: ["oklch(97.5% 0.008 55)", "oklch(94% 0.012 52)", "oklch(22% 0.014 45)", "oklch(53% 0.18 32)"]
+        },
+        {
+          slug: "ledger",
+          name: "Ledger",
+          posture: "Light, restrained",
+          modes: ["app", "component"],
+          tagline: "High-density financial precision with calm tinted wells and disciplined data tables.",
+          type: "Plus Jakarta Sans / JetBrains Mono",
+          swatches: ["oklch(98.5% 0.004 220)", "oklch(95.5% 0.006 220)", "oklch(19% 0.012 230)", "oklch(46% 0.12 195)"]
+        },
+        {
+          slug: "broadside",
+          name: "Broadside",
+          posture: "Light, committed",
+          modes: ["marketing", "showcase"],
+          tagline: "Bold poster-scale typography on a committed field built to command attention.",
+          type: "Syne / DM Sans",
+          swatches: ["oklch(95.5% 0.015 95)", "oklch(90.5% 0.022 92)", "oklch(16% 0.012 260)", "oklch(46% 0.21 268)"]
+        },
+        {
+          slug: "native-clean",
+          name: "Native Clean",
+          posture: "Light, restrained",
+          modes: ["app", "component"],
+          tagline: "Platform-authentic iOS HIG and Material 3 surfaces with one crisp brand tint.",
+          type: "System UI / SF Mono",
+          swatches: ["oklch(98% 0.002 250)", "oklch(95% 0.004 250)", "oklch(18% 0.006 250)", "oklch(50% 0.18 242)"]
+        }
+      ];
+
+      // --- Hero Inspector State ---
+      let currentSample = "web";
+      let currentMode = "audit";
+
+      const tabButtons = document.querySelectorAll("[data-sample]");
+      const modeButtons = document.querySelectorAll("[data-mode]");
+      const cmdEl = document.getElementById("inspector-cmd");
+      const scoreEl = document.getElementById("inspector-score");
+      const bandEl = document.getElementById("inspector-band");
+      const panelEl = document.getElementById("inspector-panel");
+      const listEl = document.getElementById("inspector-list");
+      const whyEl = document.getElementById("inspector-why");
+      const summaryEl = document.getElementById("inspector-summary");
+      const toggleCtaEl = document.getElementById("inspector-toggle-cta");
+
+      function createEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      function renderInspector() {
+        const sample = SAMPLES[currentSample];
+        const isFixed = currentMode === "fixed";
+
+        tabButtons.forEach((btn) => {
+          const active = btn.dataset.sample === currentSample;
+          btn.setAttribute("aria-selected", String(active));
+          btn.tabIndex = active ? 0 : -1;
+          if (active) panelEl.setAttribute("aria-labelledby", btn.id);
+        });
+
+        modeButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.mode === currentMode));
+        });
+
+        cmdEl.textContent = sample.cmd;
+        scoreEl.textContent = isFixed ? sample.fixedScore : sample.auditScore;
+        bandEl.textContent = isFixed ? sample.fixedBand : sample.auditBand;
+        bandEl.className = isFixed ? "score-band is-pass" : "score-band is-fail";
+        summaryEl.textContent = isFixed ? sample.fixedSummary : sample.auditSummary;
+        toggleCtaEl.textContent = isFixed ? "Back to audit" : "Preview /idnd fix";
+
+        listEl.replaceChildren();
+        sample.findings.forEach((item) => {
+          const li = createEl("li", "finding-row");
+          const head = createEl("div", "finding-head");
+          const idGroup = createEl("div", "finding-id-group");
+
+          const tierClass = isFixed
+            ? "tier-tag tier-fixed"
+            : item.tier === "Floor"
+              ? "tier-tag tier-floor"
+              : "tier-tag";
+          idGroup.appendChild(createEl("span", tierClass, isFixed ? "Fixed" : item.tier));
+          idGroup.appendChild(createEl("span", "rule-code", item.rule));
+
+          head.appendChild(idGroup);
+          head.appendChild(createEl("span", "line-ref tabular", item.loc));
+          li.appendChild(head);
+
+          if (isFixed) {
+            li.appendChild(createEl("p", "finding-desc", item.after));
+          } else {
+            li.appendChild(createEl("p", "finding-desc", item.desc));
+            li.appendChild(createEl("p", "finding-fix", item.fix));
+          }
+          listEl.appendChild(li);
+        });
+
+        if (isFixed) {
+          whyEl.hidden = false;
+          whyEl.replaceChildren();
+          whyEl.appendChild(createEl("div", "why-title", "Why it works"));
+          const ul = createEl("ul", "why-list");
+          sample.why.forEach((line) => ul.appendChild(createEl("li", "", line)));
+          whyEl.appendChild(ul);
+        } else {
+          whyEl.hidden = true;
+          whyEl.replaceChildren();
+        }
+      }
+
+      const tabList = Array.from(tabButtons);
+      tabList.forEach((btn, idx) => {
+        btn.addEventListener("click", () => {
+          currentSample = btn.dataset.sample;
+          renderInspector();
+        });
+        btn.addEventListener("keydown", (event) => {
+          let nextIdx = null;
+          if (event.key === "ArrowRight") nextIdx = (idx + 1) % tabList.length;
+          else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + tabList.length) % tabList.length;
+          else if (event.key === "Home") nextIdx = 0;
+          else if (event.key === "End") nextIdx = tabList.length - 1;
+          if (nextIdx !== null) {
+            event.preventDefault();
+            currentSample = tabList[nextIdx].dataset.sample;
+            renderInspector();
+            tabList[nextIdx].focus();
+          }
+        });
+      });
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentMode = btn.dataset.mode;
+          renderInspector();
+        });
+      });
+
+      toggleCtaEl.addEventListener("click", () => {
+        currentMode = currentMode === "audit" ? "fixed" : "audit";
+        renderInspector();
+      });
+
+      // --- Live World Preview + Light/Dark Theme Switcher ---
+      const WORLD_TOKENS = {
+        "swiss-grid": null,
+        "graphite-studio": {
+          paper: "oklch(16% 0.006 255)", surface: "oklch(20% 0.007 255)", ink: "oklch(94% 0.006 255)",
+          inkSecondary: "oklch(80% 0.007 255)", inkMuted: "oklch(68% 0.008 255)",
+          accent: "oklch(72% 0.16 158)", accentHover: "oklch(78% 0.16 158)", accentText: "oklch(76% 0.15 158)",
+          accentInk: "oklch(16% 0.015 158)", rule: "oklch(94% 0.006 255 / 0.12)", ruleStrong: "oklch(94% 0.006 255 / 0.28)",
+          accentSurface: "oklch(24% 0.03 158)", radius: "10px", scheme: "dark"
+        },
+        "blueprint": {
+          paper: "oklch(97.5% 0.006 245)", surface: "oklch(94.5% 0.010 245)", ink: "oklch(21% 0.018 252)",
+          inkSecondary: "oklch(36% 0.016 250)", inkMuted: "oklch(48% 0.016 250)",
+          accent: "oklch(50% 0.19 258)", accentHover: "oklch(44% 0.19 258)", accentText: "oklch(46% 0.19 258)",
+          accentInk: "oklch(98% 0.005 250)", rule: "oklch(21% 0.018 252 / 0.13)", ruleStrong: "oklch(21% 0.018 252 / 0.30)",
+          accentSurface: "oklch(94% 0.025 258)", radius: "6px", scheme: "light"
+        },
+        "paper-ink": {
+          paper: "oklch(97% 0.008 80)", surface: "oklch(94.5% 0.010 78)", ink: "oklch(20% 0.012 65)",
+          inkSecondary: "oklch(36% 0.012 68)", inkMuted: "oklch(48% 0.012 70)",
+          accent: "oklch(44% 0.14 250)", accentHover: "oklch(38% 0.14 250)", accentText: "oklch(42% 0.14 250)",
+          accentInk: "oklch(98% 0.005 80)", rule: "oklch(20% 0.012 65 / 0.14)", ruleStrong: "oklch(20% 0.012 65 / 0.30)",
+          accentSurface: "oklch(94% 0.02 250)", radius: "6px", scheme: "light"
+        },
+        "sunlit-market": {
+          paper: "oklch(96% 0.012 88)", surface: "oklch(92.5% 0.016 86)", ink: "oklch(22% 0.020 145)",
+          inkSecondary: "oklch(36% 0.018 138)", inkMuted: "oklch(46% 0.018 125)",
+          accent: "oklch(42% 0.12 152)", accentHover: "oklch(36% 0.12 152)", accentText: "oklch(38% 0.12 152)",
+          accentInk: "oklch(97% 0.008 90)", rule: "oklch(22% 0.020 145 / 0.14)", ruleStrong: "oklch(22% 0.020 145 / 0.30)",
+          accentSurface: "oklch(92% 0.03 152)", radius: "12px", scheme: "light"
+        },
+        "midnight-signal": {
+          paper: "oklch(14% 0.022 258)", surface: "oklch(19% 0.024 258)", ink: "oklch(95% 0.008 85)",
+          inkSecondary: "oklch(81% 0.012 250)", inkMuted: "oklch(70% 0.015 250)",
+          accent: "oklch(76% 0.16 70)", accentHover: "oklch(81% 0.16 70)", accentText: "oklch(78% 0.15 70)",
+          accentInk: "oklch(16% 0.025 65)", rule: "oklch(95% 0.008 85 / 0.12)", ruleStrong: "oklch(95% 0.008 85 / 0.28)",
+          accentSurface: "oklch(24% 0.04 70)", radius: "10px", scheme: "dark"
+        },
+        "soft-clay": {
+          paper: "oklch(97.5% 0.008 55)", surface: "oklch(94% 0.012 52)", ink: "oklch(22% 0.014 45)",
+          inkSecondary: "oklch(38% 0.014 46)", inkMuted: "oklch(50% 0.015 48)",
+          accent: "oklch(53% 0.18 32)", accentHover: "oklch(47% 0.18 32)", accentText: "oklch(49% 0.18 32)",
+          accentInk: "oklch(98% 0.005 55)", rule: "oklch(22% 0.014 45 / 0.12)", ruleStrong: "oklch(22% 0.014 45 / 0.28)",
+          accentSurface: "oklch(94% 0.03 32)", radius: "14px", scheme: "light"
+        },
+        "ledger": {
+          paper: "oklch(98.5% 0.004 220)", surface: "oklch(95.5% 0.006 220)", ink: "oklch(19% 0.012 230)",
+          inkSecondary: "oklch(35% 0.012 228)", inkMuted: "oklch(48% 0.012 225)",
+          accent: "oklch(46% 0.12 195)", accentHover: "oklch(40% 0.12 195)", accentText: "oklch(43% 0.12 195)",
+          accentInk: "oklch(98% 0.004 220)", rule: "oklch(19% 0.012 230 / 0.12)", ruleStrong: "oklch(19% 0.012 230 / 0.28)",
+          accentSurface: "oklch(94% 0.024 195)", radius: "8px", scheme: "light"
+        },
+        "broadside": {
+          paper: "oklch(95.5% 0.015 95)", surface: "oklch(90.5% 0.022 92)", ink: "oklch(16% 0.012 260)",
+          inkSecondary: "oklch(32% 0.014 258)", inkMuted: "oklch(44% 0.015 255)",
+          accent: "oklch(46% 0.21 268)", accentHover: "oklch(40% 0.21 268)", accentText: "oklch(43% 0.21 268)",
+          accentInk: "oklch(98% 0.008 95)", rule: "oklch(16% 0.012 260 / 0.18)", ruleStrong: "oklch(16% 0.012 260 / 0.36)",
+          accentSurface: "oklch(91% 0.03 268)", radius: "4px", scheme: "light"
+        },
+        "native-clean": {
+          paper: "oklch(98% 0.002 250)", surface: "oklch(95% 0.004 250)", ink: "oklch(18% 0.006 250)",
+          inkSecondary: "oklch(35% 0.007 250)", inkMuted: "oklch(48% 0.008 250)",
+          accent: "oklch(50% 0.18 242)", accentHover: "oklch(44% 0.18 242)", accentText: "oklch(46% 0.18 242)",
+          accentInk: "oklch(99% 0.002 250)", rule: "oklch(18% 0.006 250 / 0.12)", ruleStrong: "oklch(18% 0.006 250 / 0.28)",
+          accentSurface: "oklch(94% 0.024 242)", radius: "12px", scheme: "light"
+        }
+      };
+
+      const OVERRIDE_PROPS = [
+        "--color-paper", "--color-surface", "--color-ink", "--color-ink-secondary", "--color-ink-muted",
+        "--color-accent", "--color-accent-hover", "--color-accent-text", "--color-accent-ink",
+        "--color-rule", "--color-rule-strong", "--color-accent-surface", "--radius"
+      ];
+
+      let activePreviewSlug = "swiss-grid";
+      const rootEl = document.documentElement;
+      const previewBar = document.getElementById("world-preview-bar");
+      const previewLabel = document.getElementById("world-preview-label");
+      const previewReset = document.getElementById("world-preview-reset");
+      const themeToggleBtn = document.getElementById("theme-toggle");
+
+      function syncThemeButtonLabel() {
+        const isDark = rootEl.dataset.theme === "dark" ||
+          (!rootEl.dataset.theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        themeToggleBtn.textContent = isDark ? "Light" : "Dark";
+      }
+
+      function applyWorldPreview(slug) {
+        activePreviewSlug = slug;
+        const tokens = WORLD_TOKENS[slug];
+        OVERRIDE_PROPS.forEach((prop) => rootEl.style.removeProperty(prop));
+
+        if (tokens) {
+          rootEl.style.setProperty("--color-paper", tokens.paper);
+          rootEl.style.setProperty("--color-surface", tokens.surface);
+          rootEl.style.setProperty("--color-ink", tokens.ink);
+          rootEl.style.setProperty("--color-ink-secondary", tokens.inkSecondary);
+          rootEl.style.setProperty("--color-ink-muted", tokens.inkMuted);
+          rootEl.style.setProperty("--color-accent", tokens.accent);
+          rootEl.style.setProperty("--color-accent-hover", tokens.accentHover);
+          rootEl.style.setProperty("--color-accent-text", tokens.accentText);
+          rootEl.style.setProperty("--color-accent-ink", tokens.accentInk);
+          rootEl.style.setProperty("--color-rule", tokens.rule);
+          rootEl.style.setProperty("--color-rule-strong", tokens.ruleStrong);
+          rootEl.style.setProperty("--color-accent-surface", tokens.accentSurface);
+          rootEl.style.setProperty("--radius", tokens.radius);
+          rootEl.dataset.theme = tokens.scheme;
+          const worldObj = WORLDS.find((w) => w.slug === slug);
+          previewLabel.textContent = "Previewing starter world: " + (worldObj ? worldObj.name : slug) + " (" + tokens.scheme + ")";
+          previewBar.hidden = false;
+        } else {
+          previewBar.hidden = true;
+          delete rootEl.dataset.theme;
+        }
+
+        document.querySelectorAll("[data-preview-world]").forEach((btn) => {
+          const isCurrent = btn.dataset.previewWorld === activePreviewSlug;
+          btn.setAttribute("aria-pressed", String(isCurrent));
+          btn.textContent = isCurrent ? "Active" : "Preview live";
+        });
+        syncThemeButtonLabel();
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        if (activePreviewSlug !== "swiss-grid") {
+          applyWorldPreview("swiss-grid");
+        }
+        const currentlyDark = rootEl.dataset.theme === "dark" ||
+          (!rootEl.dataset.theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        rootEl.dataset.theme = currentlyDark ? "light" : "dark";
+        syncThemeButtonLabel();
+      });
+
+      previewReset.addEventListener("click", () => applyWorldPreview("swiss-grid"));
+
+      document.addEventListener("click", (event) => {
+        const previewBtn = event.target.closest("[data-preview-world]");
+        if (!previewBtn) return;
+        applyWorldPreview(previewBtn.dataset.previewWorld);
+      });
+
+      syncThemeButtonLabel();
+
+      // --- Interactive A/B Comparison Slider ---
+      const compareStage = document.getElementById("compare-stage");
+      const compareSideGrid = document.getElementById("compare-side-grid");
+      const compareRange = document.getElementById("compare-range-input");
+      const compareSnapGroup = document.getElementById("compare-snap-group");
+      const compareViewBtns = document.querySelectorAll("[data-compare-view]");
+      const comparePosBtns = document.querySelectorAll("[data-compare-pos]");
+
+      function setCompareSplit(pct) {
+        const clamped = Math.max(0, Math.min(100, Number(pct)));
+        compareStage.style.setProperty("--split", clamped + "%");
+        compareRange.value = String(clamped);
+        compareRange.setAttribute("aria-valuetext", clamped + "% baseline visible");
+        comparePosBtns.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.comparePos) === clamped));
+        });
+      }
+
+      compareRange.addEventListener("input", () => setCompareSplit(compareRange.value));
+
+      comparePosBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setCompareSplit(btn.dataset.comparePos));
+      });
+
+      compareViewBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const isSide = btn.dataset.compareView === "side";
+          compareViewBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          compareStage.hidden = isSide;
+          compareSnapGroup.hidden = isSide;
+          compareSideGrid.hidden = !isSide;
+        });
+      });
+
+      // --- Interactive 33-Rule Explorer ---
+      const ALL_RULES = [
+        { id: "clickable-div", tier: "Floor", scope: "Web", desc: "Click handler on div/span/article — use a real button or link element." },
+        { id: "focus-removed", tier: "Floor", scope: "Web", desc: "Focus outline stripped without replacement — keep an instant :focus-visible ring." },
+        { id: "zoom-disabled", tier: "Floor", scope: "Web", desc: "Pinch zoom disabled in viewport meta — allow browser scaling and keep inputs >= 16px." },
+        { id: "img-no-alt", tier: "Floor", scope: "Web", desc: "Image missing alt attribute — describe content or use empty alt for decoration." },
+        { id: "placeholder-label", tier: "Floor", scope: "Web", desc: "Input relies on placeholder as its only label — pair with a visible label or aria-label." },
+        { id: "fixed-text-size", tier: "Floor", scope: "Mobile", desc: "Text ignores user font scaling — use Dynamic Type, sp units, or textScaler." },
+        { id: "safe-area-off", tier: "Floor", scope: "Mobile", desc: "Interactive content ignores safe area insets — extend backgrounds only." },
+        { id: "back-gesture", tier: "Floor", scope: "Mobile", desc: "System back gesture disabled or deprecated — preserve native swipe & predictive back." },
+        { id: "keyboard-cover", tier: "Floor", scope: "Mobile", desc: "React Native TextInput without KeyboardAvoidingView or inset handling." },
+        // idnd-ignore transition-all
+        { id: "transition-all", tier: "Floor", scope: "Web", desc: "Wildcard CSS transition animates layout properties — name transform, opacity, or colors." },
+        { id: "reduced-motion", tier: "Floor", scope: "Web", desc: "Animations missing a prefers-reduced-motion fallback." },
+        { id: "slop-gradient", tier: "Floor", scope: "Web + Mobile", desc: "Purple/indigo to blue/pink gradient — use flat theme surfaces unless real brand." },
+        { id: "gradient-text", tier: "Floor", scope: "Web", desc: "Gradient-filled heading text — use solid ink, size, and weight instead." },
+        { id: "nested-cards", tier: "Floor", scope: "Web", desc: "Card nested inside another card — keep one container level and separate with rules." },
+        { id: "emoji-icon", tier: "Floor", scope: "Web + Mobile", desc: "Emoji used in place of UI icons — use one consistent icon library." },
+        { id: "unverified-claim", tier: "Floor", scope: "Web + Mobile", desc: "Unverified customer counts, speed multipliers, or fabricated social proof." },
+        { id: "invented-stat", tier: "Floor", scope: "Web + Mobile", desc: "Placeholder demo metrics or stock fake names left in interface copy." },
+        { id: "oops-error", tier: "Floor", scope: "Web + Mobile", desc: "Generic apology error copy with no cause and no recovery action." },
+        { id: "template-theme", tier: "Reflex", scope: "Mobile", desc: "Default CLI scaffold purple theme left in production mobile code." },
+        { id: "glow-shadow", tier: "Reflex", scope: "Web", desc: "Colored zero-offset glow shadow — use lightness steps or neutral offset shadows." },
+        { id: "glass-everywhere", tier: "Reflex", scope: "Web", desc: "Backdrop blur repeated across 3+ content surfaces in one file." },
+        { id: "sparkle-icon", tier: "Reflex", scope: "Web + Mobile", desc: "Generic AI glitter/star icon used as filler instead of a clear action icon." },
+        { id: "status-dot", tier: "Reflex", scope: "Web", desc: "Small decorative colored dot next to labels that carry no live status." },
+        { id: "tracked-caps-label", tier: "Reflex", scope: "Web", desc: "Uppercase wide-tracked eyebrow label — use sentence case or let the heading speak." },
+        { id: "icon-tile", tier: "Reflex", scope: "Web", desc: "Icon trapped inside a tinted rounded square on every card or row." },
+        { id: "drawer-nav", tier: "Reflex", scope: "Mobile", desc: "Hamburger drawer hiding 3–5 main mobile tabs." },
+        { id: "hover-only", tier: "Reflex", scope: "Mobile", desc: "Hover-dependent control inside a touch-only mobile app." },
+        { id: "hover-scale", tier: "Reflex", scope: "Web", desc: "Cards growing on hover — use a subtle surface/color change instead." },
+        { id: "decorative-pulse", tier: "Reflex", scope: "Web", desc: "Looping pulse or ping motion on non-skeleton UI." },
+        { id: "buzzword-copy", tier: "Reflex", scope: "Web + Mobile", desc: "Marketing hype adjectives in interface copy instead of plain product nouns." },
+        { id: "welcome-back", tier: "Reflex", scope: "Web + Mobile", desc: "Greeting headers spending prime top screen space instead of the user’s task." },
+        { id: "vague-button", tier: "Reflex", scope: "Web + Mobile", desc: "Vague generic button labels — use a clear verb and object." },
+        { id: "unvirtualized-list", tier: "Reflex", scope: "Mobile", desc: "Mapping items inside ScrollView or ListView children instead of a virtualized list." }
+      ];
+
+      let activeRuleFilter = "all";
+      const ruleFilterBtns = document.querySelectorAll("[data-rule-filter]");
+      const ruleSearchInput = document.getElementById("rule-search-input");
+      const ruleBody = document.getElementById("rule-explorer-body");
+
+      function renderRules() {
+        const query = (ruleSearchInput.value || "").trim().toLowerCase();
+        const filtered = ALL_RULES.filter((r) => {
+          const tierMatch = activeRuleFilter === "all" ||
+            (activeRuleFilter === "floor" && r.tier === "Floor") ||
+            (activeRuleFilter === "reflex" && r.tier === "Reflex") ||
+            (activeRuleFilter === "mobile" && r.scope.includes("Mobile")) ||
+            (activeRuleFilter === "web" && r.scope.includes("Web"));
+          if (!tierMatch) return false;
+          if (!query) return true;
+          return r.id.includes(query) || r.desc.toLowerCase().includes(query) || r.scope.toLowerCase().includes(query);
+        });
+
+        ruleBody.replaceChildren();
+        if (filtered.length === 0) {
+          const tr = createEl("tr");
+          const td = createEl("td", "", "No rules match that filter.");
+          td.colSpan = 4;
+          tr.appendChild(td);
+          ruleBody.appendChild(tr);
+          return;
+        }
+        filtered.forEach((r) => {
+          const tr = createEl("tr");
+          const tdId = createEl("td");
+          tdId.appendChild(createEl("code", "rule-code", r.id));
+          const tdTier = createEl("td");
+          tdTier.appendChild(createEl("span", r.tier === "Floor" ? "tier-tag tier-floor" : "tier-tag", r.tier));
+          const tdScope = createEl("td", "", r.scope);
+          const tdDesc = createEl("td", "", r.desc);
+          tr.appendChild(tdId);
+          tr.appendChild(tdTier);
+          tr.appendChild(tdScope);
+          tr.appendChild(tdDesc);
+          ruleBody.appendChild(tr);
+        });
+      }
+
+      ruleFilterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeRuleFilter = btn.dataset.ruleFilter;
+          ruleFilterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderRules();
+        });
+      });
+
+      ruleSearchInput.addEventListener("input", renderRules);
+      renderRules();
+
+      // --- Interactive 7-Agent Install Picker ---
+      const AGENTS = {
+        auto: { cmd: "npx i-dont-know-design", path: "All detected global skill folders", invoke: "/idnd" },
+        antigravity: { cmd: "npx i-dont-know-design --agent antigravity", path: "~/.gemini/config/skills/idnd", invoke: "/idnd" },
+        claude: { cmd: "npx i-dont-know-design --agent claude", path: "~/.claude/skills/idnd", invoke: "/idnd" },
+        codex: { cmd: "npx i-dont-know-design --agent codex", path: "~/.agents/skills/idnd", invoke: "$idnd" },
+        cursor: { cmd: "npx i-dont-know-design --agent cursor", path: "~/.agents/skills/idnd", invoke: "/idnd" },
+        opencode: { cmd: "npx i-dont-know-design --agent opencode", path: "~/.agents/skills/idnd", invoke: "/idnd" },
+        gemini: { cmd: "npx i-dont-know-design --agent gemini", path: "~/.gemini/skills/idnd", invoke: "/idnd" },
+        copilot: { cmd: "npx i-dont-know-design --agent copilot --project", path: ".github/skills/idnd", invoke: "idnd" }
+      };
+
+      const agentBtns = document.querySelectorAll("[data-agent]");
+      const agentCmdEl = document.getElementById("agent-cmd");
+      const agentPathEl = document.getElementById("agent-path");
+      const agentInvokeEl = document.getElementById("agent-invoke");
+      const agentCopyBtn = document.getElementById("agent-copy-btn");
+
+      agentBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const data = AGENTS[btn.dataset.agent];
+          if (!data) return;
+          agentBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          agentCmdEl.textContent = data.cmd;
+          agentPathEl.textContent = data.path;
+          agentInvokeEl.textContent = data.invoke;
+          agentCopyBtn.dataset.copy = data.cmd;
+        });
+      });
+
+      // --- Starter Worlds Dealer ---
+      let activeWorldMode = "all";
+      let recentSlugs = ["swiss-grid", "graphite-studio", "blueprint"];
+      let dealStep = 0;
+
+      const filterButtons = document.querySelectorAll("[data-world-mode]");
+      const worldsGrid = document.getElementById("worlds-grid");
+      const dealBtn = document.getElementById("deal-worlds-btn");
+      const dealStatus = document.getElementById("deal-status");
+
+      function formatModes(modes) {
+        return modes.map((m) => m.charAt(0).toUpperCase() + m.slice(1)).join(", ");
+      }
+
+      function renderWorlds(list, poolSize) {
+        worldsGrid.replaceChildren();
+        list.forEach((world) => {
+          const article = createEl("article", "world-slot");
+          const top = createEl("div");
+
+          const bar = createEl("div", "swatch-bar");
+          bar.setAttribute("aria-label", world.name + " palette preview");
+          world.swatches.forEach((color) => {
+            const cell = createEl("span", "swatch-cell");
+            cell.style.backgroundColor = color;
+            bar.appendChild(cell);
+          });
+          top.appendChild(bar);
+
+          const head = createEl("div", "world-head");
+          head.appendChild(createEl("h3", "world-name", world.name));
+          head.appendChild(createEl("span", "world-posture", world.posture));
+          top.appendChild(head);
+
+          top.appendChild(createEl("p", "world-tagline", world.tagline));
+
+          const specs = createEl("div", "world-specs");
+          const row1 = createEl("div", "world-spec-row");
+          row1.appendChild(createEl("span", "", "Type"));
+          row1.appendChild(createEl("span", "world-spec-val", world.type));
+          const row2 = createEl("div", "world-spec-row");
+          row2.appendChild(createEl("span", "", "Modes"));
+          row2.appendChild(createEl("span", "world-spec-val", formatModes(world.modes)));
+          specs.appendChild(row1);
+          specs.appendChild(row2);
+          top.appendChild(specs);
+
+          const cmd = "npx i-dont-know-design world show " + world.slug;
+          const actions = createEl("div", "world-actions");
+          const previewBtn = createEl("button", "world-preview-btn", activePreviewSlug === world.slug ? "Active" : "Preview live");
+          previewBtn.type = "button";
+          previewBtn.dataset.previewWorld = world.slug;
+          previewBtn.setAttribute("aria-pressed", String(activePreviewSlug === world.slug));
+
+          const btn = createEl("button", "world-copy-btn");
+          btn.type = "button";
+          btn.dataset.copy = cmd;
+          btn.setAttribute("aria-label", "Copy command: " + cmd);
+          btn.appendChild(createEl("span", "", "world show " + world.slug));
+          btn.appendChild(createEl("span", "world-copy-tag", "Copy"));
+
+          actions.appendChild(previewBtn);
+          actions.appendChild(btn);
+          article.appendChild(top);
+          article.appendChild(actions);
+          worldsGrid.appendChild(article);
+        });
+
+        const modeLabel = activeWorldMode === "all" ? "all modes" : activeWorldMode + " mode";
+        dealStatus.textContent = "Dealt " + list.length + " of " + poolSize + " worlds (" + modeLabel + ")";
+      }
+
+      function dealNextWorlds() {
+        const pool = activeWorldMode === "all"
+          ? WORLDS
+          : WORLDS.filter((w) => w.modes.includes(activeWorldMode));
+
+        const fresh = pool.filter((w) => !recentSlugs.includes(w.slug));
+        const ordered = fresh.length >= 3
+          ? fresh
+          : fresh.concat(pool.filter((w) => recentSlugs.includes(w.slug)));
+
+        const offset = (dealStep * 3) % Math.max(1, ordered.length);
+        const rotated = ordered.slice(offset).concat(ordered.slice(0, offset));
+        const picked = rotated.slice(0, Math.min(3, rotated.length));
+
+        recentSlugs = picked.map((w) => w.slug);
+        dealStep += 1;
+        renderWorlds(picked, pool.length);
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeWorldMode = btn.dataset.worldMode;
+          filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          dealStep = 0;
+          dealNextWorlds();
+        });
+      });
+
+      dealBtn.addEventListener("click", () => {
+        dealNextWorlds();
+      });
+
+      // --- Clipboard Copy Handler (delegated) ---
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      document.addEventListener("click", async (event) => {
+        const btn = event.target.closest("[data-copy]");
+        if (!btn) return;
+        const text = btn.dataset.copy;
+        const feedbackId = btn.dataset.feedback;
+        const tag = btn.querySelector(".world-copy-tag");
+        const originalLabel = tag ? tag.textContent : btn.textContent;
+
+        try {
+          await copyText(text);
+          if (tag) {
+            tag.textContent = "Copied";
+          } else {
+            btn.textContent = "Copied";
+          }
+          if (feedbackId) {
+            const fb = document.getElementById(feedbackId);
+            if (fb) fb.textContent = "Copied “" + text + "” to clipboard";
+          }
+          window.setTimeout(() => {
+            if (tag) {
+              tag.textContent = originalLabel;
+            } else {
+              btn.textContent = originalLabel;
+            }
+          }, 1800);
+        } catch (_err) {
+          if (feedbackId) {
+            const fb = document.getElementById(feedbackId);
+            if (fb) fb.textContent = "Clipboard access blocked — select the command text to copy it manually";
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

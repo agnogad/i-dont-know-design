@@ -1,0 +1,292 @@
+{
+  "version": "1.0.0",
+  "styles": [
+    {
+      "slug": "materialyou",
+      "aliases": ["material-you", "m3", "material3", "material"],
+      "name": "Material You (M3)",
+      "tagline": "Tonal surface elevation, dynamic seed color roles, and generous squircle/pill geometry.",
+      "platforms": ["android", "flutter", "react-native", "web"],
+      "papers": ["light", "dark"],
+      "tokens": {
+        "light": {
+          "paper": "oklch(98.5% 0.008 260)",
+          "surface": "oklch(95% 0.014 260)",
+          "surfaceContainerHigh": "oklch(92% 0.018 260)",
+          "ink": "oklch(19% 0.018 260)",
+          "inkMuted": "oklch(45% 0.018 260)",
+          "accent": "oklch(48% 0.16 258)",
+          "accentInk": "oklch(99% 0.005 260)",
+          "primaryContainer": "oklch(89% 0.065 258)",
+          "onPrimaryContainer": "oklch(24% 0.09 258)",
+          "rule": "oklch(52% 0.02 260 / 0.24)"
+        },
+        "dark": {
+          "paper": "oklch(15% 0.012 260)",
+          "surface": "oklch(20% 0.015 260)",
+          "surfaceContainerHigh": "oklch(25% 0.018 260)",
+          "ink": "oklch(93% 0.008 260)",
+          "inkMuted": "oklch(72% 0.014 260)",
+          "accent": "oklch(78% 0.12 258)",
+          "accentInk": "oklch(20% 0.06 258)",
+          "primaryContainer": "oklch(34% 0.10 258)",
+          "onPrimaryContainer": "oklch(91% 0.04 258)",
+          "rule": "oklch(72% 0.014 260 / 0.24)"
+        }
+      },
+      "fonts": {
+        "web": {
+          "display": "Plus Jakarta Sans, system-ui, sans-serif",
+          "body": "Plus Jakarta Sans, system-ui, sans-serif",
+          "mono": "JetBrains Mono, ui-monospace, monospace"
+        },
+        "native": "Platform Material 3 type scale (Roboto / system Sans) with sp text scaling"
+      },
+      "geometry": {
+        "button": "Full pill (9999px) for primary/tonal buttons; 16dp/16px for FABs",
+        "container": "16px–24px tonal containers with zero borders or harsh drop shadows",
+        "input": "Filled tonal text fields or 12px outlined fields matching 48dp height"
+      },
+      "rules": [
+        "Replace boxed border walls with M3 tonal surface hierarchy (surfaceContainerLow -> surfaceContainerHigh).",
+        "Use semantic color roles (primary, primaryContainer, secondaryContainer, surfaceVariant, outlineVariant) instead of hardcoded template Purple40/Purple80.",
+        "On Android/Flutter, use genuine NavigationBar (3-5 destinations) or NavigationRail on tablets; keep predictive back and 48dp touch targets intact.",
+        "Use quiet expressive spring/fade motion (200-300ms standard easing) synced with system Reduced Motion."
+      ]
+    },
+    {
+      "slug": "monochrome",
+      "aliases": ["monochroism", "monochromatic", "vercel", "geist", "minimal-bw"],
+      "name": "Monochrome (Vercel / Geist)",
+      "tagline": "Zero-chroma architectural canvas, 1px hairline rules, inverted primary CTA, and tabular precision.",
+      "platforms": ["web", "desktop", "react-native"],
+      "papers": ["light", "dark"],
+      "tokens": {
+        "light": {
+          "paper": "oklch(99% 0 0)",
+          "surface": "oklch(96% 0 0)",
+          "surfaceElevated": "oklch(100% 0 0)",
+          "ink": "oklch(12% 0 0)",
+          "inkMuted": "oklch(46% 0 0)",
+          "accent": "oklch(12% 0 0)",
+          "accentInk": "oklch(99% 0 0)",
+          "rule": "oklch(12% 0 0 / 0.11)"
+        },
+        "dark": {
+          "paper": "oklch(9% 0 0)",
+          "surface": "oklch(13% 0 0)",
+          "surfaceElevated": "oklch(17% 0 0)",
+          "ink": "oklch(96% 0 0)",
+          "inkMuted": "oklch(65% 0 0)",
+          "accent": "oklch(96% 0 0)",
+          "accentInk": "oklch(9% 0 0)",
+          "rule": "oklch(96% 0 0 / 0.12)"
+        }
+      },
+      "fonts": {
+        "web": {
+          "display": "Geist, system-ui, sans-serif",
+          "body": "Geist, system-ui, sans-serif",
+          "mono": "Geist Mono, ui-monospace, monospace"
+        },
+        "native": "System Sans + System Monospace for tabular readouts"
+      },
+      "geometry": {
+        "button": "Inverted solid fill (ink ground, paper text), 6px crisp radius, zero shadows",
+        "container": "Flush surface wells or strict 1px hairline grid dividers (no glowing card shadows)",
+        "input": "6px crisp radius with 1px neutral border deepening on focus"
+      },
+      "rules": [
+        "Strictly zero chroma across ground, chrome, dividers, and primary actions.",
+        "Reserve color exclusively for genuine semantic state (destructive error red, verified status green, amber warning) — never decorative hue gradients.",
+        "Use tabular-nums, keyboard shortcut hints (kbd), and 1px border hairlines to create visual structure without drop shadows.",
+        "Keep focus rings high-contrast (2px solid ink offset 2px) so pure monochrome controls stay keyboard-unmistakable."
+      ]
+    },
+    {
+      "slug": "hig",
+      "aliases": ["apple", "apple-hig", "cupertino", "ios", "macos"],
+      "name": "Apple HIG / Cupertino",
+      "tagline": "Platform-native semantic neutrals, inset-grouped lists, Dynamic Type weight contrast, and crisp clarity.",
+      "platforms": ["ios", "react-native", "flutter", "web"],
+      "papers": ["light", "dark"],
+      "tokens": {
+        "light": {
+          "paper": "oklch(97% 0.002 250)",
+          "surface": "oklch(100% 0 0)",
+          "ink": "oklch(15% 0.004 250)",
+          "inkMuted": "oklch(48% 0.006 250)",
+          "accent": "oklch(54% 0.21 255)",
+          "accentInk": "oklch(99% 0 0)",
+          "rule": "oklch(15% 0.004 250 / 0.11)"
+        },
+        "dark": {
+          "paper": "oklch(0% 0 0)",
+          "surface": "oklch(16% 0.003 250)",
+          "ink": "oklch(96% 0.002 250)",
+          "inkMuted": "oklch(68% 0.006 250)",
+          "accent": "oklch(64% 0.20 255)",
+          "accentInk": "oklch(99% 0 0)",
+          "rule": "oklch(96% 0.002 250 / 0.14)"
+        }
+      },
+      "fonts": {
+        "web": {
+          "display": "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+          "body": "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+          "mono": "ui-monospace, SFMono-Regular, monospace"
+        },
+        "native": "San Francisco (SwiftUI Dynamic Type styles .largeTitle / .headline / .body)"
+      },
+      "geometry": {
+        "button": "10px–12px rounded controls or borderedProminent pills with 44pt minimum tap height",
+        "container": "Inset-grouped rows (12px–14px outer radius) separated by hairline dividers rather than loose card stacks",
+        "input": "Minimal borderless inline fields inside grouped rows or subtle filled search bars"
+      },
+      "rules": [
+        "Use system semantic colors, InsetGrouped row collections, and native bottom TabView (2-5 tabs) + NavigationStack.",
+        "Preserve interactive swipe-back gestures and Dynamic Island / home-indicator safe areas.",
+        "Limit brand tint strictly to interactive verbs, active tab icon, and selected state; let typography weight carry hierarchy.",
+        "Verify AAA/XXXL Dynamic Type text scaling without truncation or overlapping rows."
+      ]
+    },
+    {
+      "slug": "swiss",
+      "aliases": ["swiss-grid", "international", "editorial-grid"],
+      "name": "Swiss International",
+      "tagline": "Sharp off-white grid, razor-tight Archivo typography, asymmetric splits, and one signal red.",
+      "platforms": ["web", "docs"],
+      "papers": ["light", "dark"],
+      "tokens": {
+        "light": {
+          "paper": "oklch(98% 0.003 90)",
+          "surface": "oklch(94% 0.004 90)",
+          "ink": "oklch(15% 0.005 90)",
+          "inkMuted": "oklch(42% 0.006 90)",
+          "accent": "oklch(48% 0.20 27)",
+          "accentInk": "oklch(98.5% 0.003 90)",
+          "rule": "oklch(15% 0.005 90 / 0.16)"
+        },
+        "dark": {
+          "paper": "oklch(14% 0.005 90)",
+          "surface": "oklch(18.5% 0.006 90)",
+          "ink": "oklch(94% 0.004 90)",
+          "inkMuted": "oklch(70% 0.006 90)",
+          "accent": "oklch(68% 0.19 28)",
+          "accentInk": "oklch(14% 0.005 90)",
+          "rule": "oklch(94% 0.004 90 / 0.15)"
+        }
+      },
+      "fonts": {
+        "web": {
+          "display": "Archivo, system-ui, sans-serif",
+          "body": "Archivo, system-ui, sans-serif",
+          "mono": "JetBrains Mono, ui-monospace, monospace"
+        },
+        "native": "Clean Neo-Grotesk + Monospace indices"
+      },
+      "geometry": {
+        "button": "2px crisp square corners, solid signal or 1px hairline secondary",
+        "container": "Visible structural 1px–2px rules separating asymmetric columns (4+8 or 5+7), zero heavy shadows",
+        "input": "2px radius sharp-edged fields with clear label above"
+      },
+      "rules": [
+        "Align headings, spec tables, and columns along 2-3 strict vertical anchor lines.",
+        "Express hierarchy through dramatic size scale, negative display tracking (-0.03em), and full-bleed hairlines rather than rounded boxes.",
+        "Keep radius ≤ 4px across buttons, inputs, and panels."
+      ]
+    },
+    {
+      "slug": "terminal",
+      "aliases": ["cli", "mono-industrial", "devtools", "industrial"],
+      "name": "Mono Industrial / CLI",
+      "tagline": "Dense keyboard-first chrome, monospace tables, copyable snippets, and crisp single-hue status.",
+      "platforms": ["web", "desktop"],
+      "papers": ["dark", "light"],
+      "tokens": {
+        "dark": {
+          "paper": "oklch(13% 0.01 250)",
+          "surface": "oklch(17% 0.012 250)",
+          "ink": "oklch(93% 0.01 140)",
+          "inkMuted": "oklch(67% 0.012 250)",
+          "accent": "oklch(76% 0.16 148)",
+          "accentInk": "oklch(13% 0.02 148)",
+          "rule": "oklch(93% 0.01 140 / 0.14)"
+        },
+        "light": {
+          "paper": "oklch(97.5% 0.006 245)",
+          "surface": "oklch(94% 0.008 245)",
+          "ink": "oklch(18% 0.012 250)",
+          "inkMuted": "oklch(46% 0.012 250)",
+          "accent": "oklch(48% 0.16 152)",
+          "accentInk": "oklch(98% 0.005 245)",
+          "rule": "oklch(18% 0.012 250 / 0.14)"
+        }
+      },
+      "fonts": {
+        "web": {
+          "display": "IBM Plex Sans, system-ui, sans-serif",
+          "body": "IBM Plex Sans, system-ui, sans-serif",
+          "mono": "IBM Plex Mono, ui-monospace, monospace"
+        },
+        "native": "System Sans + System Mono"
+      },
+      "geometry": {
+        "button": "4px crisp radius, 34px–40px compact control height (44px touch on mobile)",
+        "container": "Flat 1px rule-bounded regions, tabular lists, and contrasted code/CLI panels",
+        "input": "4px crisp inputs aligned inline with command actions"
+      },
+      "rules": [
+        "Stage real CLI commands, logs, metrics, or tables directly instead of marketing fluff.",
+        "Ban fake OS traffic-light dots and neon matrix glow; keep syntax/status restrained.",
+        "Pair keyboard hints (`/` focus, `Esc` close) cleanly with real semantic buttons and focus rings."
+      ]
+    },
+    {
+      "slug": "tactile",
+      "aliases": ["warm-craft", "soft-clay", "human", "clay"],
+      "name": "Warm Craft / Soft Clay",
+      "tagline": "Warm stone neutrals, concentric soft corners, generous tap cushions, and approachable coral.",
+      "platforms": ["web", "android", "ios", "react-native", "flutter"],
+      "papers": ["light", "dark"],
+      "tokens": {
+        "light": {
+          "paper": "oklch(97.5% 0.008 55)",
+          "surface": "oklch(94% 0.012 52)",
+          "ink": "oklch(22% 0.014 45)",
+          "inkMuted": "oklch(48% 0.015 48)",
+          "accent": "oklch(53% 0.18 32)",
+          "accentInk": "oklch(98% 0.005 55)",
+          "rule": "oklch(22% 0.014 45 / 0.10)"
+        },
+        "dark": {
+          "paper": "oklch(17% 0.012 50)",
+          "surface": "oklch(22% 0.014 50)",
+          "ink": "oklch(94% 0.008 55)",
+          "inkMuted": "oklch(72% 0.012 52)",
+          "accent": "oklch(71% 0.16 34)",
+          "accentInk": "oklch(17% 0.02 45)",
+          "rule": "oklch(94% 0.008 55 / 0.12)"
+        }
+      },
+      "fonts": {
+        "web": {
+          "display": "Figtree, system-ui, sans-serif",
+          "body": "Figtree, system-ui, sans-serif",
+          "mono": "JetBrains Mono, ui-monospace, monospace"
+        },
+        "native": "Rounded or friendly human sans (SF Rounded / Plus Jakarta / Figtree)"
+      },
+      "geometry": {
+        "button": "12px–14px soft radius or pill CTAs, minimum 46px–48dp height",
+        "container": "Concentric nested radii (16px card + 8px padding = 8px inner rows), quiet tinted wells",
+        "input": "12px soft-edged fields with clear labels and calm warm surface fill"
+      },
+      "rules": [
+        "Enforce concentric radii math (inner radius = outer radius - padding) across every panel and chip.",
+        "Keep neutrals tinted warmly (chroma 0.008-0.014 around hue 52) rather than cold sterile zinc.",
+        "Reserve warm coral/terracotta strictly for primary actions and active state markers."
+      ]
+    }
+  ]
+}

@@ -45,6 +45,10 @@ Full OKLCH token values live in [worlds.json](worlds.json) (returned automatical
 
 ---
 
+Need a **specific named aesthetic** instead of randomized starter worlds (`materialyou`, `monochrome` / Vercel-style, `hig`, `swiss`, `terminal`, `tactile`)? See [styles.md](styles.md) or run `node <skill-dir>/scripts/style.mjs list`.
+
+---
+
 ## 3. Custom World Derivation (When User Asks for "Custom")
 
 If the user asks for a bespoke direction (or has strong brand assets that don't match any starter world), derive it from evidence rather than from taste:

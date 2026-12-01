@@ -284,7 +284,7 @@
 
     /* Band 1: Hero (Fits cleanly inside 1280x800) */
     .hero-band {
-      padding-block: clamp(28px, 4.5vh, 52px) clamp(40px, 6vh, 64px);
+      padding-block: clamp(20px, 3.2vh, 38px) clamp(32px, 4.5vh, 52px);
       border-bottom: 1px solid var(--color-rule);
     }
 
@@ -1402,6 +1402,71 @@
       font-weight: 500;
     }
 
+    /* Style Editions Switcher Bar */
+    .style-edition-bar {
+      background-color: var(--color-surface);
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .style-edition-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-block: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .style-edition-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .style-edition-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .style-edition-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius);
+      background-color: var(--color-paper);
+      color: var(--color-ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .style-edition-link:hover {
+        color: var(--color-ink);
+        border-color: var(--color-ink);
+      }
+    }
+
+    .style-edition-link[aria-current="page"] {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+
+    @media (max-width: 760px) {
+      .style-edition-link {
+        min-height: 44px;
+      }
+    }
+
     /* Interactive A/B Comparison Section */
     .compare-controls {
       display: flex;
@@ -1954,9 +2019,23 @@
     </div>
   </header>
 
+  <nav class="style-edition-bar" aria-label="Landing page style editions">
+    <div class="container style-edition-inner">
+      <span class="style-edition-label">Page style</span>
+      <div class="style-edition-links">
+        <a class="style-edition-link" href="./" aria-current="page">Swiss</a>
+        <a class="style-edition-link" href="styles/materialyou/">Material You</a>
+        <a class="style-edition-link" href="styles/monochrome/">Monochrome</a>
+        <a class="style-edition-link" href="styles/hig/">Apple HIG</a>
+        <a class="style-edition-link" href="styles/terminal/">Terminal</a>
+        <a class="style-edition-link" href="styles/tactile/">Tactile</a>
+      </div>
+    </div>
+  </nav>
+
   <div id="world-preview-bar" class="world-preview-bar" role="status" aria-live="polite" hidden>
     <span id="world-preview-label">Previewing world: Swiss Grid</span>
-    <button type="button" id="world-preview-reset">Reset to Swiss Grid</button>
+    <button type="button" id="world-preview-reset">Reset to page style</button>
   </div>
 
   <main id="main">
@@ -2096,7 +2175,7 @@
             <img src="assets/after.png" width="1280" height="800" loading="lazy" alt="Landing page built with idnd using the dealt Swiss Grid world: crisp off-white paper, signal-red CTA, honest specs, and full live check inspector above the fold">
           </figure>
           <span class="compare-badge compare-badge-before">Without idnd · 8 Floor hits</span>
-          <span class="compare-badge compare-badge-after">With idnd · 0 Floor · 0 Reflex</span>
+          <span class="compare-badge compare-badge-after">With idnd (0 Floor, 0 Reflex)</span>
           <div class="compare-divider" aria-hidden="true">
             <div class="compare-handle">&lt;|&gt;</div>
           </div>

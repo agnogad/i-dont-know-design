@@ -9,8 +9,8 @@ description: >-
   app screen, dashboard, or component; fix or unslop generic AI UI (purple
   gradients, glows, emoji icons, card grids, tracked-caps eyebrows, or sterile
   white-card defaults); or review/audit UI quality and accessibility. Commands:
-  build, fix, check, setup. Do not use for backend-only, database, DevOps, or
-  non-UI logic tasks.
+  build, fix, redesign, check, styles, setup. Do not use for backend-only,
+  database, DevOps, or non-UI logic tasks.
 license: MIT
 metadata:
   display_name: "I Don't Know Design"
@@ -56,6 +56,8 @@ Every build and fix must pass these rules before finishing. Details and waivable
 |---|---|---|---|
 | `build [target]` | New page, app screen, dashboard, component, or full redesign | [references/modes-and-build.md](references/modes-and-build.md) + [references/shapes.md](references/shapes.md) | Verified build + "Why" summary + Material Ask |
 | `fix [target]` | Clean up, unslop, or polish an existing UI | [references/fix-passes.md](references/fix-passes.md) | Verified fixes + before/after + score delta |
+| `redesign <style> [target]` | Unslop & convert existing UI to a named style preset (`materialyou`, `monochrome`, `hig`, etc.) | [references/styles.md](references/styles.md) + platform guide | Verified redesign + "Why" summary |
+| `styles` | List available named style presets and target platforms | [references/styles.md](references/styles.md) (`style.mjs list`) | Clean style catalog (zero edits) |
 | `check [target]` | Read-only UI/UX review, audit, or score | [references/floor-and-gates.md](references/floor-and-gates.md) | Ranked report + `/24` score (zero edits) |
 | `setup` | Capture or refresh `.idnd/project.md` | [references/project-memory.md](references/project-memory.md) | Saved `.idnd/project.md` |
 
@@ -79,7 +81,7 @@ Every build and fix must pass these rules before finishing. Details and waivable
    node <skill-dir>/scripts/shape.mjs deal --mode <mode> [--prompt "<request>"] [--log .idnd/log.json]
    node <skill-dir>/scripts/world.mjs deal --mode <mode> [--prompt "<request>"] [--log .idnd/log.json]
    ```
-   The shape decides structure; the world decides material. See [references/shapes.md](references/shapes.md) and [references/worlds.md](references/worlds.md).
+   The shape decides structure; the world decides material. See [references/shapes.md](references/shapes.md) and [references/worlds.md](references/worlds.md). If the user picked a named style (`redesign <style>`), resolve it via `node <skill-dir>/scripts/style.mjs show <style>` instead of dealing random worlds.
 4. **Ask once, lock the direction, critique the plan:** Ask at most 3–4 short non-jargon questions covering what code cannot tell you (what it does, who uses it & where, what real material exists, and 2–3 everyday feel words—skipping what the prompt already answers). Propose a compact **Direction** block (mode, world + shape, what users do first, signature, section order, real material, what you are refusing, platform). Then score the *plan*, before writing code, on **P**hilosophy / **H**ierarchy / **E**xecution / **S**pecificity / **R**estraint / **V**ariety (1–5 each, in [references/floor-and-gates.md](references/floor-and-gates.md) §5); any axis under 3 forces a revision and a one-line note of what changed. Pause for confirmation on new builds or heavy redesigns (skip the wait if the user said *"just do it"* or *"go ahead"*).
 5. **Build or fix in order:** Fix/create tokens and shared components first. On `build`, honor the dealt shape's `heroLayout` (do not fall back to a 50/50 text-left / decorative-box-right split when photos or interactive software UI are absent), get the **first screen only** right—nav + hero, or shell + primary working view with its states—then inspect it before writing anything below the fold. On `fix`, triage **Heavy / Light / Healthy** (leave healthy screens alone!) and follow the 8 ordered passes in `fix-passes.md`. Vary composition between adjacent sections; never repeat a column structure twice in a row.
 6. **Verify honestly:**
