@@ -736,6 +736,8 @@
       gap: 16px;
     }
 
+    .native-comparison figure { margin: 0; padding: 1rem; }
+    .native-comparison img { display: block; width: min(100%, 390px); height: auto; margin: 1rem auto 0; }
     .side-grid[hidden],
     .compare-stage[hidden],
     .segmented[hidden] {
@@ -1530,6 +1532,29 @@
         </div>
 
         <div id="gallery-grid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="native-heading">
+      <div class="container">
+        <div class="band-header">
+          <div>
+            <h2 id="native-heading" class="section-heading">A delivery address form in React Native</h2>
+            <p class="section-lead">Compare the same three fields in a runnable Expo app. The revised form keeps labels visible, focuses the first incomplete field and lets you save from the keyboard.</p>
+          </div>
+          <a class="btn-link" href="https://github.com/agnogad/i-dont-know-design/tree/main/native/address-editor">Run the example</a>
+        </div>
+        <div class="side-grid native-comparison">
+          <figure class="side-panel">
+            <figcaption>Before · 2 Floor findings</figcaption>
+            <img src="address-editor/before.png" width="390" height="844" loading="lazy" alt="Original address form with three filled inputs and a Save button">
+          </figure>
+          <figure class="side-panel">
+            <figcaption>After · 0 findings, 1 documented Reflex waiver</figcaption>
+            <img src="address-editor/after.png" width="390" height="844" loading="lazy" alt="Updated address form with visible street, town and postal code labels and a full-width Save address button">
+          </figure>
+        </div>
+        <p class="section-lead">Both screenshots show the Expo web build at 390 × 844. This hand-built example is separate from the twelve benchmark pairs.</p>
       </div>
     </section>
 

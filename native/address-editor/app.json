@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "Delivery address",
+    "slug": "idnd-address-editor",
+    "userInterfaceStyle": "light",
+    "android": { "softwareKeyboardLayoutMode": "resize" }
+  }
+}

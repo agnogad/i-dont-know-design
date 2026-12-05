@@ -1,0 +1,24 @@
+{
+  "name": "idnd-address-editor",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "export": "expo export",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~55.0.0",
+    "expo": "~55.0.32",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.10",
+    "react-native-safe-area-context": "~5.6.2",
+    "react-native-web": "~0.21.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

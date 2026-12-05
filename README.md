@@ -66,6 +66,10 @@ We ran **12 distinct prompts × 2 isolated sessions (24 standalone HTML builds)*
 
 ---
 
+### Runnable native example
+
+The [Expo address editor](native/address-editor/) includes both versions of the same form, screenshots and interaction tests. Run it on iOS, Android or the web to compare field labels, validation and keyboard navigation.
+
 ## Install
 
 Requires Node.js 18+. Zero runtime dependencies.
