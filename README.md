@@ -147,6 +147,8 @@ npx i-dont-know-design check ios/ --platform mobile
 npx i-dont-know-design check --list-rules
 ```
 
+For workspaces, `idnd check web/ mobile/` detects the platform from each file’s nearest project manifest. The report says `mixed` when it covers multiple platforms. Overlapping targets count each file once. Use `--platform` to override detection for the entire scan.
+
 - **Floor rules (never waivable):** `clickable-div`, `focus-removed`, `zoom-disabled`, `img-no-alt`, `placeholder-label`, `fixed-text-size`, `safe-area-off`, `back-gesture`, `keyboard-cover`, `transition-all`, `reduced-motion`, `slop-gradient`, `gradient-text`, `nested-cards`, `emoji-icon`, `unloaded-font`, `debug-chrome-leak`, `unverified-claim`, `invented-stat`, `oops-error`.
 - **Reflex rules (waivable on the record):** `template-theme`, `glow-shadow`, `glass-everywhere`, `sparkle-icon`, `status-dot`, `tracked-caps-label`, `middle-dot-meta`, `icon-tile`, `drawer-nav`, `hover-only`, `hover-scale`, `decorative-pulse`, `buzzword-copy`, `welcome-back`, `vague-button`, `unvirtualized-list`.
 

@@ -30,44 +30,51 @@ const EXT_TO_STACK = {
   ".xml": "xml"
 };
 
+function localPlatform(current) {
+  if (
+    fs.existsSync(path.join(current, "Package.swift")) ||
+    fs.existsSync(path.join(current, "pubspec.yaml")) ||
+    fs.existsSync(path.join(current, "build.gradle")) ||
+    fs.existsSync(path.join(current, "build.gradle.kts"))
+  ) {
+    return "mobile";
+  }
+  const pkgPath = path.join(current, "package.json");
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+      const hasMobile = Boolean(
+        deps["react-native"] || deps["expo"] || deps["@capacitor/core"] || deps["@ionic/react"]
+      );
+      const hasWeb = Boolean(
+        deps["react-dom"] || deps["next"] || deps["vite"] || deps["vue"] ||
+        deps["svelte"] || deps["astro"] || deps["react-native-web"]
+      );
+      if (hasMobile && hasWeb) return "universal";
+      if (hasMobile) return "mobile";
+      return "web";
+    } catch {
+      return "web";
+    }
+  }
+  return null;
+}
+
+function platformForDirectory(directory, cache) {
+  if (cache.has(directory)) return cache.get(directory);
+  const parent = path.dirname(directory);
+  const platform = localPlatform(directory) ??
+    (parent === directory ? "web" : platformForDirectory(parent, cache));
+  cache.set(directory, platform);
+  return platform;
+}
+
 export function detectPlatform(startPath) {
-  let current = path.resolve(startPath);
-  if (fs.existsSync(current) && fs.statSync(current).isFile()) {
-    current = path.dirname(current);
-  }
-  for (let i = 0; i < 10; i++) {
-    if (
-      fs.existsSync(path.join(current, "Package.swift")) ||
-      fs.existsSync(path.join(current, "pubspec.yaml")) ||
-      fs.existsSync(path.join(current, "build.gradle")) ||
-      fs.existsSync(path.join(current, "build.gradle.kts"))
-    ) {
-      return "mobile";
-    }
-    const pkgPath = path.join(current, "package.json");
-    if (fs.existsSync(pkgPath)) {
-      try {
-        const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-        const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-        const hasMobile = Boolean(
-          deps["react-native"] || deps["expo"] || deps["@capacitor/core"] || deps["@ionic/react"]
-        );
-        const hasWeb = Boolean(
-          deps["react-dom"] || deps["next"] || deps["vite"] || deps["vue"] ||
-          deps["svelte"] || deps["astro"] || deps["react-native-web"]
-        );
-        if (hasMobile && hasWeb) return "universal";
-        if (hasMobile) return "mobile";
-        return "web";
-      } catch {
-        return "web";
-      }
-    }
-    const parent = path.dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-  return "web";
+  const target = path.resolve(startPath);
+  const directory = fs.existsSync(target) && fs.statSync(target).isFile()
+    ? path.dirname(target) : target;
+  return platformForDirectory(directory, new Map());
 }
 
 export function loadConfig(rootDir) {
@@ -115,7 +122,7 @@ function isLineIgnored(lines, lineNum, ruleId) {
 }
 
 function collectFiles(targets, ignorePaths, rootDir) {
-  const files = [];
+  const files = new Set();
   const missingTargets = [];
   const normalizedIgnores = ignorePaths.map(normalizeIgnorePath).filter(Boolean);
 
@@ -132,7 +139,7 @@ function collectFiles(targets, ignorePaths, rootDir) {
       }
     } else if (stat.isFile()) {
       const ext = path.extname(abs).toLowerCase();
-      if (EXT_TO_STACK[ext]) files.push(abs);
+      if (EXT_TO_STACK[ext]) files.add(abs);
     }
   };
 
@@ -144,7 +151,7 @@ function collectFiles(targets, ignorePaths, rootDir) {
     }
     walk(abs);
   }
-  return { files, missingTargets };
+  return { files: [...files].sort(), missingTargets };
 }
 
 export function scanFile(filePath, { platform = "web", ignoreRules = [] } = {}) {
@@ -186,14 +193,16 @@ export function scanFile(filePath, { platform = "web", ignoreRules = [] } = {}) 
 export function scanPaths(targets, options = {}) {
   const rootDir = path.resolve(options.rootDir || process.cwd());
   const config = loadConfig(rootDir);
-  const firstTarget = targets[0] ? path.resolve(rootDir, targets[0]) : rootDir;
-  const platform = options.platform || detectPlatform(firstTarget);
+  const platformCache = new Map();
+  const platforms = new Set();
   const ignoreRules = [...new Set([...config.ignoreRules, ...(options.ignoreRules || [])])];
   const ignorePaths = [...new Set([...config.ignorePaths, ...(options.ignorePaths || [])])];
   const { files, missingTargets } = collectFiles(targets, ignorePaths, rootDir);
 
   const findings = [];
   for (const file of files) {
+    const platform = options.platform || platformForDirectory(path.dirname(file), platformCache);
+    platforms.add(platform);
     const fileHits = scanFile(file, { platform, ignoreRules });
     for (const h of fileHits) {
       findings.push({ ...h, file: path.relative(rootDir, h.file).replace(/\\/g, "/") });
@@ -203,8 +212,9 @@ export function scanPaths(targets, options = {}) {
   const floorCount = findings.filter((f) => f.tier === "floor").length;
   const reflexCount = findings.filter((f) => f.tier === "reflex").length;
 
+  const platform = platforms.size > 1 ? "mixed" : platforms.values().next().value;
   return {
-    platform,
+    platform: platform || options.platform || detectPlatform(path.resolve(rootDir, targets[0] || ".")),
     scannedFiles: files.length,
     missingTargets,
     summary: {
