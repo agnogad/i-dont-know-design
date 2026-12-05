@@ -224,6 +224,23 @@ All 6 landing editions share a top switcher bar inside [`site/index.html`](site/
 
 ---
 
+## Verify a user task in the browser
+
+`idnd verify` opens a running web app in Chromium at 320 × 640 and exercises a named task. Run it from a project with Playwright installed (`npm install -D playwright`, then `npx playwright install chromium`). The install and static lint commands still run without browser dependencies.
+
+To try the address comparison from this checkout, start the web demo with `npm ci && npm run web` inside `native/address-editor`. Open another terminal in that same directory and use the URL printed by Expo:
+
+```sh
+node ../../bin/install.js verify http://localhost:8081 --task address-before
+node ../../bin/install.js verify http://localhost:8081 --task address-after --json
+```
+
+The task submits an empty town, checks the error and keyboard focus, corrects the town, activates Save with Enter and reopens the form. The original form should report one focus failure and complete the save. The revised form should pass every step.
+
+Each run writes its own `report.json` in `.idnd/verify/run-*/`, plus a viewport screenshot for each failure when the page is available. Use `--out <directory>` to change the destination. Exit code 0 means the task passed, 2 means a step failed, and 1 indicates a command or setup error.
+
+For another app, pass `--task ./task.mjs`. A trusted local task module exports a default async function receiving `{ page, expect, step, check }`. Await each operation. Use `step(name, action)` when later steps depend on success, or `check(name, assertion)` to record a failure and continue the journey. Modules execute as local Node code. The [docs search](examples/verify-tasks/docs-search.mjs) and [monitor status](examples/verify-tasks/monitor.mjs) examples run against the Quartz and Kova After pages respectively.
+
 ## Repository Structure
 
 ```text

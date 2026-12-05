@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 .idnd/screenshots/
 *.log
+
+.idnd/verify/

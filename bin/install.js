@@ -120,6 +120,7 @@ function printHelp() {
 Usage:
   npx i-dont-know-design [install] [options]
   npx i-dont-know-design check [paths...] [--json] [--platform web|mobile|universal]
+  npx i-dont-know-design verify <url> --task <address-before|address-after|./task.mjs> [--out <dir>] [--json]
   npx i-dont-know-design world <list|show|deal|log> [options]
   npx i-dont-know-design shape <list|show|deal> [--mode <mode>] [--prompt <text>] [--log <path>]
   npx i-dont-know-design style <list|show <slug>> [--platform <web|android|ios|...>] [--json]
@@ -134,6 +135,7 @@ Install options:
 function main() {
   const argv = process.argv.slice(2);
   if (argv[0] === "check") return runSubscript("check.mjs", argv.slice(1));
+  if (argv[0] === "verify") return runSubscript("verify.mjs", argv.slice(1));
   if (argv[0] === "world") return runSubscript("world.mjs", argv.slice(1));
   if (argv[0] === "shape") return runSubscript("shape.mjs", argv.slice(1));
   if (argv[0] === "style") return runSubscript("style.mjs", argv.slice(1));
