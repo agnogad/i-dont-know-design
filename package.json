@@ -28,7 +28,8 @@
     "check": "node skills/idnd/scripts/check.mjs",
     "world": "node skills/idnd/scripts/world.mjs",
     "shape": "node skills/idnd/scripts/shape.mjs",
-    "style": "node skills/idnd/scripts/style.mjs"
+    "style": "node skills/idnd/scripts/style.mjs",
+    "test:package": "node scripts/test-package.mjs"
   },
   "keywords": [
     "agent-skill",
