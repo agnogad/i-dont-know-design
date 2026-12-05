@@ -241,6 +241,27 @@ Each run writes its own `report.json` in `.idnd/verify/run-*/`, plus a viewport 
 
 For another app, pass `--task ./task.mjs`. A trusted local task module exports a default async function receiving `{ page, expect, step, check }`. Await each operation. Use `step(name, action)` when later steps depend on success, or `check(name, assertion)` to record a failure and continue the journey. Modules execute as local Node code. The [docs search](examples/verify-tasks/docs-search.mjs) and [monitor status](examples/verify-tasks/monitor.mjs) examples run against the Quartz and Kova After pages respectively.
 
+### Compare a release candidate against a baseline
+
+Start both revisions with equivalent disposable test data. From the project that has Playwright installed, run the same trusted task against both URLs:
+
+```sh
+idnd compare http://localhost:3000 http://localhost:3001 --task ./checkout.mjs
+```
+
+By default the command runs each revision twice at 320 × 640 and twice at 1280 × 800. Each execution starts with fresh browser storage. The runner alternates which revision goes first each round. To test a tablet viewport three times, pass `--viewport 768x1024 --repeat 3`. Repeat the viewport flag to include more sizes. Use distinct, stable step names and keep task data local to each invocation. A task that changes server-side data should reset its fixtures between runs.
+
+Open the resulting `index.html` for per-step verdicts, run errors and screenshots. The first run captures both sides of every executed step. Later runs capture failures. Share the whole comparison directory to keep image and JSON links working. Use `--json` for machine output or `--out` to choose an artifact directory.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | No newly failing step. Consistent pre-existing failures remain visible. |
+| 1 | Command or setup error. |
+| 2 | At least one step consistently passed on the baseline and failed on the candidate. |
+| 3 | No confirmed regression, but the comparison was inconclusive. Inspect unstable, skipped, missing or ambiguously named steps. |
+
+An improved step must fail consistently on the baseline and pass consistently on the candidate at the same viewport. A failed baseline navigation or task setup cannot establish an improvement. The gate measures the supplied journey. The screenshots are evidence for human review.
+
 ## Repository Structure
 
 ```text

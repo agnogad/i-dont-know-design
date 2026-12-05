@@ -4,6 +4,9 @@ on:
     paths:
       - 'native/address-editor/**'
       - 'skills/idnd/scripts/verify.mjs'
+      - 'skills/idnd/scripts/journey.mjs'
+      - 'skills/idnd/scripts/compare.mjs'
+      - 'skills/idnd/scripts/comparison.mjs'
       - 'skills/idnd/scripts/tasks/**'
       - 'bin/install.js'
       - '.github/workflows/native-example.yml'
@@ -12,6 +15,9 @@ on:
     paths:
       - 'native/address-editor/**'
       - 'skills/idnd/scripts/verify.mjs'
+      - 'skills/idnd/scripts/journey.mjs'
+      - 'skills/idnd/scripts/compare.mjs'
+      - 'skills/idnd/scripts/comparison.mjs'
       - 'skills/idnd/scripts/tasks/**'
       - 'bin/install.js'
       - '.github/workflows/native-example.yml'
