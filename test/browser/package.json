@@ -1,0 +1,6 @@
+{
+  "name": "idnd-invoice-browser-tests",
+  "private": true,
+  "scripts": { "test": "node --test invoices.test.mjs" },
+  "devDependencies": { "playwright": "1.65.2" }
+}

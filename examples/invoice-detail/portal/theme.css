@@ -1,0 +1,29 @@
+:root {
+  --paper: #faf7f0;
+  --ink: #302c27;
+  --accent: #854025;
+  --on-accent: white;
+  --muted: #655d52;
+  --line: #cfc5b8;
+  --body: system-ui, sans-serif;
+  --measure: 50rem;
+  --radius: .45rem;
+}
+.mast { border-bottom: 1px solid var(--line); }
+.brand, h1, h2, .amount { font-family: Georgia, serif; font-weight: 500; }
+.brand { font-size: 1.7rem; color: var(--ink); letter-spacing: -.05em; }
+h1 { font-size: clamp(2.15rem, 5vw, 3.7rem); letter-spacing: -.045em; }
+.statement { border-block: 1px solid var(--line); padding: 1.8rem 0; margin: 1rem 0 1.75rem; }
+.date { color: var(--muted); margin-top: .35rem; }
+.amount { font-size: clamp(2.8rem, 6vw, 4rem); margin: 1rem 0; line-height: 1.08; }
+.facts { display: grid; grid-template-columns: minmax(6rem, .6fr) minmax(0, 2fr); gap: .15rem 1rem; margin: 1rem 0 2rem; }
+.facts dd { margin: 0; }
+.history { margin: 1.5rem 0; }
+.history article { display: grid; grid-template-columns: 1fr auto; border-top: 1px solid var(--line); gap: .25rem 1rem; padding: 1rem 0; }
+.history article p { grid-column: 1/-1; color: var(--muted); }
+.history article a { font: 1.5rem/1.4 Georgia, serif; }
+@media (max-width: 32rem) {
+  .facts, .history article { display: block; }
+  .facts dd { margin-bottom: .8rem; }
+  .history strong { display: block; }
+}

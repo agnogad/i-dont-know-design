@@ -1,0 +1,30 @@
+:root {
+  --paper: oklch(98.5% 0.004 220);
+  --ink: oklch(19% 0.012 230);
+  --muted: oklch(43% 0.014 225);
+  --accent: oklch(39% 0.12 195);
+  --on-accent: white;
+  --line: #c5ced1;
+  --body: system-ui, sans-serif;
+  --measure: 72rem;
+  --radius: .25rem;
+}
+.mast { background: #112c30; color: #e8f2f1; }
+.brand { color: white; font-size: 1.3rem; }
+.workspace { font-size: .9rem; }
+.invoice-title { margin-top: 1.5rem; gap: .8rem; }
+h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.045em; }
+.project { color: var(--muted); margin-top: .4rem; }
+.status { border: 1px solid currentColor; border-radius: .2rem; padding: .1em .5em; font-weight: 650; font-size: .85rem; }
+.overdue { color: #96392a; }
+.paid { color: var(--accent); }
+.ledger-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; border-block: 1px solid var(--line); margin: 1.5rem 0; padding: 1rem 0; }
+.amount { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.ledger-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem; }
+.register { margin: 1.5rem 0; }
+.register-row { display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1fr; align-items: center; gap: .75rem; padding: .75rem 0; border-block-start: 1px solid var(--line); }
+.register-row a { padding-block: .7rem; }
+@media (max-width: 44rem) {
+  .ledger-body { grid-template-columns: 1fr; gap: 1rem; }
+  .register-row { grid-template-columns: 1fr 1fr; }
+}
