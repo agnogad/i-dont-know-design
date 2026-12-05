@@ -1,0 +1,31 @@
+name: Expo address editor
+on:
+  pull_request:
+    paths:
+      - 'native/address-editor/**'
+      - '.github/workflows/native-example.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'native/address-editor/**'
+      - '.github/workflows/native-example.yml'
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native/address-editor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: native/address-editor/package-lock.json
+      - run: npm ci
+      - run: npm run export
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: node --test ../../test/native-example.test.mjs
