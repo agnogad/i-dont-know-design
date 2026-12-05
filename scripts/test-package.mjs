@@ -23,6 +23,7 @@ try {
   assert.equal(report.scannedFiles, 1);
   assert.equal(report.summary.total, 0);
   assert.equal(JSON.parse(run("idnd", "style", "show", "m3")).slug, "materialyou");
+  assert.match(run("idnd", "verify", "--help"), /idnd verify <url>/);
   const worlds = execFileSync(process.execPath, ["skills/idnd/scripts/world.mjs", "list"], { cwd: temp });
   assert.match(worlds.toString(), /swiss-grid/);
   console.log("Published package layout, both binaries, and installed skill verified.");

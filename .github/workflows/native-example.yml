@@ -3,11 +3,17 @@ on:
   pull_request:
     paths:
       - 'native/address-editor/**'
+      - 'skills/idnd/scripts/verify.mjs'
+      - 'skills/idnd/scripts/tasks/**'
+      - 'bin/install.js'
       - '.github/workflows/native-example.yml'
   push:
     branches: [main]
     paths:
       - 'native/address-editor/**'
+      - 'skills/idnd/scripts/verify.mjs'
+      - 'skills/idnd/scripts/tasks/**'
+      - 'bin/install.js'
       - '.github/workflows/native-example.yml'
 permissions:
   contents: read
