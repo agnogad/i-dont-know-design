@@ -263,9 +263,10 @@ All 6 landing editions share a top switcher bar inside [`site/index.html`](site/
 
 ```bash
 npm test
+npm run test:package
 ```
 
-Runs 23 automated test cases covering Web/Mobile slop & clean fixtures, sibling/nested card edge cases, multiline CSS/SwiftUI guards, platform auto-detection, starter-world and shape rotation, plugin manifests, rule-to-doc 1:1 parity, and installer safety.
+The unit and fixture tests cover Web/Mobile slop & clean fixtures, sibling/nested card edge cases, multiline CSS/SwiftUI guards, platform auto-detection, starter-world and shape rotation, plugin manifests, rule-to-doc 1:1 parity, and installer safety. Gallery tests re-scan both editions of every published web pair and compare counts and rule IDs with the manifest. The package test packs and installs the actual tarball in a temporary project, runs both public CLI commands and checks the installed skill.
 
 ---
 
