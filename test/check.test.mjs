@@ -293,3 +293,27 @@ test("catches unloaded-font, debug-chrome-leak, middle-dot-meta, CSS status-dot,
   assert.ok(leakHits.has("nested-cards"));
   assert.ok(leakHits.has("status-dot"));
 });
+
+test("mixed scans use the nearest project for each file and honor explicit overrides", (t) => {
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "idnd-mixed-"));
+  t.after(() => fs.rmSync(rootDir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(rootDir, "package.json"), "{}");
+  const deep = path.join("mobile", ...Array(12).fill("nested"));
+  fs.mkdirSync(path.join(rootDir, deep), { recursive: true });
+  fs.mkdirSync(path.join(rootDir, "web"));
+  fs.writeFileSync(path.join(rootDir, "mobile/package.json"), '{"dependencies":{"expo":"*"}}');
+  const content = '<TextInput onMouseEnter={show} />';
+  fs.writeFileSync(path.join(rootDir, deep, "Address.tsx"), content);
+  fs.writeFileSync(path.join(rootDir, "web", "Address.tsx"), content);
+
+  const scan = (targets, platform) => scanPaths(targets, { rootDir, platform });
+  const combined = scan(["web", "mobile"]);
+  assert.equal(combined.platform, "mixed");
+  assert.equal(combined.scannedFiles, 2);
+  assert.deepEqual(combined.findings.map(hit => hit.rule), ["keyboard-cover", "hover-only"]);
+  assert.ok(combined.findings.every(hit => hit.file.startsWith("mobile/")));
+  assert.deepEqual(scan(["mobile", "web"]), combined);
+  assert.deepEqual(scan([".", "mobile"]), combined);
+  assert.equal(scan(["."], "web").summary.total, 0);
+  assert.equal(scan(["."], "mobile").summary.total, 4);
+});
