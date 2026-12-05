@@ -22,10 +22,14 @@ try {
   const report = JSON.parse(run("idnd", "check", "page.html", "--json"));
   assert.equal(report.scannedFiles, 1);
   assert.equal(report.summary.total, 0);
+  const sarif = JSON.parse(run("idnd", "check", "page.html", "--sarif"));
+  assert.equal(sarif.version, "2.1.0");
+  assert.equal(sarif.runs[0].tool.driver.name, "idnd");
   assert.equal(JSON.parse(run("idnd", "style", "show", "m3")).slug, "materialyou");
   assert.match(run("idnd", "verify", "--help"), /idnd verify <url>/);
   assert.match(run("idnd", "compare", "--help"), /baseline-url/);
   assert.ok(JSON.parse(run("idnd", "inspect", "skills", "--json")).scanned > 0);
+  assert.equal(JSON.parse(run("idnd", "doctor", "--json")).node.ok, true);
   const worlds = execFileSync(process.execPath, ["skills/idnd/scripts/world.mjs", "list"], { cwd: temp });
   assert.match(worlds.toString(), /swiss-grid/);
   console.log("Published package layout, both binaries, and installed skill verified.");

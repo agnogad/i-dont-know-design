@@ -11,3 +11,31 @@ test("Expo address forms match the scores shown in the gallery", () => {
   assert.equal(after.scannedFiles, 1);
   assert.equal(after.summary.total, 0);
 });
+
+test("SwiftUI profile example catches mobile issues in Before and passes After cleanly", () => {
+  const rootDir = fileURLToPath(new URL("../native/swiftui-profile/", import.meta.url));
+  const before = scanPaths(["Before.swift"], { rootDir });
+  assert.equal(before.platform, "mobile");
+  assert.deepEqual(
+    [...new Set(before.findings.map(hit => hit.rule))].sort(),
+    ["back-gesture", "fixed-text-size", "safe-area-off"]
+  );
+  const after = scanPaths(["After.swift"], { rootDir });
+  assert.equal(after.platform, "mobile");
+  assert.equal(after.scannedFiles, 1);
+  assert.equal(after.summary.total, 0);
+});
+
+test("Flutter checkout example catches mobile issues in Before and passes After cleanly", () => {
+  const rootDir = fileURLToPath(new URL("../native/flutter-checkout/", import.meta.url));
+  const before = scanPaths(["Before.dart"], { rootDir });
+  assert.equal(before.platform, "mobile");
+  assert.deepEqual(
+    [...new Set(before.findings.map(hit => hit.rule))].sort(),
+    ["back-gesture", "fixed-text-size"]
+  );
+  const after = scanPaths(["After.dart"], { rootDir });
+  assert.equal(after.platform, "mobile");
+  assert.equal(after.scannedFiles, 1);
+  assert.equal(after.summary.total, 0);
+});

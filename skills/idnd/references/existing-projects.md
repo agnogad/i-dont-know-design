@@ -1,6 +1,6 @@
 # Extending an existing interface
 
-Run `node <skill-dir>/scripts/inspect.mjs <app-directory> --json` to locate named exports, relative import sites, CSS variables, selectors and responsive rules. Inspect the smallest app directory that contains the target surface. The scan follows static source patterns in web files. Alias maps, re-exports, native themes and generated CSS need direct source inspection.
+Run `node <skill-dir>/scripts/inspect.mjs <app-directory> --json` to locate named exports, import sites (including `tsconfig.json`/`jsconfig.json` path aliases and barrel re-exports), CSS variables, selectors and responsive rules. Inspect the smallest app directory that contains the target surface. The scan follows static source patterns in web files. Native themes and generated CSS need direct source inspection.
 
 Open the nearest sibling screen and the referenced definitions. An import proves a declaration exists. Read its actual usage, keyboard behavior and narrow layout before reusing it. Record a short implementation decision with the source path and line for each of these:
 

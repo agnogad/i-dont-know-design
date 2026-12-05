@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { launchBrowser, loadTask, runJourney } from "./journey.mjs";
+import { launchBrowser, loadTask, parseTimeout, parseViewport, runJourney } from "./journey.mjs";
 
-const usage = "Usage: idnd verify <url> --task <address-before|address-after|./task.mjs> [--out <dir>] [--json]";
+const usage = "Usage: idnd verify <url> --task <address-before|address-after|./task.mjs> [--viewport WIDTHxHEIGHT] [--timeout <ms>] [--a11y] [--out <dir>] [--json]";
 
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
-      task: { type: "string" }, out: { type: "string", default: ".idnd/verify" },
+      task: { type: "string" }, viewport: { type: "string", default: "320x640" },
+      timeout: { type: "string", default: "5000" },
+      a11y: { type: "boolean" }, out: { type: "string", default: ".idnd/verify" },
       json: { type: "boolean" }, help: { type: "boolean", short: "h" }
     }
   });
@@ -20,12 +22,14 @@ async function main() {
   if (positionals.length !== 1 || !values.task) throw new Error(usage);
   const url = new URL(positionals[0]);
   if (!["http:", "https:"].includes(url.protocol)) throw new Error("Use an HTTP or HTTPS URL.");
+  const viewport = parseViewport(values.viewport);
+  const timeout = parseTimeout(values.timeout);
   const task = await loadTask(values.task);
 
   const { browser, expect } = await launchBrowser();
   try {
     const report = await runJourney({
-      browser, expect, url, task, taskName: values.task, viewport: { width: 320, height: 640 }, out: values.out
+      browser, expect, url, task, taskName: values.task, viewport, out: values.out, a11y: Boolean(values.a11y), timeout
     });
     if (values.json) console.log(JSON.stringify(report, null, 2));
     else {

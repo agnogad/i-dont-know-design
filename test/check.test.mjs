@@ -317,3 +317,57 @@ test("mixed scans use the nearest project for each file and honor explicit overr
   assert.equal(scan(["."], "web").summary.total, 0);
   assert.equal(scan(["."], "mobile").summary.total, 4);
 });
+
+test("CLI --sarif outputs valid SARIF v2.1.0 with rules and locations", () => {
+  const res = spawnSync(process.execPath, [CHECK_CLI, path.join(FIXTURES, "slop/web"), "--sarif", "--platform", "web"], {
+    encoding: "utf8"
+  });
+  assert.equal(res.status, 2);
+  const sarif = JSON.parse(res.stdout);
+  assert.equal(sarif.version, "2.1.0");
+  assert.equal(sarif.runs[0].tool.driver.name, "idnd");
+  assert.ok(sarif.runs[0].tool.driver.rules.length > 0);
+  assert.ok(sarif.runs[0].results.length > 0);
+  assert.ok(sarif.runs[0].results[0].locations[0].physicalLocation.region.startLine >= 1);
+});
+
+test("CLI rejects invalid --platform and --fail-on values", () => {
+  const badPlatform = spawnSync(process.execPath, [CHECK_CLI, ".", "--platform", "desktop"], { encoding: "utf8" });
+  assert.equal(badPlatform.status, 1);
+  assert.match(badPlatform.stderr, /Invalid --platform/);
+  const badFailOn = spawnSync(process.execPath, [CHECK_CLI, ".", "--fail-on", "all"], { encoding: "utf8" });
+  assert.equal(badFailOn.status, 1);
+  assert.match(badFailOn.stderr, /Invalid --fail-on/);
+  const missingVal = spawnSync(process.execPath, [CHECK_CLI, "--platform"], { encoding: "utf8" });
+  assert.equal(missingVal.status, 1);
+  assert.match(missingVal.stderr, /--platform requires a value/);
+  const unknownFlag = spawnSync(process.execPath, [CHECK_CLI, "--unknown-flag"], { encoding: "utf8" });
+  assert.equal(unknownFlag.status, 1);
+  assert.match(unknownFlag.stderr, /Unknown option/);
+});
+
+test("CLI --init creates .idnd/config.json without overwriting existing config", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "idnd-init-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const first = spawnSync(process.execPath, [CHECK_CLI, "--init"], { cwd: dir, encoding: "utf8" });
+  assert.equal(first.status, 0);
+  const cfgPath = path.join(dir, ".idnd/config.json");
+  assert.ok(fs.existsSync(cfgPath));
+  fs.writeFileSync(cfgPath, '{"ignoreRules":["status-dot"],"ignorePaths":[]}');
+  const second = spawnSync(process.execPath, [CHECK_CLI, "--init"], { cwd: dir, encoding: "utf8" });
+  assert.equal(second.status, 0);
+  assert.match(second.stdout, /Already exists/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(cfgPath, "utf8")).ignoreRules, ["status-dot"]);
+});
+
+test("CLI skips broken symlinks, scans root dirs named build, and honors colon idnd-ignore", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "idnd-edge-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const buildRoot = path.join(dir, "build");
+  fs.mkdirSync(buildRoot);
+  fs.writeFileSync(path.join(buildRoot, "Page.html"), '<!-- idnd-ignore: clickable-div -->\n<div onClick="go()">Go</div>');
+  fs.symlinkSync(path.join(buildRoot, "missing-target.html"), path.join(buildRoot, "broken.html"));
+  const res = scanPaths(["."], { rootDir: buildRoot, platform: "web" });
+  assert.equal(res.scannedFiles, 1);
+  assert.equal(res.summary.total, 0);
+});

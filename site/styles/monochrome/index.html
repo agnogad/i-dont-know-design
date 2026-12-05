@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>idnd — Monochrome (Vercel / Geist) Edition</title>
-  <meta name="description" content="I Don’t Know Design (idnd) is an open-source AI agent design skill for developers. Build, fix, and audit Web and Native Mobile interfaces with a zero-dependency 33-rule linter and 10 starter worlds.">
+  <meta name="description" content="I Don’t Know Design (idnd) is an open-source AI agent design skill for developers. Build, fix, and audit Web and Native Mobile interfaces with a zero-dependency 36-rule linter and 10 starter worlds.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="idnd — Intentional UI without design jargon">
-  <meta property="og:description" content="Zero-jargon AI design skill for developers. Build, fix, and audit Web & Native Mobile UIs with 33 static rules and 10 starter worlds.">
+  <meta property="og:description" content="Zero-jargon AI design skill for developers. Build, fix, and audit Web & Native Mobile UIs with 36 static rules and 10 starter worlds.">
   <meta property="og:url" content="https://agnogad.github.io/i-dont-know-design/">
   <meta property="og:image" content="https://agnogad.github.io/i-dont-know-design/assets/after.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -2342,7 +2342,7 @@
               <tr>
                 <td>Honesty &amp; chrome</td>
                 <td>Decorative status dot, middle-dot meta bar, hand-drawn traffic-light chrome</td>
-                <td>Real package specs (33 rules, 10 worlds, MIT), native HTML controls, zero fabricated proof</td>
+                <td>Real package specs (36 rules, 10 worlds, MIT), native HTML controls, zero fabricated proof</td>
               </tr>
             </tbody>
           </table>
@@ -2366,15 +2366,15 @@
 
         <div class="examples-callout">
           <div class="examples-callout-copy">
-            <h3 class="examples-callout-title">12 live A/B pairs across OpenCode &amp; Antigravity</h3>
-            <p class="examples-callout-desc">Same neutral prompts tested on <code>opencode/hy4-flash-free</code> (6 pairs) and <code>Antigravity · Gemini 4 Hydrogen</code> (6 pairs): 50 baseline static hits down to 0 across all 10 starter worlds.</p>
+            <h3 class="examples-callout-title">12 live A/B pairs in Antigravity (Gemini 4 Hydrogen)</h3>
+            <p class="examples-callout-desc">Same neutral prompts across <code>High</code> (6 pairs, <code>idnd v1.2</code>) and <code>Medium</code> (6 pairs): 91 baseline static hits down to 0 on all 7 v1.2 builds across all 10 starter worlds.</p>
             <div class="examples-callout-links" aria-label="Jump to benchmark examples">
-              <a class="examples-chip" href="../../examples/#kova">Kova (9&rarr;0)</a>
-              <a class="examples-chip" href="../../examples/#pulseboard">Pulseboard (7&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#kova">Kova (12&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#pulseboard">Pulseboard (5&rarr;0)</a>
               <a class="examples-chip" href="../../examples/#cadence-app">Cadence (11&rarr;0)</a>
-              <a class="examples-chip" href="../../examples/#quartz-docs">Quartz CLI (5&rarr;0)</a>
-              <a class="examples-chip" href="../../examples/#signal-conf">Signal 2026 (2&rarr;0)</a>
-              <a class="examples-chip" href="../../examples/#kiln-ceramics">Kiln &amp; Clay (3&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#quartz-docs">Quartz CLI (9&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#signal-conf">Signal 2026 (3&rarr;0)</a>
+              <a class="examples-chip" href="../../examples/#kiln-ceramics">Kiln &amp; Clay (7&rarr;3)</a>
             </div>
           </div>
           <a class="examples-cta" href="../../examples/">Browse 24 live sites</a>
@@ -2438,7 +2438,7 @@
           <li class="command-row">
             <span class="cmd-num tabular">03</span>
             <code class="cmd-name">/idnd check [target]</code>
-            <p class="cmd-desc">Read-only 3-persona walkthrough plus 33-rule static scan, scored out of 24 across six usability and craft dimensions.</p>
+            <p class="cmd-desc">Read-only 3-persona walkthrough plus 36-rule static scan, scored out of 24 across six usability and craft dimensions.</p>
             <span class="cmd-output">Ranked report with zero file edits</span>
           </li>
           <li class="command-row">
@@ -2573,16 +2573,16 @@
             <div class="tier-item">
               <div class="tier-item-head">
                 <span class="tier-item-title">Floor rules (never waivable)</span>
-                <span class="tier-item-count tabular">18 checks</span>
+                <span class="tier-item-count tabular">20 checks</span>
               </div>
-              <p class="tier-item-desc">Catches broken keyboard access, stripped focus rings, disabled zoom, missing image alt text, fixed mobile font sizes, broken safe areas or back gestures, wildcard motion, missing reduced-motion fallbacks, invented metrics, and hard slop bans.</p>
+              <p class="tier-item-desc">Catches broken keyboard access, stripped focus rings, disabled zoom, missing image alt text, fixed mobile font sizes, broken safe areas or back gestures, wildcard motion, missing reduced-motion fallbacks, unloaded fonts, debug chrome leaks, invented metrics, and hard slop bans.</p>
             </div>
             <div class="tier-item">
               <div class="tier-item-head">
                 <span class="tier-item-title">Reflex rules (waivable on the record)</span>
-                <span class="tier-item-count tabular">15 checks</span>
+                <span class="tier-item-count tabular">16 checks</span>
               </div>
-              <p class="tier-item-desc">Flags default template purples, glow shadows, excessive glass blur, decorative status dots, tracked-caps eyebrows, icons trapped in tinted squares, hover-scaling cards, vague buttons, and unvirtualized mobile lists.</p>
+              <p class="tier-item-desc">Flags default template purples, glow shadows, excessive glass blur, decorative status dots, tracked-caps eyebrows, middle-dot meta bars, icons trapped in tinted squares, hover-scaling cards, vague buttons, and unvirtualized mobile lists.</p>
             </div>
           </div>
 
@@ -2601,11 +2601,11 @@
           <dl class="spec-dl">
             <div class="spec-dl-row">
               <dt>Web</dt>
-              <dd>HTML/CSS, Tailwind, React, Next.js, Vue, Svelte, Astro, Angular</dd>
+              <dd>HTML/CSS, Tailwind, React, Next.js, Vue, Nuxt, Svelte, Astro, Angular</dd>
             </div>
             <div class="spec-dl-row">
               <dt>Native mobile</dt>
-              <dd>SwiftUI, UIKit, Jetpack Compose, React Native, Expo, Flutter</dd>
+              <dd>SwiftUI, UIKit, Jetpack Compose, Android XML, React Native, Expo, Flutter</dd>
             </div>
             <div class="spec-dl-row">
               <dt>Coding agents</dt>
@@ -2620,12 +2620,12 @@
       </div>
 
       <div class="container">
-        <div class="rule-explorer" aria-label="Interactive 33-rule static linter catalog">
+        <div class="rule-explorer" aria-label="Interactive 36-rule static linter catalog">
           <div class="rule-explorer-bar">
             <div class="filter-group" role="group" aria-label="Filter linter rules">
-              <button type="button" class="filter-btn" aria-pressed="true" data-rule-filter="all">All 33</button>
-              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="floor">Floor 18</button>
-              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="reflex">Reflex 15</button>
+              <button type="button" class="filter-btn" aria-pressed="true" data-rule-filter="all">All 36</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="floor">Floor 20</button>
+              <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="reflex">Reflex 16</button>
               <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="mobile">Mobile</button>
               <button type="button" class="filter-btn" aria-pressed="false" data-rule-filter="web">Web</button>
             </div>
@@ -3265,7 +3265,7 @@
         });
       });
 
-      // --- Interactive 33-Rule Explorer ---
+      // --- Interactive 36-Rule Explorer ---
       const ALL_RULES = [
         { id: "clickable-div", tier: "Floor", scope: "Web", desc: "Click handler on div/span/article — use a real button or link element." },
         { id: "focus-removed", tier: "Floor", scope: "Web", desc: "Focus outline stripped without replacement — keep an instant :focus-visible ring." },
@@ -3283,6 +3283,8 @@
         { id: "gradient-text", tier: "Floor", scope: "Web", desc: "Gradient-filled heading text — use solid ink, size, and weight instead." },
         { id: "nested-cards", tier: "Floor", scope: "Web", desc: "Card nested inside another card — keep one container level and separate with rules." },
         { id: "emoji-icon", tier: "Floor", scope: "Web + Mobile", desc: "Emoji used in place of UI icons — use one consistent icon library." },
+        { id: "unloaded-font", tier: "Floor", scope: "Web", desc: "Custom font named in CSS without @font-face or font stylesheet — load the font or use system-ui." },
+        { id: "debug-chrome-leak", tier: "Floor", scope: "Web", desc: "Debug helper text or internal prompt notes leaked into rendered UI copy." },
         { id: "unverified-claim", tier: "Floor", scope: "Web + Mobile", desc: "Unverified customer counts, speed multipliers, or fabricated social proof." },
         { id: "invented-stat", tier: "Floor", scope: "Web + Mobile", desc: "Placeholder demo metrics or stock fake names left in interface copy." },
         { id: "oops-error", tier: "Floor", scope: "Web + Mobile", desc: "Generic apology error copy with no cause and no recovery action." },
@@ -3292,6 +3294,7 @@
         { id: "sparkle-icon", tier: "Reflex", scope: "Web + Mobile", desc: "Generic AI glitter/star icon used as filler instead of a clear action icon." },
         { id: "status-dot", tier: "Reflex", scope: "Web", desc: "Small decorative colored dot next to labels that carry no live status." },
         { id: "tracked-caps-label", tier: "Reflex", scope: "Web", desc: "Uppercase wide-tracked eyebrow label — use sentence case or let the heading speak." },
+        { id: "middle-dot-meta", tier: "Reflex", scope: "Web", desc: "Middle-dot separated eyebrow metadata bar — simplify into plain prose or a spec list." },
         { id: "icon-tile", tier: "Reflex", scope: "Web", desc: "Icon trapped inside a tinted rounded square on every card or row." },
         { id: "drawer-nav", tier: "Reflex", scope: "Mobile", desc: "Hamburger drawer hiding 3–5 main mobile tabs." },
         { id: "hover-only", tier: "Reflex", scope: "Mobile", desc: "Hover-dependent control inside a touch-only mobile app." },

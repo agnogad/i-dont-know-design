@@ -21,16 +21,93 @@ function sourceFiles(dir, root, files, skipped) {
   }
 }
 
-function resolveLocal(file, specifier, known) {
-  const base = path.posix.join(path.posix.dirname(file), specifier);
-  const candidates = [base, ...sourceExtensions.map(ext => base + ext),
-    ...sourceExtensions.map(ext => path.posix.join(base, "index" + ext))];
+function stripJsonc(text) {
+  let out = "";
+  let inString = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inLineComment) {
+      if (ch === "\n") { inLineComment = false; out += ch; }
+      continue;
+    }
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") { inBlockComment = false; i++; }
+      continue;
+    }
+    if (inString) {
+      out += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') { inString = true; out += ch; continue; }
+    if (ch === "/" && next === "/") { inLineComment = true; i++; continue; }
+    if (ch === "/" && next === "*") { inBlockComment = true; i++; continue; }
+    out += ch;
+  }
+  return out.replace(/,\s*([}\]])/g, "$1");
+}
+
+function loadPathAliases(root) {
+  const aliases = [];
+  for (const name of ["tsconfig.json", "jsconfig.json"]) {
+    const configPath = path.join(root, name);
+    if (!fs.existsSync(configPath)) continue;
+    try {
+      const config = JSON.parse(stripJsonc(fs.readFileSync(configPath, "utf8")));
+      const baseUrl = config.compilerOptions?.baseUrl || ".";
+      const paths = config.compilerOptions?.paths || {};
+      for (const [pattern, targets] of Object.entries(paths)) {
+        if (!Array.isArray(targets) || targets.length === 0) continue;
+        const wildcard = pattern.endsWith("*");
+        const prefix = wildcard ? pattern.slice(0, -1) : pattern;
+        const targetPrefixes = targets.map(t => {
+          const norm = path.posix.normalize(path.posix.join(baseUrl.replace(/\\/g, "/"), t.replace(/\*$/, "")));
+          return norm === "." ? "" : norm;
+        });
+        aliases.push({ prefix, wildcard, targetPrefixes });
+      }
+      aliases.sort((a, b) => (a.wildcard === b.wildcard ? b.prefix.length - a.prefix.length : a.wildcard ? 1 : -1));
+      break;
+    } catch {
+      // Ignore malformed tsconfig/jsconfig and continue with relative resolution.
+    }
+  }
+  return aliases;
+}
+
+function resolveCandidates(base, known) {
+  const clean = base.replace(/^\.\//, "");
+  const candidates = [clean, ...sourceExtensions.map(ext => clean + ext),
+    ...sourceExtensions.map(ext => path.posix.join(clean, "index" + ext))];
   return candidates.find(candidate => known.has(candidate));
+}
+
+function resolveLocal(file, specifier, known, aliases) {
+  if (specifier.startsWith(".")) {
+    return resolveCandidates(path.posix.join(path.posix.dirname(file), specifier), known);
+  }
+  for (const { prefix, wildcard, targetPrefixes } of aliases) {
+    if (wildcard ? specifier.startsWith(prefix) : specifier === prefix) {
+      const rest = wildcard ? specifier.slice(prefix.length) : "";
+      for (const targetPrefix of targetPrefixes) {
+        const hit = resolveCandidates(path.posix.join(targetPrefix, rest), known);
+        if (hit) return hit;
+      }
+    }
+  }
+  return undefined;
 }
 
 export function inspectProject(directory) {
   const root = path.resolve(directory);
-  const files = [], skipped = [], exports = [], imports = [], tokens = [], responsive = [], styles = [];
+  const aliases = loadPathAliases(root);
+  const files = [], skipped = [], exports = [], imports = [], wildcardReexports = [], tokens = [], responsive = [], styles = [];
   sourceFiles(root, root, files, skipped);
   files.sort();
   const known = new Set(files);
@@ -53,20 +130,45 @@ export function inspectProject(directory) {
       }
       if (isMarkup && /<\/style>/i.test(line)) inStyle = false;
       if (isStyle) return;
-      const symbol = line.match(/^\s*export\s+(default\s+)?(?:async\s+)?(?:function|class|const)\s+([\w$]+)/);
+      const symbol = line.match(/^\s*export\s+(default\s+)?(?:async\s+)?(?:function|class|const|let|var|type|interface)\s+([\w$]+)/);
       if (symbol) exports.push({ name: symbol[2], binding: symbol[1] ? "default" : symbol[2], ...ref });
+      const defaultId = line.match(/^\s*export\s+default\s+([\w$]+)\s*;?\s*$/);
+      if (defaultId) exports.push({ name: defaultId[1], binding: "default", ...ref });
+      const wildcardExport = line.match(/^\s*export\s+\*\s+from\s*["']([^"']+)["']/);
+      if (wildcardExport) {
+        const reexportTarget = resolveLocal(file, wildcardExport[1], known, aliases);
+        if (reexportTarget) wildcardReexports.push({ target: reexportTarget, file, line: index + 1 });
+      }
     });
 
-    // Limit matches to static imports. Record the declaration as evidence of a consumer.
+    // Limit matches to static imports and re-exports. Record the declaration as evidence of a consumer.
     if (!isStyle) {
       const source = lines.join("\n");
-      const pattern = /^\s*import[ \t]+(?!type\b)([\w$]+(?:\s*,\s*\{[^}]*\})?|\{[^}]*\})\s+from\s*["'](\.[^"']+)["']/gm;
+      const reexportPattern = /^\s*export\s+(?:type\s+)?\{([^}]+)\}(?:\s+from\s*["']([^"']+)["'])?/gm;
+      let reLine = 1, reCursor = 0;
+      for (const match of source.matchAll(reexportPattern)) {
+        const start = match.index + match[0].indexOf("export");
+        reLine += source.slice(reCursor, start).split("\n").length - 1;
+        reCursor = start;
+        const reexportTarget = match[2] ? resolveLocal(file, match[2], known, aliases) : null;
+        for (const item of match[1].split(",")) {
+          const parts = item.trim().match(/^([\w$]+)(?:\s+as\s+([\w$]+))?$/);
+          if (parts) {
+            const exportedName = parts[2] || parts[1];
+            exports.push({ name: exportedName, binding: exportedName === "default" ? "default" : exportedName, file, line: reLine });
+            if (reexportTarget) {
+              imports.push({ target: reexportTarget, binding: parts[1], local: exportedName, file, line: reLine });
+            }
+          }
+        }
+      }
+      const pattern = /^\s*import[ \t]+(?!type\b)([\w$]+(?:\s*,\s*\{[^}]*\})?|\{[^}]*\})\s+from\s*["']([^"']+)["']/gm;
       let lineNumber = 1, cursor = 0;
       for (const match of source.matchAll(pattern)) {
         const start = match.index + match[0].indexOf("import");
         lineNumber += source.slice(cursor, start).split("\n").length - 1;
         cursor = start;
-        const target = resolveLocal(file, match[2], known);
+        const target = resolveLocal(file, match[2], known, aliases);
         if (!target) continue;
         const clause = match[1];
         const add = (binding, local) => imports.push({ target, binding, local, file, line: lineNumber });
@@ -84,6 +186,14 @@ export function inspectProject(directory) {
     const key = target + ":" + binding;
     if (!consumers.has(key)) consumers.set(key, []);
     consumers.get(key).push(site);
+  }
+  for (const { target, file, line } of wildcardReexports) {
+    for (const sym of exports) {
+      if (sym.file !== target || sym.binding === "default") continue;
+      const key = target + ":" + sym.binding;
+      if (!consumers.has(key)) consumers.set(key, []);
+      consumers.get(key).push({ local: sym.name, file, line });
+    }
   }
   const symbols = exports.map(({ binding, ...item }) => ({
     ...item, importedBy: consumers.get(item.file + ":" + binding) || []

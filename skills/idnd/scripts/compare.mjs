@@ -2,16 +2,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { launchBrowser, loadTask, runJourney } from "./journey.mjs";
+import { launchBrowser, loadTask, parseTimeout, parseViewport, runJourney } from "./journey.mjs";
 import { compareSteps, gate, renderComparison } from "./comparison.mjs";
 
-const usage = "Usage: idnd compare <baseline-url> <candidate-url> --task <name|./task.mjs> [--repeat 1..10] [--viewport WIDTHxHEIGHT ...] [--out <dir>] [--json]";
+const usage = "Usage: idnd compare <baseline-url> <candidate-url> --task <name|./task.mjs> [--repeat 1..10] [--viewport WIDTHxHEIGHT ...] [--timeout <ms>] [--a11y] [--out <dir>] [--json]";
 
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true, options: {
       task: { type: "string" }, repeat: { type: "string", default: "2" },
-      viewport: { type: "string", multiple: true }, out: { type: "string", default: ".idnd/verify" },
+      viewport: { type: "string", multiple: true }, timeout: { type: "string", default: "5000" },
+      a11y: { type: "boolean" }, out: { type: "string", default: ".idnd/verify" },
       json: { type: "boolean" }, help: { type: "boolean", short: "h" }
     }
   });
@@ -24,12 +25,8 @@ async function main() {
   });
   const repeat = Number(values.repeat);
   if (!Number.isInteger(repeat) || repeat < 1 || repeat > 10) throw new Error("Use --repeat 1 through 10.");
-  const viewports = [...new Set(values.viewport ?? ["320x640", "1280x800"])].map(size => {
-    if (!/^[1-9]\d{0,3}x[1-9]\d{0,3}$/.test(size)) throw new Error(`Invalid viewport: ${size}`);
-    const [width, height] = size.split("x").map(Number);
-    if (width > 4096 || height > 4096) throw new Error("Maximum viewport dimension is 4096.");
-    return { width, height };
-  });
+  const timeout = parseTimeout(values.timeout);
+  const viewports = [...new Set(values.viewport ?? ["320x640", "1280x800"])].map(parseViewport);
   const task = await loadTask(values.task);
   const { browser, expect } = await launchBrowser();
   try {
@@ -43,7 +40,7 @@ async function main() {
         // Alternate the first revision to avoid always warming the server with the baseline.
         for (const side of round % 2 === 0 ? [0, 1] : [1, 0]) {
           const result = await runJourney({
-            browser, expect, url: urls[side], task, taskName: values.task, viewport, out: dir, snapshots: round === 0
+            browser, expect, url: urls[side], task, taskName: values.task, viewport, out: dir, snapshots: round === 0, a11y: Boolean(values.a11y), timeout
           });
           const file = path.relative(dir, result.reportPath).split(path.sep).join("/");
           sides[side].push({ file, steps: result.steps });

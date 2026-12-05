@@ -101,6 +101,9 @@ function parseInstallArgs(argv) {
         throw new Error("Missing value for --agent. Example: --agent antigravity,claude");
       }
       opts.agents = val.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+      if (opts.agents.length === 0) {
+        throw new Error("--agent requires at least one valid agent name.");
+      }
     } else if (a === "--dir") {
       const val = argv[++i];
       if (!val || val.startsWith("-")) {
@@ -119,12 +122,13 @@ function printHelp() {
 
 Usage:
   npx i-dont-know-design [install] [options]
-  npx i-dont-know-design check [paths...] [--json] [--platform web|mobile|universal]
+  npx i-dont-know-design check [paths...] [--json|--sarif] [--platform web|mobile|universal] [--fail-on floor|reflex] [--list-rules] [--init]
   npx i-dont-know-design inspect [project-directory] [--json]
-  npx i-dont-know-design compare <baseline-url> <candidate-url> --task <name|./task.mjs> [--repeat N] [--viewport WIDTHxHEIGHT]
-  npx i-dont-know-design verify <url> --task <address-before|address-after|./task.mjs> [--out <dir>] [--json]
+  npx i-dont-know-design doctor [project-directory] [--json]
+  npx i-dont-know-design compare <baseline-url> <candidate-url> --task <name|./task.mjs> [--repeat 1..10] [--viewport WIDTHxHEIGHT ...] [--timeout <ms>] [--a11y] [--out <dir>] [--json]
+  npx i-dont-know-design verify <url> --task <address-before|address-after|./task.mjs> [--viewport WIDTHxHEIGHT] [--timeout <ms>] [--a11y] [--out <dir>] [--json]
   npx i-dont-know-design world <list|show|deal|log> [options]
-  npx i-dont-know-design shape <list|show|deal> [--mode <mode>] [--prompt <text>] [--log <path>]
+  npx i-dont-know-design shape <list|show|deal> [--mode <mode>] [--prompt <text>] [--log <path>] [--json]
   npx i-dont-know-design style <list|show <slug>> [--platform <web|android|ios|...>] [--json]
 
 Install options:
@@ -138,6 +142,7 @@ function main() {
   const argv = process.argv.slice(2);
   if (argv[0] === "check") return runSubscript("check.mjs", argv.slice(1));
   if (argv[0] === "inspect") return runSubscript("inspect.mjs", argv.slice(1));
+  if (argv[0] === "doctor") return runSubscript("doctor.mjs", argv.slice(1));
   if (argv[0] === "compare") return runSubscript("compare.mjs", argv.slice(1));
   if (argv[0] === "verify") return runSubscript("verify.mjs", argv.slice(1));
   if (argv[0] === "world") return runSubscript("world.mjs", argv.slice(1));

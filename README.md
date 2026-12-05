@@ -1,12 +1,22 @@
+<p align="center">
+  <img src="docs/logo.svg" alt="idnd logo" width="72" height="72">
+</p>
+
 <h1 align="center">idnd — I Don't Know Design</h1>
 
 <p align="center">
   <strong>Zero-jargon AI design skill for developers who build great software and say <em>"I don't know design."</em></strong><br>
   Build new UIs, fix AI-generated slop, and audit Web &amp; Native Mobile apps — with plain-English explanations of <em>why</em> every choice works.<br>
-  <a href="https://agnogad.github.io/i-dont-know-design/"><strong>Live landing page (built with idnd) →</strong></a> ·
-  <a href="https://agnogad.github.io/i-dont-know-design/examples/"><strong>Interactive Examples Library (24 live A/B builds) →</strong></a><br>
+  <a href="https://agnogad.github.io/i-dont-know-design/"><strong>Live Landing Page →</strong></a> ·
+  <a href="https://agnogad.github.io/i-dont-know-design/examples/"><strong>Examples Library (24 Builds) →</strong></a> ·
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="#usage"><strong>Usage</strong></a> ·
+  <a href="#standalone-cli-tools-zero-ai-required"><strong>CLI Tools</strong></a>
+</p>
+
+<p align="center">
   <sub>
-    Landing page style editions:
+    Style editions:
     <a href="https://agnogad.github.io/i-dont-know-design/styles/swiss/">Swiss</a> ·
     <a href="https://agnogad.github.io/i-dont-know-design/styles/materialyou/">Material You</a> ·
     <a href="https://agnogad.github.io/i-dont-know-design/styles/monochrome/">Monochrome</a> ·
@@ -66,9 +76,14 @@ We ran **12 distinct prompts × 2 isolated sessions (24 standalone HTML builds)*
 
 ---
 
-### Runnable native example
+## Runnable Native & Product Examples
 
-The [Expo address editor](native/address-editor/) includes both versions of the same form, screenshots and interaction tests. Run it on iOS, Android or the web to compare field labels, validation and keyboard navigation.
+- **Expo (React Native):** [native/address-editor/](native/address-editor/) — before/after address form with screenshots and Playwright interaction tests.
+- **SwiftUI:** [native/swiftui-profile/](native/swiftui-profile/) — Dynamic Type, safe-area inset, and native back navigation checks.
+- **Flutter:** [native/flutter-checkout/](native/flutter-checkout/) — predictive back (`PopScope`) and dynamic text scaling checks.
+- **Invoice Detail (Web):** [examples/invoice-detail/](examples/invoice-detail/README.md) — same data model rendered for an accounting dashboard and a customer portal.
+
+---
 
 ## Install
 
@@ -149,9 +164,10 @@ npx i-dont-know-design check src/
 npx i-dont-know-design check src/ --json --fail-on floor
 npx i-dont-know-design check ios/ --platform mobile
 npx i-dont-know-design check --list-rules
+npx i-dont-know-design check --init          # create .idnd/config.json
 ```
 
-For workspaces, `idnd check web/ mobile/` detects the platform from each file’s nearest project manifest. The report says `mixed` when it covers multiple platforms. Overlapping targets count each file once. Use `--platform` to override detection for the entire scan.
+For workspaces, `idnd check web/ mobile/` detects the platform from each file’s nearest project manifest. The report says `mixed` when it covers multiple platforms. Overlapping targets count each file once. Use `--platform` to override detection for the entire scan, or `--sarif` to emit SARIF v2.1.0 JSON for GitHub Code Scanning (`github/codeql-action/upload-sarif`).
 
 - **Floor rules (never waivable):** `clickable-div`, `focus-removed`, `zoom-disabled`, `img-no-alt`, `placeholder-label`, `fixed-text-size`, `safe-area-off`, `back-gesture`, `keyboard-cover`, `transition-all`, `reduced-motion`, `slop-gradient`, `gradient-text`, `nested-cards`, `emoji-icon`, `unloaded-font`, `debug-chrome-leak`, `unverified-claim`, `invented-stat`, `oops-error`.
 - **Reflex rules (waivable on the record):** `template-theme`, `glow-shadow`, `glass-everywhere`, `sparkle-icon`, `status-dot`, `tracked-caps-label`, `middle-dot-meta`, `icon-tile`, `drawer-nav`, `hover-only`, `hover-scale`, `decorative-pulse`, `buzzword-copy`, `welcome-back`, `vague-button`, `unvirtualized-list`.
@@ -224,15 +240,15 @@ All 6 landing editions share a top switcher bar inside [`site/index.html`](site/
 
 ---
 
-## Extend an existing design system
+### 5. Source Inspector (`inspect`)
 
-Run `idnd inspect path/to/app --json` to find reusable exports and their relative import sites, CSS custom properties, class selectors and responsive rules, with source locations. The scan is read-only and dependency-free. The [existing-project guide](skills/idnd/references/existing-projects.md) uses that evidence to plan the screen and check realistic data states.
+Run `idnd inspect path/to/app --json` to find reusable exports (including barrel re-exports and `tsconfig.json` path aliases), their import sites, CSS custom properties, class selectors, and responsive rules, with source locations. The scan is read-only and dependency-free. The [existing-project guide](skills/idnd/references/existing-projects.md) uses that evidence to plan the screen and check realistic data states.
 
 See the [two invoice implementations](examples/invoice-detail/README.md) for a worked example of the same brief on an accounting dashboard and a customer portal.
 
-## Verify a user task in the browser
+### 6. Browser Journey Verify & Compare (`verify`, `compare`)
 
-`idnd verify` opens a running web app in Chromium at 320 × 640 and exercises a named task. Run it from a project with Playwright installed (`npm install -D playwright`, then `npx playwright install chromium`). The install and static lint commands still run without browser dependencies.
+`idnd verify` opens a running web app in Chromium at 320 × 640 (or `--viewport WIDTHxHEIGHT`) and exercises a named task. Pass `--a11y` to include a baseline DOM accessibility check (`lang`, landmarks, headings, image `alt`, labels, and accessible button/link names), and `--timeout <ms>` (100–120000) for slower pages. Run it from a project with Playwright installed (`npm install -D playwright`, then `npx playwright install chromium`). The install and static lint commands still run without browser dependencies.
 
 To try the address comparison from this checkout, start the web demo with `npm ci && npm run web` inside `native/address-editor`. Open another terminal in that same directory and use the URL printed by Expo:
 
@@ -247,7 +263,7 @@ Each run writes its own `report.json` in `.idnd/verify/run-*/`, plus a viewport 
 
 For another app, pass `--task ./task.mjs`. A trusted local task module exports a default async function receiving `{ page, expect, step, check }`. Await each operation. Use `step(name, action)` when later steps depend on success, or `check(name, assertion)` to record a failure and continue the journey. Modules execute as local Node code. The [docs search](examples/verify-tasks/docs-search.mjs) and [monitor status](examples/verify-tasks/monitor.mjs) examples run against the Quartz and Kova After pages respectively.
 
-### Compare a release candidate against a baseline
+#### Compare a release candidate against a baseline (`compare`)
 
 Start both revisions with equivalent disposable test data. From the project that has Playwright installed, run the same trusted task against both URLs:
 
@@ -255,7 +271,7 @@ Start both revisions with equivalent disposable test data. From the project that
 idnd compare http://localhost:3000 http://localhost:3001 --task ./checkout.mjs
 ```
 
-By default the command runs each revision twice at 320 × 640 and twice at 1280 × 800. Each execution starts with fresh browser storage. The runner alternates which revision goes first each round. To test a tablet viewport three times, pass `--viewport 768x1024 --repeat 3`. Repeat the viewport flag to include more sizes. Use distinct, stable step names and keep task data local to each invocation. A task that changes server-side data should reset its fixtures between runs.
+By default the command runs each revision twice at 320 × 640 and twice at 1280 × 800. Each execution starts with fresh browser storage. The runner alternates which revision goes first each round. To test a tablet viewport three times, pass `--viewport 768x1024 --repeat 3`. Repeat the viewport flag to include more sizes, and pass `--a11y` or `--timeout <ms>` when needed. Use distinct, stable step names and keep task data local to each invocation. A task that changes server-side data should reset its fixtures between runs.
 
 Open the resulting `index.html` for per-step verdicts, run errors and screenshots. The first run captures both sides of every executed step. Later runs capture failures. Share the whole comparison directory to keep image and JSON links working. Use `--json` for machine output or `--out` to choose an artifact directory.
 
@@ -268,29 +284,45 @@ Open the resulting `index.html` for per-step verdicts, run errors and screenshot
 
 An improved step must fail consistently on the baseline and pass consistently on the candidate at the same viewport. A failed baseline navigation or task setup cannot establish an improvement. The gate measures the supplied journey. The screenshots are evidence for human review.
 
+### 7. Environment & Config Doctor (`doctor`)
+
+Run `idnd doctor [project-directory] [--json]` to verify Node.js (`>=18`), detected platform, `.idnd/config.json` schema validity, project briefs (`.idnd/project.md`, `DESIGN.md`), and Playwright/Chromium readiness without modifying any files.
+
 ## Repository Structure
 
 ```text
 .
-├── bin/install.js              # Multi-agent installer + check/world/shape CLI router
+├── bin/install.js              # Multi-agent installer + check/inspect/verify/compare/world/shape/style router
 ├── scripts/
-│   └── build-site-styles.mjs   # Generates 6 themed style editions under site/styles/
+│   ├── build-site-styles.mjs   # Generates 6 themed style editions under site/styles/
+│   └── test-package.mjs        # Verifies npm pack layout and both CLI binaries
 ├── site/
 │   ├── index.html              # Canonical Swiss landing page + style switcher bar
 │   └── styles/<slug>/          # Dedicated landing editions (materialyou, monochrome, hig, swiss, terminal, tactile)
 ├── docs/
+│   ├── logo.svg                # Brand mark (matches site favicon)
 │   ├── comparison.png          # Fair A/B comparison graphic
 │   └── demo/                   # Baseline before.html + before.png / after.png captures
+├── examples/                   # 24 live HTML A/B builds, invoice-detail, verify-tasks
+├── native/                     # Expo (address-editor), SwiftUI (swiftui-profile), Flutter (flutter-checkout)
 ├── skills/idnd/
 │   ├── SKILL.md                # Tier-2 router + unwaivable Floor + pre-flight flow
 │   ├── agents/openai.yaml      # Codex CLI metadata
 │   ├── scripts/
-│   │   ├── check.mjs           # Zero-dep multi-stack static detector
+│   │   ├── check.mjs           # Zero-dep multi-stack static detector (--json / --sarif / --init)
+│   │   ├── inspect.mjs         # Source & token evidence scanner
+│   │   ├── doctor.mjs          # Environment, config, and Playwright readiness check
+│   │   ├── verify.mjs          # Browser journey verifier (--viewport / --a11y / --timeout)
+│   │   ├── compare.mjs         # Repeated baseline vs. candidate journey comparator
+│   │   ├── journey.mjs         # Shared Playwright journey & a11y runner
+│   │   ├── comparison.mjs      # Verdict & HTML comparison report builder
+│   │   ├── tasks/address.mjs   # Built-in address form verification tasks
 │   │   ├── rules.mjs           # 36 Floor & Reflex rules
 │   │   ├── world.mjs           # 10-world dealer & rotation logger
 │   │   ├── shape.mjs           # 16-shape macrostructure dealer (shares the log)
 │   │   └── style.mjs           # Named style preset resolver & catalog CLI
 │   └── references/             # Loaded strictly on-demand (progressive disclosure)
+│       ├── existing-projects.md
 │       ├── floor-and-gates.md
 │       ├── modes-and-build.md
 │       ├── fix-passes.md

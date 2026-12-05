@@ -1,6 +1,6 @@
 {
   "name": "i-dont-know-design",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Zero-jargon AI design skill for developers who don't know design — build, fix, redesign, and audit Web and Native Mobile UIs with a zero-dependency linter, starter worlds, and style presets.",
   "type": "module",
   "license": "MIT",
@@ -26,6 +26,10 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "check": "node skills/idnd/scripts/check.mjs",
+    "inspect": "node skills/idnd/scripts/inspect.mjs",
+    "doctor": "node skills/idnd/scripts/doctor.mjs",
+    "verify": "node skills/idnd/scripts/verify.mjs",
+    "compare": "node skills/idnd/scripts/compare.mjs",
     "world": "node skills/idnd/scripts/world.mjs",
     "shape": "node skills/idnd/scripts/shape.mjs",
     "style": "node skills/idnd/scripts/style.mjs",
