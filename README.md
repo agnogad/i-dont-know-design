@@ -228,6 +228,8 @@ All 6 landing editions share a top switcher bar inside [`site/index.html`](site/
 
 Run `idnd inspect path/to/app --json` to find reusable exports and their relative import sites, CSS custom properties, class selectors and responsive rules, with source locations. The scan is read-only and dependency-free. The [existing-project guide](skills/idnd/references/existing-projects.md) uses that evidence to plan the screen and check realistic data states.
 
+See the [two invoice implementations](examples/invoice-detail/README.md) for a worked example of the same brief on an accounting dashboard and a customer portal.
+
 ## Verify a user task in the browser
 
 `idnd verify` opens a running web app in Chromium at 320 × 640 and exercises a named task. Run it from a project with Playwright installed (`npm install -D playwright`, then `npx playwright install chromium`). The install and static lint commands still run without browser dependencies.
