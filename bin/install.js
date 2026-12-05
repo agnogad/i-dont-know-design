@@ -120,6 +120,7 @@ function printHelp() {
 Usage:
   npx i-dont-know-design [install] [options]
   npx i-dont-know-design check [paths...] [--json] [--platform web|mobile|universal]
+  npx i-dont-know-design compare <baseline-url> <candidate-url> --task <name|./task.mjs> [--repeat N] [--viewport WIDTHxHEIGHT]
   npx i-dont-know-design verify <url> --task <address-before|address-after|./task.mjs> [--out <dir>] [--json]
   npx i-dont-know-design world <list|show|deal|log> [options]
   npx i-dont-know-design shape <list|show|deal> [--mode <mode>] [--prompt <text>] [--log <path>]
@@ -135,6 +136,7 @@ Install options:
 function main() {
   const argv = process.argv.slice(2);
   if (argv[0] === "check") return runSubscript("check.mjs", argv.slice(1));
+  if (argv[0] === "compare") return runSubscript("compare.mjs", argv.slice(1));
   if (argv[0] === "verify") return runSubscript("verify.mjs", argv.slice(1));
   if (argv[0] === "world") return runSubscript("world.mjs", argv.slice(1));
   if (argv[0] === "shape") return runSubscript("shape.mjs", argv.slice(1));
