@@ -75,6 +75,7 @@ Every build and fix must pass these rules before finishing. Details and waivable
 ## Execution Flow
 
 1. **Pre-flight before asking anything:** Read `design.md` / `DESIGN.md` at the root first (a locked system overrides the rest), then `.idnd/project.md`, the project's tokens, fonts, spacing, and framework, and the product itself when reachable (URL, dev server, screenshots). Output one short block: what is preserved, what is introduced, what material exists. Respect off-limits screens. Never infer a number, quote, or logo that was not supplied.
+   - For a screen inside an existing app, follow [existing project evidence](references/existing-projects.md). Cite the sibling screen and components you will reuse, then map the primary action to each real data state before choosing a new visual direction.
 2. **Load your branch reference & platform guide:** Detect stack and load **only** the matching platform guide: [references/web.md](references/web.md) or [references/mobile.md](references/mobile.md). Load the command reference from the table above plus [references/craft-tokens.md](references/craft-tokens.md) before editing UI.
 3. **Inventory material, then deal a shape and a world:** Write one line of **real / pictures / absent** material. Pick the surface mode from the surface, not the product. On a new build or heavy redesign without a locked brand, run **both** dealers and pick one of each, naming why in one line:
    ```bash
